@@ -35,6 +35,11 @@ if (-not (Test-Path -LiteralPath (Join-Path $pgData 'PG_VERSION'))) {
         Assert-NativeSuccess 'initdb'
     } finally { if (Test-Path -LiteralPath $passwordPath) { Remove-Item -LiteralPath $passwordPath } }
     Add-Content -LiteralPath (Join-Path $pgData 'postgresql.conf') -Value "`nlisten_addresses = '127.0.0.1'`nport = 55432`nmax_connections = 30`nshared_buffers = '64MB'"
+    # Builds Debian usam /var/run/postgresql para sockets Unix; o runner não é dono dele.
+    # A instância OFIR só precisa de TCP em loopback, também no Linux.
+    if (-not $IsWindows) {
+        Add-Content -LiteralPath (Join-Path $pgData 'postgresql.conf') -Value "unix_socket_directories = ''"
+    }
 }
 & (Join-Path $PgBin 'pg_ctl') status -D $pgData *> $null
 if ($LASTEXITCODE -ne 0) {
