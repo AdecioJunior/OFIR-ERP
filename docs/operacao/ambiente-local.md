@@ -2,7 +2,7 @@
 
 ## Requisitos e Isolamento
 
-.NET SDK 10.0.403 (ou patch compatível definido em `global.json`), PowerShell 7, Git e PostgreSQL 18. No Windows, os scripts procuram os binários em `C:\Program Files\PostgreSQL\18\bin`; `Setup-Local.ps1` e `Stop-LocalDatabase.ps1` aceitam `-PgBin` para outro caminho. Sem Docker, Compose ou Testcontainers.
+.NET SDK 10.0.403, PowerShell 7, Git e PostgreSQL 18. O SDK exato está fixado em `global.json` para que os assets internos do ASP.NET coincidam com o lock de pacotes; atualizar SDK e locks juntos. No Windows, os scripts procuram os binários em `C:\Program Files\PostgreSQL\18\bin`; `Setup-Local.ps1` e `Stop-LocalDatabase.ps1` aceitam `-PgBin` para outro caminho. Sem Docker, Compose ou Testcontainers.
 
 O setup usa os binários instalados para manter uma instância própria em `127.0.0.1:55432`, com dados em `.local/postgres`. Não altera o serviço existente em 5432 e não precisa da senha de outros projetos. O processo é manual, sem registro de serviço ou inicialização automática com o Windows. Se a porta já estiver ocupada, resolver o conflito sem encerrar serviços desconhecidos.
 
