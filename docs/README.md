@@ -1,0 +1,32 @@
+# Documentação do OFIR ERP
+
+Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a arquitetura prevista; comandos de build, testes, pacotes exatos e evidências de homologação serão registrados quando existir implementação executável.
+
+| Quando consultar | Fonte principal |
+| --- | --- |
+| Prioridades, sprints, dependências e estado das entregas | [Planejamento](planejamento/README.md) |
+| Stack, host, fronteiras entre módulos, eventos e outbox | [Visão geral](arquitetura/visao-geral.md) |
+| Conexões, SQL, transações, concorrência técnica e reenvios | [Dados e transações](arquitetura/dados-e-transacoes.md) |
+| Telas, Blazor, MudBlazor e terminais da fábrica | [Interface](arquitetura/interface.md) |
+| Saldos, reservas, baixas, estornos e genealogia | [Estoque](dominio/estoque.md) |
+| Autenticação, permissões, empresas e auditoria | [Segurança](arquitetura/seguranca.md) |
+| Deploy, migrations, backups, saúde e monitoramento | [Implantação e recuperação](operacao/implantacao-e-recuperacao.md) |
+| Escopo e evidências para aceitar o primeiro fluxo completo | [Primeiro incremento](validacao/primeiro-incremento.md) |
+
+## Manutenção e Contexto
+
+* Cada assunto tem uma fonte principal. Atualize-a e use links nos demais documentos, em vez de copiar regras e exemplos.
+* Comece pela fonte correspondente à tarefa; siga referências adicionais quando a mudança afetar seus contratos ou invariantes. Não leia toda a árvore por padrão.
+* Para localizar um detalhe, pesquise por título ou termo com `rg -n` e leia o trecho relevante. Uma revisão arquitetural completa pode exigir vários documentos.
+* Novos módulos ganham documentos quando suas regras forem definidas. A documentação atual não especifica integralmente PCP, compras, financeiro ou qualidade.
+* Skills serão criadas para procedimentos repetíveis validados na implementação, com instruções curtas e referências a estas fontes. O conteúdo técnico não deve ser copiado integralmente para uma skill.
+
+## Referências Técnicas
+
+Consultadas na revisão de 13/11/2026. A reorganização preserva as decisões dessa revisão.
+
+* [.NET — política oficial de suporte](https://dotnet.microsoft.com/en-us/platform/support/policy).
+* [PostgreSQL — versões e suporte](https://www.postgresql.org/support/versioning/).
+* [PostgreSQL — bloqueios explícitos e deadlocks](https://www.postgresql.org/docs/18/explicit-locking.html).
+* [ASP.NET Core — modos de renderização do Blazor](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes?view=aspnetcore-10.0).
+* [AWS — padrão Transactional Outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).

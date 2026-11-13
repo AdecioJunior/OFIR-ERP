@@ -1,0 +1,23 @@
+# Build e IDE
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+coverage/
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+*.pfx
+*.p12
+*.key
+# Dependências e temporários
+node_modules/
+.tmp/
+tmp/
+*.log
