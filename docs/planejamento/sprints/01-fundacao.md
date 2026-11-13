@@ -8,7 +8,7 @@
 
 | ID / estado | Entrega | Dependência | Critério de aceite |
 | --- | --- | --- | --- |
-| ERP-011 · Em validação | Solução modular, host, PostgreSQL local em banco exclusivo, DbUp e CI inicial | Ambiente de desenvolvimento | Checkout limpo restaura e compila; versões fixadas; migrations criam banco vazio e reaplicação não duplica scripts; CI executa verificação básica e regra de dependências modulares; comandos reais documentados. |
+| ERP-011 · Concluído | Solução modular, host, PostgreSQL local em banco exclusivo, DbUp e CI inicial | Ambiente de desenvolvimento | Checkout limpo restaura e compila; versões fixadas; migrations criam banco vazio e reaplicação não duplica scripts; CI executa verificação básica e regra de dependências modulares; comandos reais documentados. |
 | ERP-012 · Planejado | Protótipo Blazor/MudBlazor em terminal real | ERP-011; acesso à fábrica | Formulário demonstra entrada de dados, validação e reconexão; registrar rede, dispositivo e latência observada; classificar necessidade offline e decidir viabilidade antes de ampliar a UI. |
 | ERP-013 · Planejado | Refinamento do piloto com a operação | Disponibilidade dos responsáveis do negócio | Definir um cenário de ordem/apontamento, regras de perdas, lotes, unidades, qualidade mínima e reservas; registrar decisões nas fontes de domínio; identificar usuário de aceite, carga esperada e metas de latência, RPO e RTO. |
 
@@ -17,6 +17,6 @@
 ## Registro de Preparação — 13/11/2026
 
 * Ambiente local obrigatório, sem Docker, conforme [decisão operacional](../../operacao/implantacao-e-recuperacao.md#desenvolvimento-local).
-* SDK, build Release e endpoints HTTP verificados; detalhes no [diagnóstico local](../../operacao/ambiente-local.md). Solução modular, banco exclusivo, migrations e dois testes implementados e verificados localmente. ERP-011 está em validação: falta confirmar a execução da CI no GitHub.
+* SDK, build Release e endpoints HTTP verificados; detalhes no [diagnóstico local](../../operacao/ambiente-local.md). Solução modular, banco exclusivo, migrations e dois testes implementados e verificados localmente. ERP-011 concluída com [CI aprovada](https://github.com/AdecioJunior/OFIR-ERP/actions/runs/43477667889), incluindo checkout limpo, restore bloqueado, build e testes no PostgreSQL 18 nativo do Linux. Código validado: `6d81ca4`.
 * ERP-012: usuário informou não ter tablet por enquanto. Desenvolver protótipo no navegador do computador; aceite de dispositivo/rede reais permanece pendente. Não presumir validação industrial a partir do teste local.
 * ERP-013: cenário do piloto, responsável pelo aceite e metas operacionais aguardam definição com o usuário.

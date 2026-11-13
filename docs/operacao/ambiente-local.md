@@ -51,5 +51,5 @@ Executar `Setup-Local.ps1` novamente inicia o banco parado e preserva dados e se
 * Dois testes passaram: dependências modulares e banco vazio com reaplicação sem duplicação e conta runtime impedida de criar objetos ou alterar o histórico DbUp.
 * Migration aplicada no banco `ofir_dev`.
 * HTTP 200 em `/`, `/health/live` e `/health/ready`; página inicial renderizada e conexão com PostgreSQL confirmada. A verificação HTTP não valida interação do circuito Blazor nem qualidade de rede industrial.
-* A configuração de CI foi criada; execução no GitHub ainda não foi confirmada.
+* [CI validada no GitHub](https://github.com/AdecioJunior/OFIR-ERP/actions/runs/43477667889): PostgreSQL 18 nativo no Linux, restore bloqueado, build e ambos os testes passaram no commit `6d81ca4`.
 * Usuário informou não ter tablet por enquanto. Protótipo interativo e homologação industrial da ERP-012 permanecem pendentes.
