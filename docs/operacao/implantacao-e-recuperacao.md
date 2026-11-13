@@ -5,3 +5,9 @@
 * **Recuperação:** Backups automatizados, protegidos e fora do servidor principal, com retenção definida. Quando a perda máxima tolerada exigir recuperação entre backups, habilitar arquivamento de WAL e PITR. RPO (perda máxima de dados) e RTO (tempo máximo de recuperação) são definidos com a operação antes da produção, comprovados por restauração em ambiente separado e revalidados periodicamente.
 * **Observabilidade:** Logs estruturados com correlação, sem segredos. Medir duração e falhas dos casos de uso, espera de locks, deadlocks, uso do pool, circuitos Blazor e atraso/falhas da outbox. Alertas têm responsável e procedimento de resposta.
 * **Saúde e Encerramento:** Liveness verifica o processo; readiness verifica dependências necessárias para atender. Encerramento interrompe novas operações e permite concluir ou reverter as em andamento dentro de prazo limitado. Trabalho durável pendente permanece na outbox.
+
+## Desenvolvimento Local
+
+Decisão do usuário em 13/11/2026: executar diretamente no Windows, sem Docker, Compose ou Testcontainers. Usar o SDK .NET e o PostgreSQL 18 locais. Isolamento significa banco e usuário exclusivos do OFIR, com banco separado e descartável para testes; não implica containers. Não reutilizar ou limpar bancos de outros projetos.
+
+[Diagnóstico do ambiente](ambiente-local.md) registra as verificações e pendências de preparação.

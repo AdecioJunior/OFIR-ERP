@@ -1,0 +1,55 @@
+# Executar o OFIR Localmente
+
+## Requisitos e Isolamento
+
+.NET SDK 10.0.403 (ou patch compatível definido em `global.json`), PowerShell 7, Git e PostgreSQL 18. No Windows, os scripts procuram os binários em `C:\Program Files\PostgreSQL\18\bin`; `Setup-Local.ps1` e `Stop-LocalDatabase.ps1` aceitam `-PgBin` para outro caminho. Sem Docker, Compose ou Testcontainers.
+
+O setup usa os binários instalados para manter uma instância própria em `127.0.0.1:55432`, com dados em `.local/postgres`. Não altera o serviço existente em 5432 e não precisa da senha de outros projetos. O processo é manual, sem registro de serviço ou inicialização automática com o Windows. Se a porta já estiver ocupada, resolver o conflito sem encerrar serviços desconhecidos.
+
+Credenciais aleatórias ficam em `.local/secrets.json`, ignoradas pelo Git. O diretório tem acesso restrito ao usuário atual no Windows e modo 700 no Linux. Não publicar arquivos de `.local`, logs ou variáveis contendo credenciais. O setup não reinicializa um cluster existente; preservar dados e credenciais juntos.
+
+Contas: `ofir_admin` administra somente esta instância de desenvolvimento; `ofir_migrator` possui o banco e executa DDL; `ofir_app` é a conta do host, sem privilégios de criação. Esse bootstrap local não substitui provisionamento e gestão de segredos de produção.
+
+## Preparar e Executar
+
+Na raiz do repositório, em PowerShell 7:
+
+```powershell
+./scripts/Setup-Local.ps1
+dotnet restore Ofir.sln --locked-mode
+dotnet build Ofir.sln -c Release --no-restore
+./scripts/Migrate-Local.ps1
+./scripts/Start-Local.ps1
+```
+
+Abrir [OFIR local](http://127.0.0.1:5180). O host usa HTTP apenas em loopback no ambiente Development. Produção aplica HTTPS; autenticação e operações de negócio ainda serão implementadas. O host não executa migrations ao iniciar.
+
+O script de inicialização mantém o terminal ocupado. Para parar o host, usar Ctrl+C. Em outro terminal:
+
+```powershell
+./scripts/Test-Local.ps1
+./scripts/Stop-LocalDatabase.ps1
+```
+
+O teste exige PostgreSQL real e falha se não houver configuração. Cria um banco `ofir_test_<uuid>` vazio, aplica migrations duas vezes, confere schemas e permissões e remove somente esse banco ao terminar. Um teste de arquitetura também verifica o grafo permitido de referências entre projetos. O teste de integração só aceita a instância OFIR em loopback:55432, com usuário `ofir_admin` e banco administrativo `postgres`.
+
+Executar `Setup-Local.ps1` novamente inicia o banco parado e preserva dados e senhas. Para retomar o host, repetir migrations e `Start-Local.ps1`. Não apagar `.local` para resolver problemas sem avaliar os dados existentes.
+
+## Estrutura e CI
+
+* `src/Ofir.Web`: host Blazor e endpoints de saúde.
+* `src/Ofir.Infrastructure`: acesso técnico por Npgsql e Dapper.
+* `src/Ofir.{Producao,Estoque,Qualidade,Compras,Financeiro}`: fronteiras de módulos, ainda sem regras de negócio.
+* `tools/Ofir.Migrations`: runner DbUp separado com lock de execução e SQL embarcado.
+* `tests/Ofir.Tests`: verificações de arquitetura e integração PostgreSQL.
+* `.github/workflows/ci.yml`: restauração bloqueada, build e testes em runner com PostgreSQL 18 nativo, sem containers.
+
+## Evidências Locais — 13/11/2026
+
+* Restore bloqueado passou com os arquivos `packages.lock.json` gerados.
+* Build Release passou com zero erros e avisos.
+* Dois testes passaram: dependências modulares e banco vazio com reaplicação sem duplicação e conta runtime impedida de criar objetos ou alterar o histórico DbUp.
+* Migration aplicada no banco `ofir_dev`.
+* HTTP 200 em `/`, `/health/live` e `/health/ready`; página inicial renderizada e conexão com PostgreSQL confirmada. A verificação HTTP não valida interação do circuito Blazor nem qualidade de rede industrial.
+* A configuração de CI foi criada; execução no GitHub ainda não foi confirmada.
+* Usuário informou não ter tablet por enquanto. Protótipo interativo e homologação industrial da ERP-012 permanecem pendentes.
