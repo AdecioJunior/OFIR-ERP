@@ -15,6 +15,7 @@ Leia somente as fontes necessárias e siga seus links quando houver impacto em o
 | Stack, módulos, eventos ou outbox | [Visão geral](docs/arquitetura/visao-geral.md) |
 | SQL, conexão, caso de uso transacional ou idempotência | [Dados e transações](docs/arquitetura/dados-e-transacoes.md) |
 | Tela, Blazor ou terminal industrial | [Interface](docs/arquitetura/interface.md) |
+| Fases, roteiros, postos ou terceirização | [Produção](docs/dominio/producao.md) |
 | Estoque, reserva, consumo, produção ou estorno | [Estoque](docs/dominio/estoque.md) e [transações](docs/arquitetura/dados-e-transacoes.md) |
 | Identidade, empresa, acesso ou auditoria | [Segurança](docs/arquitetura/seguranca.md) |
 | Deploy, migration, backup ou monitoramento | [Operação](docs/operacao/implantacao-e-recuperacao.md) |
