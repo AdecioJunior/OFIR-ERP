@@ -8,3 +8,4 @@ ERP industrial em monólito modular. A fundação executável da Sprint 01 está
 * [Convenções de branches e commits](docs/planejamento/versionamento.md)
 
 Repositório: [AdecioJunior/OFIR-ERP](https://github.com/AdecioJunior/OFIR-ERP).
+No Windows, abra [iniciar.bat](iniciar.bat) para iniciar, reiniciar, consultar ou encerrar o ambiente local.

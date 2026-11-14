@@ -10,6 +10,28 @@ Credenciais aleatórias ficam em `.local/secrets.json`, ignoradas pelo Git. O di
 
 Contas: `ofir_admin` administra somente esta instância de desenvolvimento; `ofir_migrator` possui o banco e executa DDL; `ofir_app` é a conta do host, sem privilégios de criação. Esse bootstrap local não substitui provisionamento e gestão de segredos de produção.
 
+## Menu de Manutenção no Windows
+
+Dê dois cliques em `iniciar.bat`, na raiz. O menu permite iniciar, encerrar o host, reiniciar/recompilar, consultar status, aplicar migrations com o host parado, consultar logs e encerrar host e banco OFIR. Sair do menu mantém os processos no estado atual.
+
+Iniciar prepara o PostgreSQL exclusivo, restaura pacotes bloqueados, compila, aplica migrations e abre o host em segundo plano. Não abre janelas auxiliares. A aplicação fica em http://127.0.0.1:5180. Um host já iniciado não é duplicado. Para compilar alterações, use Reiniciar. Uma porta ocupada por processo não reconhecido provoca erro, sem encerrá-lo.
+
+O gerenciador só encerra executáveis `Ofir.Web.exe` dos diretórios de build Debug/Release deste checkout. O encerramento do host é imediato e destina-se ao desenvolvimento local; não é o procedimento de drenagem de operações de produção. Parar o banco chama apenas `pg_ctl` para `.local/postgres`; os dados são preservados e outros serviços PostgreSQL não são alterados.
+
+Os logs do host ficam em `.local/web.log` e `.local/web-error.log`, substituídos ao iniciar uma nova execução. O menu mostra as últimas 30 linhas. Exige PowerShell 7: procura no PATH, na instalação convencional e no runtime do Codex já disponível nesta máquina.
+
+Também aceita comandos diretos:
+
+```bat
+iniciar.bat Start
+iniciar.bat Status
+iniciar.bat Restart
+iniciar.bat Stop
+iniciar.bat StopAll
+iniciar.bat Migrate
+iniciar.bat Logs
+```
+
 ## Preparar e Executar
 
 Na raiz do repositório, em PowerShell 7:
