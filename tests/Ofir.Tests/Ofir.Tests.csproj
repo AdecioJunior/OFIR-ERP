@@ -6,6 +6,7 @@
     <PackageReference Include="xunit.runner.visualstudio"><PrivateAssets>all</PrivateAssets></PackageReference>
     <ProjectReference Include="../../tools/Ofir.Migrations/Ofir.Migrations.csproj" />
     <ProjectReference Include="../../src/Ofir.Infrastructure/Ofir.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Ofir.Estoque/Ofir.Estoque.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

@@ -36,3 +36,7 @@ Para evitar que oscilações de rede ou cliques duplos gerem apontamentos duplic
 * Locks de saldo não protegem status de qualidade em outra tabela. Interdição, liberação e consumo devem compartilhar um protocolo de bloqueio do lote na mesma ordem global, impedindo consumo simultâneo à interdição.
 
 Para regras de saldo, reservas e exemplo SQL, consultar [Estoque e rastreabilidade](../dominio/estoque.md). Para entrega de eventos e outbox, consultar [Fronteiras e eventos](visao-geral.md#fronteiras-modulares-e-eventos).
+
+## Implementação inicial
+
+ApplicationTransaction e DbSession implementam o escopo transacional utilizado pelos cadastros. O delegate recebido deve executar apenas trabalho de banco sobre a sessão fornecida, pois pode ser repetido em deadlock/serialização. Resultado da operação e alterações cadastrais são auditados atomicamente, com correlação nos logs. A política de idempotência durável de movimentos continua na ERP-034. Consultar [cadastros](../dominio/cadastros.md) para os casos já implementados.

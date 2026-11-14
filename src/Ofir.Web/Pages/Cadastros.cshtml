@@ -1,0 +1,37 @@
+@page "/cadastros"
+@using Ofir.Estoque
+@model Ofir.Web.Pages.CadastrosModel
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]=Model.Heading;}
+<h1>@Model.Heading</h1><p>@Model.Scope?.Empresa · @Model.Scope?.Estabelecimento</p>
+<nav class="tabs">@foreach(var kind in Enum.GetValues<CatalogKind>()){
+<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="@kind">@Ofir.Web.Pages.CadastrosModel.Label(kind)</a>
+}</nav>
+@if(Model.Message is not null){<p role="status">@Model.Message</p>}
+<div asp-validation-summary="All" role="alert"></div>
+@if(Model.CanManage){
+<section><h2>@(Model.Input.Id.HasValue?"Editar cadastro":"Novo cadastro")</h2>
+<form method="post" asp-page-handler="Save" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="@Model.Kind">
+<input type="hidden" asp-for="Input.Id"/><input type="hidden" asp-for="Input.Versao"/>
+<label asp-for="Input.Codigo">Código</label><input asp-for="Input.Codigo" maxlength="20" required/>
+<label asp-for="Input.Nome">Nome</label><input asp-for="Input.Nome" maxlength="120" required/>
+@if(Model.HasParent){
+<label asp-for="Input.ParentId">@Model.ParentLabel</label>
+@if(Model.Input.Id.HasValue){<p>@Model.Parents.SingleOrDefault(r=>r.Id==Model.Input.ParentId)?.Nome (vínculo preservado)</p><input type="hidden" asp-for="Input.ParentId"/>}
+else{<select asp-for="Input.ParentId" required><option value="">Selecione</option>@foreach(var parent in Model.Parents.Where(r=>r.Ativo && (Model.Kind==CatalogKind.Produto || r.Controlado))){<option value="@parent.Id">@parent.Codigo — @parent.Nome</option>}</select>}
+}
+@if(Model.Kind is CatalogKind.Produto or CatalogKind.Deposito){
+@if(Model.Input.Id.HasValue){<input type="hidden" asp-for="Input.Controlado"/><p>Controle: @(Model.Input.Controlado?"habilitado":"registro padrão automático"). Configuração preservada após criação.</p>}
+else{<label class="check"><input asp-for="Input.Controlado"/>@(Model.Kind==CatalogKind.Produto?"Controlar lotes":"Controlar endereçamento")</label>}
+}
+<button type="submit">Salvar cadastro</button>
+<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="@Model.Kind">Limpar formulário</a>
+</form></section>
+}else{<p>Você possui permissão somente de consulta nesta unidade.</p>}
+<section><h2>Registros</h2><div class="table-wrap"><table><thead><tr><th>Código</th><th>Nome</th><th>Vínculo</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+@foreach(var row in Model.Rows){<tr><td>@row.Codigo</td><td>@row.Nome</td><td>@(Model.Parents.SingleOrDefault(p=>p.Id==row.ParentId)?.Codigo ?? "—")</td><td>@(row.Ativo?"Ativo":"Inativo") @(row.Padrao?"· padrão protegido":"")</td><td>
+@if(Model.CanManage && !row.Padrao){
+<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="@Model.Kind" asp-route-editId="@row.Id">Editar</a>
+<form method="post" asp-page-handler="Status" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="@Model.Kind"><input type="hidden" name="id" value="@row.Id"/><input type="hidden" name="version" value="@row.Versao"/><input type="hidden" name="active" value="@(!row.Ativo)"/><button type="submit">@(row.Ativo?"Inativar":"Reativar")</button></form>
+}</td></tr>}
+</tbody></table></div>@if(Model.Rows.Count==0){<p>Nenhum registro cadastrado neste contexto.</p>}</section>
+<p class="hint">Unidades de medida, produtos e lotes são compartilhados pela empresa. Depósitos e endereços são filtrados pelo estabelecimento. Produtos sem controle de lote e depósitos sem endereçamento recebem seus registros padrão automaticamente.</p>

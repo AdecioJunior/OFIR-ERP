@@ -3,6 +3,7 @@ using Npgsql;
 using Ofir.Infrastructure;
 using Ofir.Web.Components;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Ofir.Estoque;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("Ofir")
@@ -10,6 +11,9 @@ var connectionString = builder.Configuration.GetConnectionString("Ofir")
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
 builder.Services.AddSingleton<DatabaseProbe>();
 builder.Services.AddSingleton<AccessService>();
+builder.Services.AddSingleton<ApplicationTransaction>();
+builder.Services.AddSingleton<OrganizationService>();
+builder.Services.AddSingleton<StockCatalogService>();
 builder.Services.AddRazorPages();
 builder.Services.AddAuthentication("Cookies").AddCookie(options =>
 {

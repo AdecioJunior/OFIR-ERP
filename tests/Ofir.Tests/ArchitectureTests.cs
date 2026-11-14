@@ -12,7 +12,8 @@ public class ArchitectureTests
         foreach (var module in modules)
         {
             var project = XDocument.Load(Path.Combine(root, "src", $"Ofir.{module}", $"Ofir.{module}.csproj"));
-            Assert.Empty(project.Descendants("ProjectReference"));
+            if(module=="Estoque") Assert.Equal(["../Ofir.Infrastructure/Ofir.Infrastructure.csproj"],project.Descendants("ProjectReference").Select(r=>r.Attribute("Include")!.Value).ToArray());
+            else Assert.Empty(project.Descendants("ProjectReference"));
         }
         var infrastructure = XDocument.Load(Path.Combine(root, "src", "Ofir.Infrastructure", "Ofir.Infrastructure.csproj"));
         Assert.Empty(infrastructure.Descendants("ProjectReference"));

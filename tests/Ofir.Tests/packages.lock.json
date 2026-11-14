@@ -108,6 +108,12 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "ofir.estoque": {
+        "type": "Project",
+        "dependencies": {
+          "Ofir.Infrastructure": "[1.0.0, )"
+        }
+      },
       "ofir.infrastructure": {
         "type": "Project",
         "dependencies": {

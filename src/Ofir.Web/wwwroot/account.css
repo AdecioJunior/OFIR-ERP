@@ -6,3 +6,15 @@ button { margin:16px 0; padding:14px; background:#3649ab; color:white; border:0;
 section { border-top:1px solid #ddd; padding-top:16px; }
 [role=alert] { color:#9f1728; }
 @media(max-width:700px) { main { margin:0; border-radius:0; padding:24px; } }
+main.wide { max-width:1100px; }
+select { display:block; width:100%; padding:12px; margin:8px 0 20px; font:inherit; }
+.check { display:flex; gap:12px; align-items:center; margin:16px 0; }
+.check input { width:auto; margin:0; }
+.tabs { display:flex; flex-wrap:wrap; gap:16px; margin:24px 0; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th,td { text-align:left; padding:12px; border-bottom:1px solid #ddd; }
+td button { padding:8px; }
+.hint { color:#485568; line-height:1.6; }
+details { border-top:1px solid #ddd; padding:16px 0; }
+summary { cursor:pointer; font-weight:600; }

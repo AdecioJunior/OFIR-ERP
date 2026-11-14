@@ -2,7 +2,7 @@
 
 ## Contexto essencial
 
-ERP industrial em monólito modular. Stack definida: .NET 10 LTS, ASP.NET Core/Blazor Interactive Server, MudBlazor, PostgreSQL 18, Npgsql, Dapper e DbUp. O repositório contém a especificação, a fundação executável e a base de acesso da Sprint 02. Módulos de negócio ainda são fronteiras sem implementação funcional. Consulte o estado e as evidências da história antes de presumir conclusão.
+ERP industrial em monólito modular. Stack definida: .NET 10 LTS, ASP.NET Core/Blazor Interactive Server, MudBlazor, PostgreSQL 18, Npgsql, Dapper e DbUp. O repositório contém a especificação, a fundação executável e a base de acesso da Sprint 02. O módulo Estoque já possui os cadastros básicos; movimentações, reservas e produção funcional ainda não estão implementadas. Consulte o estado e as evidências da história antes de presumir conclusão.
 
 ## Consulta por tarefa
 
@@ -16,6 +16,7 @@ Leia somente as fontes necessárias e siga seus links quando houver impacto em o
 | SQL, conexão, caso de uso transacional ou idempotência | [Dados e transações](docs/arquitetura/dados-e-transacoes.md) |
 | Tela, Blazor ou terminal industrial | [Interface](docs/arquitetura/interface.md) |
 | Fases, roteiros, postos ou terceirização | [Produção](docs/dominio/producao.md) |
+| Manutenção de cadastros de organização e estoque | [Cadastros](docs/dominio/cadastros.md) |
 | Estoque, reserva, consumo, produção ou estorno | [Estoque](docs/dominio/estoque.md) e [transações](docs/arquitetura/dados-e-transacoes.md) |
 | Identidade, empresa, acesso ou auditoria | [Segurança](docs/arquitetura/seguranca.md) |
 | Deploy, migration, backup ou monitoramento | [Operação](docs/operacao/implantacao-e-recuperacao.md) |

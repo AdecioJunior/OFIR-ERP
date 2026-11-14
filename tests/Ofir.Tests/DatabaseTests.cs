@@ -28,7 +28,7 @@ public class DatabaseTests
             Assert.Equal(0, MigrationRunner.Upgrade(migrationBuilder.ConnectionString));
             await using var migration = new NpgsqlConnection(migrationBuilder.ConnectionString);
             await migration.OpenAsync();
-            Assert.Equal(2, await migration.QuerySingleAsync<int>("SELECT count(*)::int FROM public.schemaversions"));
+            Assert.Equal(3, await migration.QuerySingleAsync<int>("SELECT count(*)::int FROM public.schemaversions"));
             Assert.Equal(6, await migration.QuerySingleAsync<int>(
                 "SELECT count(*)::int FROM information_schema.schemata WHERE schema_name IN ('infra','prod','est','qual','compras','fin')"));
             // O banco de teste é novo: o dono revoga os privilégios públicos antes de usar a conta runtime.
@@ -43,6 +43,7 @@ public class DatabaseTests
             var journalError = await Assert.ThrowsAsync<PostgresException>(() => app.ExecuteAsync("DELETE FROM public.schemaversions"));
             Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, journalError.SqlState);
             await VerifyAccessAsync(migration, dataSource);
+            await CatalogChecks.VerifyAsync(migration, dataSource);
         }
         finally
         {

@@ -2,7 +2,7 @@
 
 ## Requisito Confirmado — 14/11/2026
 
-O usuário informou que o cliente tem quatro filiais. Incluir cadastro de filiais e controle de acesso por unidade. Regra confirmada pelo usuário: filial sempre é extensão da empresa matriz, não outra empresa. Cada empresa tem um estabelecimento matriz e pode ter várias filiais. Não fixar o número de unidades no código. A estrutura de dados foi criada na migration 002; a gestão cadastral em tela continua na ERP-022.
+O usuário informou que o cliente tem quatro filiais. Incluir cadastro de filiais e controle de acesso por unidade. Regra confirmada pelo usuário: filial sempre é extensão da empresa matriz, não outra empresa. Cada empresa tem um estabelecimento matriz e pode ter várias filiais. Não fixar o número de unidades no código. A estrutura de dados foi criada na migration 002; a gestão cadastral básica em tela foi implementada na ERP-022. Consultar [cadastros persistentes](cadastros.md).
 
 ## Estrutura Definida
 
@@ -11,7 +11,7 @@ Empresa → estabelecimento (matriz ou filial) → depósitos e postos de trabal
 Cada estabelecimento terá identificação própria, código, nome e situação ativo/inativo. Não fixar o número de unidades no código. A mesma estrutura representa matriz e filiais, evitando inventar uma filial fictícia para a matriz. Confirmar quais dados de identificação e endereço precisam ser mantidos.
 
 * Usuários e integrações acessam somente empresas e estabelecimentos autorizados. A seleção da filial na tela não concede permissão; a aplicação valida o vínculo também na API e na recuperação de operações idempotentes.
-* Depósitos e postos pertencem a um estabelecimento. Combos de apontamento e estoque respeitam empresa e unidade autorizadas. Produtos e fases podem ter cadastro compartilhado, com disponibilidade/configuração por unidade a definir.
+* Depósitos e postos pertencem a um estabelecimento. Combos de apontamento e estoque respeitam empresa e unidade autorizadas. Unidades de medida, produtos e lotes são compartilhados pela empresa nesta entrega. Fases e configurações de produção seguem sua modelagem própria.
 * Ordens, apontamentos e movimentos identificam o estabelecimento responsável. Consultas e relatórios podem mostrar uma unidade ou consolidar as unidades permitidas, sempre distinguindo saldos de depósitos diferentes.
 * Transferências entre filiais preservam origem, destino e rastreabilidade. Definir se há trânsito, expedição e recebimento separados. Não presumir transferência instantânea ou confundir transferência entre unidades da mesma empresa com operação entre empresas distintas.
 * A posição de estoque continua vinculada ao depósito; sua filial deve ser inequívoca e protegida por integridade referencial. Definir FKs e eventuais campos redundantes de empresa/estabelecimento conjuntamente, antes de criar migrations de negócio. Não basta acrescentar um filtro de tela.

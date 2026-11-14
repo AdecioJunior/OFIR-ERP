@@ -80,7 +80,11 @@ Executar `Setup-Local.ps1` novamente inicia o banco parado e preserva dados e se
 
 Com PostgreSQL OFIR ativo e host parado, execute `./scripts/Initialize-LocalAccess.ps1` uma vez. O comando aplica migrations e prepara um administrador local, uma empresa local e sua matriz para configuração; não cria os dados reais do cliente. O login é `OFIR.ADMIN`; a senha aleatória fica somente em `.local/initial-access.json`, no diretório restrito e ignorado pelo Git. O bootstrap repetido preserva o hash da conta existente e não redefine senhas. Não compartilhar esse arquivo nem copiar sua senha para documentação.
 
-Inicie pelo `iniciar.bat` e acesse http://127.0.0.1:5180/conta/entrar. Depois de entrar, a página `/acesso` lista somente as unidades ativas autorizadas e permite verificar a permissão de consulta. Sair remove o cookie. Ainda não existem telas de gestão de usuários nem os cadastros completos da ERP-022. Os dados do protótipo de apontamento continuam fictícios e separados dessas tabelas.
+Inicie pelo `iniciar.bat` e acesse http://127.0.0.1:5180/conta/entrar. Depois de entrar, a página `/acesso` lista somente as unidades ativas autorizadas e permite verificar a permissão de consulta. Sair remove o cookie. Os cadastros básicos da ERP-022 estão disponíveis a partir de `/acesso`; a gestão completa de usuários/permissões ainda não está disponível. Os dados do protótipo de apontamento continuam fictícios e separados dessas tabelas.
 
 Testes da migration 002 ampliaram a verificação de banco vazio, reaplicação e autorização: matriz/filiais da mesma empresa, uma matriz por empresa, login, bloqueio de tentativas, permissões e usuário inativo. Verificações HTTP locais confirmaram CSRF, login/logout e rejeição de unidade indevida pela tela e API.
 CI da primeira entrega de acesso aprovada: [execução 43637978630](https://github.com/AdecioJunior/OFIR-ERP/actions/runs/43637978630), commit a0a47c4. Não equivale à conclusão dos cadastros ERP-022, da auditoria transacional ERP-023 ou à liberação de produção.
+
+## Cadastros persistentes
+
+Use o botão Abrir cadastros em cada unidade de /acesso. Na matriz, use Empresa, matriz e filiais para editar os dados locais e criar as filiais reais. A migration 003 é aplicada pelo iniciar.bat antes de subir o host. Regras, permissões e evidências estão em [cadastros](../dominio/cadastros.md). Nenhuma informação real de filial ou produto foi inventada nesta preparação.

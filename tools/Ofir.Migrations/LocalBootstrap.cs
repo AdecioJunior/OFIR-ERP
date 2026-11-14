@@ -23,7 +23,7 @@ public static class LocalBootstrap
             INSERT INTO infra.usuarios (id,login,nome,senha_hash)
                 VALUES (@User,'OFIR.ADMIN','Administrador local',@Hash) ON CONFLICT (id) DO NOTHING;
             INSERT INTO infra.acessos (usuario_id,empresa_id,estabelecimento_id,permissoes)
-                VALUES (@User,@Company,@Branch,ARRAY['cadastros.consultar','organizacao.gerir']) ON CONFLICT DO NOTHING;
+                VALUES (@User,@Company,@Branch,ARRAY['cadastros.consultar','cadastros.gerir','organizacao.gerir']) ON CONFLICT DO NOTHING;
             """, new {
                 Company = Guid.Parse("11111111-1111-4111-8111-111111111111"),
                 Branch = Guid.Parse("22222222-2222-4222-8222-222222222222"),

@@ -18,7 +18,10 @@
         "type": "Project"
       },
       "ofir.estoque": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Ofir.Infrastructure": "[1.0.0, )"
+        }
       },
       "ofir.financeiro": {
         "type": "Project"

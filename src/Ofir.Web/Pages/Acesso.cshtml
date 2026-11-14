@@ -6,6 +6,8 @@
 @if (Model.Scopes.Count == 0) { <p>Nenhuma unidade ativa autorizada. Solicite acesso ao responsável.</p> }
 @foreach (var scope in Model.Scopes) {
 <section><h2>@scope.Empresa</h2><p>@scope.Estabelecimento · @(scope.Tipo == "M" ? "Matriz" : "Filial")</p>
+<p><a asp-page="/Cadastros" asp-route-empresaId="@scope.EmpresaId" asp-route-estabelecimentoId="@scope.EstabelecimentoId">Abrir cadastros</a></p>
+@if(scope.Tipo=="M"){<p><a asp-page="/Organizacao" asp-route-empresaId="@scope.EmpresaId" asp-route-estabelecimentoId="@scope.EstabelecimentoId">Empresa, matriz e filiais</a></p>}
 <form method="post" asp-page-handler="Verificar"><input type="hidden" name="empresaId" value="@scope.EmpresaId" /><input type="hidden" name="estabelecimentoId" value="@scope.EstabelecimentoId" /><button type="submit">Verificar acesso aos cadastros</button></form></section>
 }
 @if (Model.Verified) { <p role="status">Permissão de consulta validada para a unidade selecionada.</p> }

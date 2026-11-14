@@ -1,0 +1,20 @@
+@page "/organizacao"
+@model Ofir.Web.Pages.OrganizacaoModel
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]="Empresa e estabelecimentos";}
+<h1>Empresa, matriz e filiais</h1>
+@if(Model.Message is not null){<p role="status">@Model.Message</p>}
+<section><h2>Empresa</h2><form method="post" asp-page-handler="Company" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
+<input type="hidden" name="version" value="@Model.Data!.Company.Versao"/><label>Código da empresa<input name="code" value="@Model.Data.Company.Codigo" maxlength="20" required/></label><label>Nome da empresa<input name="name" value="@Model.Data.Company.Nome" maxlength="120" required/></label><button type="submit">Salvar empresa</button></form></section>
+<section><h2>Nova filial</h2><p>A filial pertence à mesma empresa e à matriz selecionada. O cadastro não recebe acesso por herança.</p>
+<form method="post" asp-page-handler="Branch" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
+<label>Código da filial<input name="code" maxlength="20" required/></label><label>Nome da filial<input name="name" maxlength="120" required/></label><input type="hidden" name="active" value="true"/>
+<label class="check"><input type="checkbox" name="grantMyAccess" value="true"/>Conceder ao meu usuário consulta e manutenção dos cadastros desta nova filial</label><button type="submit">Cadastrar filial</button></form></section>
+<section><h2>Estabelecimentos</h2>
+@foreach(var row in Model.Data!.Branches){
+<details><summary>@row.Codigo — @row.Nome · @(row.Tipo=="M"?"Matriz":"Filial") · @(row.Ativo?"Ativo":"Inativo")</summary>
+<form method="post" asp-page-handler="Branch" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId"><input type="hidden" name="id" value="@row.Id"/><input type="hidden" name="version" value="@row.Versao"/>
+<label>Código<input name="code" value="@row.Codigo" maxlength="20" required/></label><label>Nome<input name="name" value="@row.Nome" maxlength="120" required/></label>
+@if(row.Tipo=="F"){<label class="check"><input type="checkbox" name="active" value="true" checked="@row.Ativo"/>Ativa</label>}else{<input type="hidden" name="active" value="true"/><p>A matriz é preservada ativa neste fluxo administrativo.</p>}
+<button type="submit">Salvar estabelecimento</button></form></details>
+}
+</section>

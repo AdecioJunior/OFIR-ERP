@@ -10,6 +10,7 @@ Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a a
 | Telas, Blazor, MudBlazor e terminais da fábrica | [Interface](arquitetura/interface.md) |
 | Organização de empresas, matriz, filiais e unidades | [Empresas e filiais — levantamento](dominio/empresas-e-filiais.md) |
 | Fases, roteiros, postos e terceirização na produção | [Produção — definições e pendências](dominio/producao.md) |
+| Manter empresa/filiais, unidades, produtos, depósitos, endereços e lotes | [Cadastros persistentes](dominio/cadastros.md) |
 | Saldos, reservas, baixas, estornos e genealogia | [Estoque](dominio/estoque.md) |
 | Autenticação, permissões, empresas e auditoria | [Segurança](arquitetura/seguranca.md) |
 | Setup, execução e testes no computador local | [Ambiente local](operacao/ambiente-local.md) |
