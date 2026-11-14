@@ -6,7 +6,7 @@ Entregar um piloto de apontamento industrial com estoque e rastreabilidade, segu
 
 Planejamento inicial em seis sprints de duas semanas. As doze semanas são uma hipótese de sequência, não compromisso de prazo: equipe, dedicação, volume de dados e disponibilidade da fábrica ainda não foram informados. Não há datas fixas nem estimativas em pontos. Refinar esforço e capacidade antes de iniciar cada sprint; dividir histórias grandes sem remover seus critérios de integridade.
 
-A base técnica da Sprint 01 foi integrada à main pelo PR 1. A Sprint 02 está em andamento, iniciada pela ERP-021. ERP-012 continua em validação industrial e ERP-013 em refinamento; os estados permanecem nos arquivos de origem, sem declarar conclusão indevida. Nenhuma homologação industrial está concluída.
+A base técnica da Sprint 01 foi integrada à main pelo PR 1. A Sprint 02 está em andamento; ERP-022 e ERP-023 estão concluídas tecnicamente, e ERP-021 segue em validação administrativa. ERP-012 continua em validação industrial e ERP-013 em refinamento; os estados permanecem nos arquivos de origem, sem declarar conclusão indevida. Nenhuma homologação industrial está concluída.
 
 ## Sequência de Entregas
 

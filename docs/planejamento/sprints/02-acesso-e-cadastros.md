@@ -9,8 +9,8 @@
 | ID / estado | Entrega | Dependência | Critério de aceite |
 | --- | --- | --- | --- |
 | ERP-021 · Em validação | Login, usuários, vínculos com empresas e permissões | ERP-011 | Login/logout funcionam; política é executada na aplicação para UI e API; tentativa sem permissão ou em empresa alheia é negada e coberta por verificação automatizada. |
-| ERP-022 · Em validação | Produtos, unidades, depósitos, endereços e lotes | ERP-013, ERP-021 | Cadastros mínimos disponíveis em tela; unicidade e FKs protegem empresa e dimensões; casos de lote não controlado e endereço padrão representados; consulta e escrita entre empresas são negadas. |
-| ERP-023 · Em validação | Contexto transacional, auditoria e tratamento de erros | ERP-011, ERP-021 | Caso de uso demonstra commit e rollback com auditoria atômica; falha não deixa auditoria de sucesso; logs têm correlação e não expõem credenciais; conexões são descartadas ao encerrar a operação. |
+| ERP-022 · Concluído | Produtos, unidades, depósitos, endereços e lotes | ERP-013, ERP-021 | Cadastros mínimos disponíveis em tela; unicidade e FKs protegem empresa e dimensões; casos de lote não controlado e endereço padrão representados; consulta e escrita entre empresas são negadas. |
+| ERP-023 · Concluído | Contexto transacional, auditoria e tratamento de erros | ERP-011, ERP-021 | Caso de uso demonstra commit e rollback com auditoria atômica; falha não deixa auditoria de sucesso; logs têm correlação e não expõem credenciais; conexões são descartadas ao encerrar a operação. |
 
 **Saída:** usuário autorizado prepara os cadastros do cenário piloto; acesso indevido é demonstravelmente rejeitado.
 
@@ -31,5 +31,5 @@ Usuário confirmou continuar a ERP-022 nesta sprint, sem iniciar o estoque da Sp
 
 * ERP-022 implementada: manutenção de empresa/matriz/filiais, unidades de medida, produtos, depósitos, endereços e lotes, com inclusão, edição e situação. Filial recebe acesso do criador somente por opção explícita; não há cadastro fictício do cliente. Casos SEM-LOTE e endereço padrão são automáticos e protegidos.
 * ERP-023 implementada como base dos cadastros: `DbSession` e `ApplicationTransaction`, autorização em transação, auditoria atômica, correlação de logs e tratamento de conflitos; retentativa limitada somente para transações abortadas por deadlock/serialização.
-* Build e testes de PostgreSQL/HTTP aprovados localmente. Evidências e regras em [cadastros](../../dominio/cadastros.md). Histórias em validação até CI e revisão das evidências.
+* Build e testes de PostgreSQL/HTTP aprovados localmente. Evidências e regras em [cadastros](../../dominio/cadastros.md). ERP-022 e ERP-023 concluídas tecnicamente, com [CI aprovada](https://github.com/AdecioJunior/OFIR-ERP/actions/runs/43640365132) no commit `a8cac1f`. A execução validou restore bloqueado, build e os cenários de PostgreSQL a partir de checkout limpo.
 * Gestão completa de usuários/permissões em tela permanece fora desta entrega; ERP-021 continua em validação administrativa. O aceite de rede/dispositivo industrial continua pendente e não é presumido pelos testes locais.

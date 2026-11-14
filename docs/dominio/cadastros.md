@@ -41,7 +41,7 @@ Ao criar filial, a opção **Conceder ao meu usuário consulta e manutenção do
 * PostgreSQL descartável: FKs entre empresas, isolamento de leitura/escrita por filial, concessão explícita, registro padrão, código duplicado, permissão somente de consulta, versão antiga e auditoria protegida.
 * Falha induzida após escrita demonstrou rollback do cadastro e ausência de auditoria de sucesso.
 * Verificação HTTP em banco descartável e host separado: inclusão, edição, inativação/reativação, conflito de versão, formulários de filial, lote/endereço padrão, isolamento e proteção antiforgery. O banco HTTP foi removido ao finalizar; nenhum registro fictício foi incluído na base do cliente.
-* CI desta entrega será vinculada no arquivo da sprint após a execução.
+* [CI aprovada](https://github.com/AdecioJunior/OFIR-ERP/actions/runs/43640365132) no commit `a8cac1f`: restore bloqueado, build e testes PostgreSQL em runner Linux sem containers.
 
 ## Limites
 
