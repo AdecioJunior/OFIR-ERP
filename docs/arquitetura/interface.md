@@ -12,3 +12,7 @@
 * **Limitação Offline:** Caso determinados postos operem sem rede estável e exijam operação offline real, apenas migrar a UI para Blazor WebAssembly ou PWA não resolve o problema; será necessário implementar armazenamento local no dispositivo (IndexedDB), fila de sincronização e política formal de resolução de conflitos.
 
 Submissões críticas seguem [idempotência](dados-e-transacoes.md#protocolo-de-idempotência-proteção-contra-reenvios); autenticação e permissões seguem [segurança](seguranca.md).
+
+## Protótipo de Validação
+
+A ERP-012 disponibiliza uma demonstração local sem persistência. Consulte [evidências e roteiro](../validacao/prototipo-apontamento.md) para testar a interface e registrar a decisão de viabilidade na fábrica.
