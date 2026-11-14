@@ -1,6 +1,6 @@
 # Documentação do OFIR ERP
 
-Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a arquitetura prevista; comandos de build, testes, pacotes exatos e evidências de homologação serão registrados quando existir implementação executável.
+Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a arquitetura e o estado do primeiro incremento. A fundação executável existe; os módulos de negócio e a homologação seguem o backlog.
 
 | Quando consultar | Fonte principal |
 | --- | --- |
@@ -8,8 +8,11 @@ Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a a
 | Stack, host, fronteiras entre módulos, eventos e outbox | [Visão geral](arquitetura/visao-geral.md) |
 | Conexões, SQL, transações, concorrência técnica e reenvios | [Dados e transações](arquitetura/dados-e-transacoes.md) |
 | Telas, Blazor, MudBlazor e terminais da fábrica | [Interface](arquitetura/interface.md) |
+| Organização de empresas, matriz, filiais e unidades | [Empresas e filiais — levantamento](dominio/empresas-e-filiais.md) |
+| Fases, roteiros, postos e terceirização na produção | [Produção — definições e pendências](dominio/producao.md) |
 | Saldos, reservas, baixas, estornos e genealogia | [Estoque](dominio/estoque.md) |
 | Autenticação, permissões, empresas e auditoria | [Segurança](arquitetura/seguranca.md) |
+| Setup, execução e testes no computador local | [Ambiente local](operacao/ambiente-local.md) |
 | Deploy, migrations, backups, saúde e monitoramento | [Implantação e recuperação](operacao/implantacao-e-recuperacao.md) |
 | Escopo e evidências para aceitar o primeiro fluxo completo | [Primeiro incremento](validacao/primeiro-incremento.md) |
 

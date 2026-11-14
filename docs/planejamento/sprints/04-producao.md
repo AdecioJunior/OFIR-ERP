@@ -14,3 +14,7 @@
 | ERP-044 · Planejado | Interdição/liberação mínima e validação de lote | ERP-013, ERP-042 | Lote bloqueado ou vencido não é consumido; corrida entre interdição e consumo segue protocolo de locks; tela mostra impedimento. Escopo restrito ao piloto, sem módulo completo de inspeções. |
 
 **Saída:** demonstração do apontamento completo e estorno, com rastreabilidade e falha induzida. Registrar regras de produção em documento de domínio próprio conforme forem refinadas, sem embuti-las no backlog.
+
+## Refinamento Necessário
+
+A ERP-041 deve considerar o [levantamento de fases, roteiros, postos e terceirização](../../dominio/producao.md), trazido pelo usuário em 14/11/2026. Refinar essas decisões na ERP-013 e reestimar o escopo antes da implementação; o protótipo atual não implementa esses cadastros.

@@ -6,7 +6,7 @@ Entregar um piloto de apontamento industrial com estoque e rastreabilidade, segu
 
 Planejamento inicial em seis sprints de duas semanas. As doze semanas são uma hipótese de sequência, não compromisso de prazo: equipe, dedicação, volume de dados e disponibilidade da fábrica ainda não foram informados. Não há datas fixas nem estimativas em pontos. Refinar esforço e capacidade antes de iniciar cada sprint; dividir histórias grandes sem remover seus critérios de integridade.
 
-Todos os itens começam como **Planejado**. Nenhuma implementação ou homologação está concluída. A próxima sprint candidata é a Sprint 01.
+A Sprint 01 está em andamento; ERP-011 está concluída com evidências locais e CI. As demais histórias mantêm o estado registrado em seu arquivo de sprint. Nenhuma homologação industrial está concluída.
 
 ## Sequência de Entregas
 
