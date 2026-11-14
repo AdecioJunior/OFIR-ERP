@@ -1,0 +1,26 @@
+# Empresas e Filiais — Levantamento
+
+## Requisito Confirmado — 14/11/2026
+
+O usuário informou que o cliente tem quatro filiais. Incluir cadastro de filiais e controle de acesso por unidade. A quantidade de matrizes e a organização dessas unidades em uma ou mais empresas ainda precisam ser confirmadas. A especificação inicial possui escopo por `empresa_id`, mas não modela explicitamente filiais. O cadastro funcional ainda não foi implementado.
+
+## Estrutura Proposta
+
+Empresa → estabelecimento (matriz ou filial) → depósitos e postos de trabalho.
+
+Cada estabelecimento terá identificação própria, código, nome e situação ativo/inativo. Não fixar o número de unidades no código. A mesma estrutura representa matriz e filiais, evitando inventar uma filial fictícia para a matriz. Confirmar quais dados de identificação e endereço precisam ser mantidos.
+
+* Usuários e integrações acessam somente empresas e estabelecimentos autorizados. A seleção da filial na tela não concede permissão; a aplicação valida o vínculo também na API e na recuperação de operações idempotentes.
+* Depósitos e postos pertencem a um estabelecimento. Combos de apontamento e estoque respeitam empresa e unidade autorizadas. Produtos e fases podem ter cadastro compartilhado, com disponibilidade/configuração por unidade a definir.
+* Ordens, apontamentos e movimentos identificam o estabelecimento responsável. Consultas e relatórios podem mostrar uma unidade ou consolidar as unidades permitidas, sempre distinguindo saldos de depósitos diferentes.
+* Transferências entre filiais preservam origem, destino e rastreabilidade. Definir se há trânsito, expedição e recebimento separados. Não presumir transferência instantânea ou confundir transferência entre unidades da mesma empresa com operação entre empresas distintas.
+* A posição de estoque continua vinculada ao depósito; sua filial deve ser inequívoca e protegida por integridade referencial. Definir FKs e eventuais campos redundantes de empresa/estabelecimento conjuntamente, antes de criar migrations de negócio. Não basta acrescentar um filtro de tela.
+
+## Refinamento Antes da Sprint 02
+
+1. As quatro filiais pertencem à mesma empresa ou são empresas diferentes do grupo? A matriz é uma unidade adicional?
+2. Quais unidades produzem, armazenam ou terceirizam operações? Existe produção iniciada em uma filial e concluída em outra?
+3. Quais cadastros são compartilhados e quais usuários podem consultar/consolidar ou operar em várias unidades?
+4. Como funcionam transferências, material em trânsito e responsabilidades de expedição/recebimento?
+
+Estas regras complementam o levantamento da ERP-013 e precisam ser incorporadas à ERP-021 (acesso) e ERP-022 (cadastros) antes de sua implementação. Reestimar a capacidade das sprints caso a operação entre unidades amplie o escopo.

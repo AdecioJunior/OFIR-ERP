@@ -13,3 +13,7 @@
 | ERP-023 · Planejado | Contexto transacional, auditoria e tratamento de erros | ERP-011, ERP-021 | Caso de uso demonstra commit e rollback com auditoria atômica; falha não deixa auditoria de sucesso; logs têm correlação e não expõem credenciais; conexões são descartadas ao encerrar a operação. |
 
 **Saída:** usuário autorizado prepara os cadastros do cenário piloto; acesso indevido é demonstravelmente rejeitado.
+
+## Refinamento de Filiais — 14/11/2026
+
+O cliente possui quatro filiais. Antes de implementar ERP-021 e ERP-022, incorporar o [levantamento de empresas e filiais](../../dominio/empresas-e-filiais.md), incluindo vínculos de acesso por unidade e propriedade de depósitos e postos. A relação entre empresas, matriz e filiais ainda aguarda confirmação; não representar todas as unidades apenas por empresa ou por filtro visual.

@@ -6,3 +6,7 @@
 * Schemas e bibliotecas estabelecem organização, mas não isolamento de segurança entre módulos sob a mesma credencial. Escritas cruzadas são impedidas por contratos, revisão e verificações de dependência na CI. Leituras entre módulos usam contratos de consulta ou projeções documentadas.
 * Auditoria crítica é gravada na mesma transação dos efeitos. A conta de execução pode inserir e consultar, mas não alterar ou apagar os registros. Administradores do banco ainda podem modificá-los; acessos privilegiados exigem controle e auditoria.
 * O registro contém empresa, identidade efetiva, instante em `timestamptz`, origem, correlação, chave da operação e motivo. Payloads são limitados ao necessário, sem senhas, tokens ou dados pessoais excessivos. Retenção e acesso seguem a política de dados do negócio.
+
+## Refinamento de Escopo por Filial
+
+O requisito de quatro filiais está registrado em [empresas e filiais](../dominio/empresas-e-filiais.md). A modelagem inicial por empresa deve ser ampliada com validação de acesso por estabelecimento antes dos cadastros funcionais; a estrutura organizacional ainda depende de confirmação do negócio.

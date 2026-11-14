@@ -8,6 +8,7 @@ Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a a
 | Stack, host, fronteiras entre módulos, eventos e outbox | [Visão geral](arquitetura/visao-geral.md) |
 | Conexões, SQL, transações, concorrência técnica e reenvios | [Dados e transações](arquitetura/dados-e-transacoes.md) |
 | Telas, Blazor, MudBlazor e terminais da fábrica | [Interface](arquitetura/interface.md) |
+| Organização de empresas, matriz, filiais e unidades | [Empresas e filiais — levantamento](dominio/empresas-e-filiais.md) |
 | Fases, roteiros, postos e terceirização na produção | [Produção — levantamento e proposta](dominio/producao.md) |
 | Saldos, reservas, baixas, estornos e genealogia | [Estoque](dominio/estoque.md) |
 | Autenticação, permissões, empresas e auditoria | [Segurança](arquitetura/seguranca.md) |
