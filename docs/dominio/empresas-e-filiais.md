@@ -1,10 +1,10 @@
-# Empresas e Filiais — Levantamento
+# Empresas, Matriz e Filiais
 
 ## Requisito Confirmado — 14/11/2026
 
-O usuário informou que o cliente tem quatro filiais. Incluir cadastro de filiais e controle de acesso por unidade. A quantidade de matrizes e a organização dessas unidades em uma ou mais empresas ainda precisam ser confirmadas. A especificação inicial possui escopo por `empresa_id`, mas não modela explicitamente filiais. O cadastro funcional ainda não foi implementado.
+O usuário informou que o cliente tem quatro filiais. Incluir cadastro de filiais e controle de acesso por unidade. Regra confirmada pelo usuário: filial sempre é extensão da empresa matriz, não outra empresa. Cada empresa tem um estabelecimento matriz e pode ter várias filiais. Não fixar o número de unidades no código. A estrutura de dados foi criada na migration 002; a gestão cadastral em tela continua na ERP-022.
 
-## Estrutura Proposta
+## Estrutura Definida
 
 Empresa → estabelecimento (matriz ou filial) → depósitos e postos de trabalho.
 
@@ -18,7 +18,7 @@ Cada estabelecimento terá identificação própria, código, nome e situação 
 
 ## Refinamento Antes da Sprint 02
 
-1. As quatro filiais pertencem à mesma empresa ou são empresas diferentes do grupo? A matriz é uma unidade adicional?
+1. Registrar nomes, códigos e demais dados reais da matriz e das quatro filiais; não gerar cadastros reais com nomes inventados.
 2. Quais unidades produzem, armazenam ou terceirizam operações? Existe produção iniciada em uma filial e concluída em outra?
 3. Quais cadastros são compartilhados e quais usuários podem consultar/consolidar ou operar em várias unidades?
 4. Como funcionam transferências, material em trânsito e responsabilidades de expedição/recebimento?

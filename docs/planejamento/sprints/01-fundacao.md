@@ -1,6 +1,6 @@
 # Sprint 01 — Fundação e Descoberta
 
-**Estado:** Em andamento · **Duração proposta:** 2 semanas · **Execução técnica:** Codex com o usuário · **Início:** 13/11/2026 · **Término:** a definir.
+**Estado:** Entrega técnica integrada; pendências reprogramadas · **Duração proposta:** 2 semanas · **Execução técnica:** Codex com o usuário · **Início:** 13/11/2026 · **Término:** a definir.
 
 **Objetivo:** executar o host e reduzir os riscos de plataforma e operação na fábrica.
 
@@ -27,3 +27,7 @@ Protótipo local implementado e verificado no navegador: campos obrigatórios, q
 ## Consolidação do Apontamento — 14/11/2026
 
 Fases, postos cadastrados por unidade, versão de roteiro, sequência e execução interna/terceirizada definidos em [produção](../../dominio/producao.md). ERP-012 adaptada com combos e catálogo fictício somente leitura. ERP-013 segue em andamento: organização real das filiais, regras de liberação/quantidade e responsável pelo aceite ainda pendentes. Não confundir definição de escopo e protótipo com cadastro funcional ou conclusão da Sprint 04.
+
+## Transição para Sprint 02 — 14/11/2026
+
+Base técnica integrada na main pelo [PR 1](https://github.com/AdecioJunior/OFIR-ERP/pull/1), com CI aprovada no código da entrega. ERP-012 continua em validação, com aceite industrial previsto para a homologação do piloto. ERP-013 segue em refinamento conforme os requisitos necessários às próximas histórias. Não foi criada tag de sprint concluída e nenhuma validação industrial foi presumida. Avanço à Sprint 02 autorizado pelo usuário.

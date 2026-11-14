@@ -2,7 +2,7 @@
 
 ## Contexto essencial
 
-ERP industrial em monólito modular. Stack definida: .NET 10 LTS, ASP.NET Core/Blazor Interactive Server, MudBlazor, PostgreSQL 18, Npgsql, Dapper e DbUp. O repositório contém a especificação e a fundação executável da Sprint 01. Módulos de negócio ainda são fronteiras sem implementação funcional. Consulte o estado e as evidências da história antes de presumir conclusão.
+ERP industrial em monólito modular. Stack definida: .NET 10 LTS, ASP.NET Core/Blazor Interactive Server, MudBlazor, PostgreSQL 18, Npgsql, Dapper e DbUp. O repositório contém a especificação, a fundação executável e a base de acesso da Sprint 02. Módulos de negócio ainda são fronteiras sem implementação funcional. Consulte o estado e as evidências da história antes de presumir conclusão.
 
 ## Consulta por tarefa
 
@@ -22,6 +22,10 @@ Leia somente as fontes necessárias e siga seus links quando houver impacto em o
 | Implementação ou homologação do primeiro fluxo completo | [Validação](docs/validacao/primeiro-incremento.md) |
 
 Mudanças em casos de uso e acesso a dados também exigem consultar segurança para os aspectos de autorização e empresa. O [índice](docs/README.md) orienta a manutenção; não é necessário lê-lo em toda tarefa.
+
+## Organização
+
+* Filial é sempre extensão da empresa matriz. Use estabelecimentos (matriz/filial) da mesma empresa, com autorização explícita por unidade. Consulte [empresas e filiais](docs/dominio/empresas-e-filiais.md) ao alterar esses vínculos.
 
 ## Ambiente local
 

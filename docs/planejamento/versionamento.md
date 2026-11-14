@@ -32,3 +32,6 @@ O commit inicial usa `docs(sprint-00): registra arquitetura e backlog inicial`. 
 5. Criar a próxima branch a partir da `main` resultante. Não criar antecipadamente tags de conclusão ou marcar histórias como concluídas pelo simples envio dos arquivos.
 
 Push e PR registram evolução de código; implantação em produção continua seguindo o aceite operacional previsto no planejamento.
+## Base da Sprint 02
+
+Entrega técnica da Sprint 01 integrada pelo PR 1 a pedido do usuário para prosseguir. A branch sprint/02-acesso-e-cadastros parte dessa main. As pendências da ERP-012/ERP-013 permanecem registradas; a integração não recebeu tag de conclusão nem significa aceite industrial.

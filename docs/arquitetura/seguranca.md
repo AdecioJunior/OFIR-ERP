@@ -9,4 +9,14 @@
 
 ## Refinamento de Escopo por Filial
 
-O requisito de quatro filiais está registrado em [empresas e filiais](../dominio/empresas-e-filiais.md). A modelagem inicial por empresa deve ser ampliada com validação de acesso por estabelecimento antes dos cadastros funcionais; a estrutura organizacional ainda depende de confirmação do negócio.
+O requisito de quatro filiais está registrado em [empresas e filiais](../dominio/empresas-e-filiais.md). A modelagem inicial por empresa deve ser ampliada com validação de acesso por estabelecimento antes dos cadastros funcionais; a regra confirmada trata filiais como extensões da empresa matriz. A migration 002 e o serviço compartilhado `AccessService` validam empresa, estabelecimento, usuário ativo e permissão por operação.
+
+## Acesso Inicial — Sprint 02
+
+Identidade e organização compartilhadas residem em `infra.usuarios`, `infra.empresas`, `infra.estabelecimentos` e `infra.acessos`. Os módulos continuam proprietários de suas tabelas de negócio. Matriz e filiais compartilham `empresa_id`; permissões são explícitas por estabelecimento e não se propagam automaticamente da matriz.
+
+A autenticação web usa Razor Pages e cookie HttpOnly/SameSite Strict de 30 minutos, com Secure obrigatório fora de Development. Senhas usam o PasswordHasher do ASP.NET Core; cinco falhas bloqueiam novas autenticações por cinco minutos. Formulários de login e logout usam antiforgery. O serviço de aplicação consulta os vínculos e o estado ativo em cada operação protegida, inclusive quando chamado por uma tela ou API com cookie.
+
+O endpoint de consulta de escopo `/api/acesso/empresas/{empresaId}/estabelecimentos/{estabelecimentoId}` exige autenticação e a mesma permissão `cadastros.consultar` utilizada na tela `/acesso`. Ele é uma consulta interna da aplicação web. Bearer tokens e integrações externas continuam previstos na ERP-053; não expor esse protótipo como API externa de integração.
+
+O bootstrap administrativo existe apenas para `ofir_dev` em loopback:55432. Não fornece cadastro público nem cria filiais reais automaticamente. Gestão de usuários, recuperação/troca de senha e provisionamento de produção ainda exigem suas telas e procedimentos próprios; a implementação atual é a base de acesso local, não uma liberação para produção.

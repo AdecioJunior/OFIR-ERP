@@ -1,0 +1,13 @@
+@page "/acesso"
+@model Ofir.Web.Pages.AcessoModel
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Unidades autorizadas · OFIR</title><link rel="stylesheet" href="/account.css" /></head>
+<body><main><a href="/">OFIR ERP</a><h1>Unidades autorizadas</h1><p>@User.Identity?.Name</p>
+@if (Model.Scopes.Count == 0) { <p>Nenhuma unidade ativa autorizada. Solicite acesso ao responsável.</p> }
+@foreach (var scope in Model.Scopes) {
+<section><h2>@scope.Empresa</h2><p>@scope.Estabelecimento · @(scope.Tipo == "M" ? "Matriz" : "Filial")</p>
+<form method="post" asp-page-handler="Verificar"><input type="hidden" name="empresaId" value="@scope.EmpresaId" /><input type="hidden" name="estabelecimentoId" value="@scope.EstabelecimentoId" /><button type="submit">Verificar acesso aos cadastros</button></form></section>
+}
+@if (Model.Verified) { <p role="status">Permissão de consulta validada para a unidade selecionada.</p> }
+<form method="post" asp-page-handler="Sair"><button type="submit">Sair</button></form>
+</main></body></html>

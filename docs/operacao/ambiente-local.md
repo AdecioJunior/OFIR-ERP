@@ -75,3 +75,11 @@ Executar `Setup-Local.ps1` novamente inicia o banco parado e preserva dados e se
 * HTTP 200 em `/`, `/health/live` e `/health/ready`; página inicial renderizada e conexão com PostgreSQL confirmada. A verificação HTTP não valida interação do circuito Blazor nem qualidade de rede industrial.
 * [CI validada no GitHub](https://github.com/AdecioJunior/OFIR-ERP/actions/runs/43477667889): PostgreSQL 18 nativo no Linux, restore bloqueado, build e ambos os testes passaram no commit `6d81ca4`.
 * Usuário informou não ter tablet por enquanto. Protótipo interativo e homologação industrial da ERP-012 permanecem pendentes.
+
+## Primeiro Acesso — Sprint 02
+
+Com PostgreSQL OFIR ativo e host parado, execute `./scripts/Initialize-LocalAccess.ps1` uma vez. O comando aplica migrations e prepara um administrador local, uma empresa local e sua matriz para configuração; não cria os dados reais do cliente. O login é `OFIR.ADMIN`; a senha aleatória fica somente em `.local/initial-access.json`, no diretório restrito e ignorado pelo Git. O bootstrap repetido preserva o hash da conta existente e não redefine senhas. Não compartilhar esse arquivo nem copiar sua senha para documentação.
+
+Inicie pelo `iniciar.bat` e acesse http://127.0.0.1:5180/conta/entrar. Depois de entrar, a página `/acesso` lista somente as unidades ativas autorizadas e permite verificar a permissão de consulta. Sair remove o cookie. Ainda não existem telas de gestão de usuários nem os cadastros completos da ERP-022. Os dados do protótipo de apontamento continuam fictícios e separados dessas tabelas.
+
+Testes da migration 002 ampliaram a verificação de banco vazio, reaplicação e autorização: matriz/filiais da mesma empresa, uma matriz por empresa, login, bloqueio de tentativas, permissões e usuário inativo. Verificações HTTP locais confirmaram CSRF, login/logout e rejeição de unidade indevida pela tela e API.

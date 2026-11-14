@@ -2,4 +2,5 @@
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup><PackageReference Include="dbup-postgresql" /><PackageReference Include="Npgsql" /></ItemGroup>
   <ItemGroup><EmbeddedResource Include="Scripts/**/*.sql" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../src/Ofir.Infrastructure/Ofir.Infrastructure.csproj" /></ItemGroup>
 </Project>

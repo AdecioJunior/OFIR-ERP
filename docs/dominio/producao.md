@@ -48,7 +48,7 @@ Para etapa terceirizada, prever fornecedor, serviço, prazo, quantidades enviada
 
 O catálogo da ERP-012 contém quatro unidades, ordens, fases, postos e fornecedores inteiramente fictícios. A escolha de uma unidade filtra ordens; a ordem filtra etapas; a etapa interna filtra postos por unidade e fase. Etapas externas exibem fornecedor e serviço em vez de posto. Não há CRUD de cadastro, persistência, permissões por usuário, remessas reais ou execução de ordens nessa tela.
 
-A tela permite selecionar qualquer etapa do roteiro para avaliar os dois modos de execução; isso não autoriza pular fases na implementação funcional. Liberação sequencial, quantidades parciais, perdas, paralelismo e retrabalho continuam pendentes de definição de negócio. O cenário fictício não confirma se as quatro filiais reais pertencem à mesma empresa; consultar [empresas e filiais](empresas-e-filiais.md).
+A tela permite selecionar qualquer etapa do roteiro para avaliar os dois modos de execução; isso não autoriza pular fases na implementação funcional. Liberação sequencial, quantidades parciais, perdas, paralelismo e retrabalho continuam pendentes de definição de negócio. As unidades são fictícias; a regra confirmada para o cadastro real trata filiais como extensões da empresa matriz. Consultar [empresas e filiais](empresas-e-filiais.md).
 
 ## Decisões Pendentes
 

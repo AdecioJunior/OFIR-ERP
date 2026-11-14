@@ -119,6 +119,7 @@
         "type": "Project",
         "dependencies": {
           "Npgsql": "[10.0.3, )",
+          "Ofir.Infrastructure": "[1.0.0, )",
           "dbup-postgresql": "[7.0.1, )"
         }
       },
