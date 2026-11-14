@@ -20,11 +20,37 @@ else
                 <EditForm Model="_form" OnValidSubmit="Simulate" FormName="apontamento-demo" @key="_form">
                     <DataAnnotationsValidator />
                     <MudText Typo="Typo.h6" GutterBottom="true">Dados da simulação</MudText>
-                    <MudTextField T="string" Label="Ordem de produção" Placeholder="Ex.: OP-TESTE-001" @bind-Value="_form.Order" For="@(() => _form.Order)" Disabled="_confirmed" Variant="Variant.Outlined" Class="mb-4" />
-                    <MudTextField T="string" Label="Posto de trabalho" Placeholder="Ex.: Corte 01" @bind-Value="_form.Station" For="@(() => _form.Station)" Disabled="_confirmed" Variant="Variant.Outlined" Class="mb-4" />
+                    <ValidationSummary />
+                    <MudSelect T="string" Label="Unidade demonstrativa" Value="_form.BranchId" ValueChanged="ChangeBranch" For="@(() => _form.BranchId)" Disabled="_confirmed" Variant="Variant.Outlined" Class="mb-4">
+                        @foreach (var branch in ProductionDemoCatalog.Branches) { <MudSelectItem T="string" Value="branch.Id">@branch.Name</MudSelectItem> }
+                    </MudSelect>
+                    <MudSelect T="string" Label="Ordem de produção" Value="_form.OrderId" ValueChanged="ChangeOrder" For="@(() => _form.OrderId)" Disabled="@(_confirmed || string.IsNullOrEmpty(_form.BranchId))" Variant="Variant.Outlined" Class="mb-4">
+                        @foreach (var order in AvailableOrders) { <MudSelectItem T="string" Value="order.Id">@order.Name</MudSelectItem> }
+                    </MudSelect>
+                    <MudSelect T="string" Label="Etapa / fase da produção" Value="_form.StageId" ValueChanged="ChangeStage" For="@(() => _form.StageId)" Disabled="@(_confirmed || SelectedOrder is null)" Variant="Variant.Outlined" Class="mb-4">
+                        @foreach (var stage in SelectedOrder?.Stages ?? []) { <MudSelectItem T="string" Value="stage.Id">@StageLabel(stage)</MudSelectItem> }
+                    </MudSelect>
+                    @if (SelectedStage is { } selected)
+                    {
+                        <MudAlert Severity="Severity.Info" Class="mb-4">@SelectedOrder!.RouteVersion · @StagePosition · Execução @(selected.External ? "terceirizada, fora da empresa" : "interna"). Próxima fase: @NextStageName</MudAlert>
+                        @if (selected.External)
+                        {
+                            <MudText Class="mb-3">Serviço: @selected.Service</MudText>
+                            <MudSelect T="string" Label="Fornecedor do serviço externo" @bind-Value="_form.SupplierId" For="@(() => _form.SupplierId)" Disabled="_confirmed" Variant="Variant.Outlined" Class="mb-4">
+                                @foreach (var supplier in ProductionDemoCatalog.Suppliers) { <MudSelectItem T="string" Value="supplier.Id">@supplier.Name</MudSelectItem> }
+                            </MudSelect>
+                            <MudText Typo="Typo.caption" Class="mb-4">A tela demonstra o retorno/aceite do serviço. Envio, recebimento e saldo em poder do terceiro ainda não são controlados.</MudText>
+                        }
+                        else
+                        {
+                            <MudSelect T="string" Label="Posto de trabalho" @bind-Value="_form.StationId" For="@(() => _form.StationId)" Disabled="_confirmed" Variant="Variant.Outlined" Class="mb-4">
+                                @foreach (var station in AvailableStations) { <MudSelectItem T="string" Value="station.Id">@station.Name</MudSelectItem> }
+                            </MudSelect>
+                        }
+                    }
                     <MudTextField T="string" Label="Lote produzido" Placeholder="Ex.: LOTE-TESTE-001" @bind-Value="_form.Lot" For="@(() => _form.Lot)" Disabled="_confirmed" Variant="Variant.Outlined" Class="mb-4" />
                     <MudNumericField T="decimal?" Label="Quantidade produzida (unidades)" @bind-Value="_form.Quantity" For="@(() => _form.Quantity)" Disabled="_confirmed" Variant="Variant.Outlined" Class="mb-4" />
-                    <MudText Typo="Typo.caption" Class="mb-4">Campos e limites usados apenas para avaliar a interface. As regras industriais serão definidas no piloto.</MudText>
+                    <MudText Typo="Typo.caption" Class="mb-4">Catálogo fictício, somente leitura. As etapas podem ser selecionadas para avaliar a tela; esta demonstração não controla sua liberação ou execução sequencial.</MudText>
                     @if (!_confirmed)
                     {
                         <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true">Simular apontamento</MudButton>
@@ -32,7 +58,7 @@ else
                     else
                     {
                         <MudAlert Severity="Severity.Success" Class="mb-4" role="status">Simulação concluída. Nenhum dado foi gravado.</MudAlert>
-                        <MudText Class="mb-4">@_form.Order · @_form.Station · @_form.Lot · @_form.Quantity unidades</MudText>
+                        <MudText Class="mb-4">@SelectedOrder?.Name · @SelectedStageName · @SelectedExecutorName · @_form.Lot · @_form.Quantity unidades</MudText>
                         <MudButton OnClick="Reset" Variant="Variant.Outlined" Size="Size.Large" FullWidth="true">Nova simulação</MudButton>
                     }
                 </EditForm>
@@ -63,7 +89,7 @@ else
 }
 
 @code {
-    private DemoInput _form = new();
+    private ProductionDemoCatalog.Input _form = new();
     private bool _confirmed;
     private bool _measuring;
     private double[]? _samples;
@@ -111,19 +137,30 @@ else
         }
     }
 
-    private sealed class DemoInput
+    private IEnumerable<ProductionDemoCatalog.Order> AvailableOrders => ProductionDemoCatalog.Orders.Where(o => o.BranchId == _form.BranchId);
+    private ProductionDemoCatalog.Order? SelectedOrder => AvailableOrders.SingleOrDefault(o => o.Id == _form.OrderId);
+    private ProductionDemoCatalog.Stage? SelectedStage => SelectedOrder?.Stages.SingleOrDefault(s => s.Id == _form.StageId);
+    private IEnumerable<ProductionDemoCatalog.Station> AvailableStations => ProductionDemoCatalog.Stations.Where(s => s.BranchId == _form.BranchId && s.PhaseId == SelectedStage?.PhaseId);
+    private string SelectedStageName => SelectedStage is { } stage ? StageLabel(stage) : "";
+    private string SelectedExecutorName => SelectedStage?.External == true
+        ? ProductionDemoCatalog.Suppliers.SingleOrDefault(s => s.Id == _form.SupplierId)?.Name ?? ""
+        : AvailableStations.SingleOrDefault(s => s.Id == _form.StationId)?.Name ?? "";
+    private string StagePosition => SelectedOrder?.Stages.FirstOrDefault()?.Id == _form.StageId ? "Fase inicial"
+        : SelectedOrder?.Stages.LastOrDefault()?.Id == _form.StageId ? "Fase final" : "Fase intermediária";
+    private string NextStageName => SelectedOrder?.Stages.FirstOrDefault(s => s.Sequence > SelectedStage?.Sequence) is { } next
+        ? StageLabel(next) : "nenhuma — fim do roteiro";
+    private static string StageLabel(ProductionDemoCatalog.Stage stage) => $"{stage.Sequence:00} — {ProductionDemoCatalog.PhaseName(stage)}";
+
+    private void ChangeBranch(string value)
     {
-        [Required(ErrorMessage = "Informe uma ordem de produção fictícia.")]
-        [StringLength(40, ErrorMessage = "Use até 40 caracteres.")]
-        public string Order { get; set; } = "";
-        [Required(ErrorMessage = "Informe o posto de trabalho.")]
-        [StringLength(60, ErrorMessage = "Use até 60 caracteres.")]
-        public string Station { get; set; } = "";
-        [Required(ErrorMessage = "Informe o lote fictício.")]
-        [StringLength(40, ErrorMessage = "Use até 40 caracteres.")]
-        public string Lot { get; set; } = "";
-        [Required(ErrorMessage = "Informe a quantidade produzida.")]
-        [Range(typeof(decimal), "0.000001", "999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Informe uma quantidade positiva de até 999999999.")]
-        public decimal? Quantity { get; set; }
+        _form = new() { BranchId = value };
+    }
+    private void ChangeOrder(string value)
+    {
+        _form = new() { BranchId = _form.BranchId, OrderId = value };
+    }
+    private void ChangeStage(string value)
+    {
+        _form = new() { BranchId = _form.BranchId, OrderId = _form.OrderId, StageId = value, Lot = _form.Lot, Quantity = _form.Quantity };
     }
 }
