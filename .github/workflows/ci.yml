@@ -1,7 +1,7 @@
 name: Build e testes
 on:
   push:
-    branches: [main, 'sprint/**', 'feat/**', 'fix/**']
+    branches: [main, 'sprint/**', 'feat/**', 'fix/**', 'codex/**']
   pull_request:
     branches: [main, 'sprint/**']
 permissions:
@@ -27,11 +27,24 @@ jobs:
         run: ./scripts/Setup-Local.ps1
       - name: Restaurar dependências fixadas
         run: dotnet restore Ofir.sln --locked-mode
+      - name: Auditar dependências transitivas
+        shell: pwsh
+        run: |
+          $audit = dotnet package list --project Ofir.sln --vulnerable --include-transitive --no-restore --format json
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na consulta de vulnerabilidades.' }
+          $result = ($audit -join "`n") | ConvertFrom-Json
+          $vulnerabilities = @($result.projects.frameworks.topLevelPackages.vulnerabilities) + @($result.projects.frameworks.transitivePackages.vulnerabilities)
+          if (@($vulnerabilities | Where-Object { $null -ne $_ }).Count) { throw 'Dependência vulnerável exige avaliação e correção.' }
       - name: Compilar
         run: dotnet build Ofir.sln -c Release --no-restore
       - name: Verificar migrations e arquitetura
         shell: pwsh
         run: ./scripts/Test-Local.ps1
+      - name: Ensaiar recuperação em banco separado
+        shell: pwsh
+        run: |
+          ./scripts/Migrate-Local.ps1
+          ./scripts/Test-Recovery.ps1 -PostgresBin /usr/lib/postgresql/18/bin
       - name: Parar instância de testes
         if: always()
         shell: pwsh

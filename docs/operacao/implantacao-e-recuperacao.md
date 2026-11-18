@@ -10,6 +10,8 @@ Dados reais exigem aplicar os [requisitos de privacidade](../arquitetura/privaci
 
 ## Desenvolvimento Local
 
+Procedimento executável e medida inicial: [ensaio local de recuperação](ensaio-recuperacao.md). Metas de perda de dados e tempo de recuperação continuam pendentes após a medição, por decisão do usuário em 17/11/2026.
+
 Decisão do usuário em 13/11/2026: executar diretamente no Windows, sem Docker, Compose ou Testcontainers. Usar o SDK .NET e o PostgreSQL 18 locais. Isolamento significa banco e usuário exclusivos do OFIR, com banco separado e descartável para testes; não implica containers. Não reutilizar ou limpar bancos de outros projetos.
 
 [Diagnóstico do ambiente](ambiente-local.md) registra as verificações e pendências de preparação.

@@ -1,0 +1,19 @@
+# Ensaio local de recuperação
+
+Executar `pwsh -NoProfile -File scripts/Test-Recovery.ps1` após compilar a solução em Release. Requer a instância exclusiva do OFIR e executáveis nativos PostgreSQL 18; não usa Docker. Credenciais vêm de `.local/secrets.json` por ambiente, nunca da linha de comando ou do relatório.
+
+O programa exporta um snapshot consistente de `ofir_dev`, gera `pg_dump` custom e assina as linhas de todas as tabelas dos schemas do OFIR e `public`. Restaura com `pg_restore --single-transaction` em banco novo `ofir_restore_<UUID>`, compara contagens e SHA-256 por tabela e remove somente esse banco gerado. Não restaura sobre bancos existentes. Falha de restauração ou divergência interrompe o ensaio. A cópia e o relatório ficam em `.local/backups`, fora do Git, com ACL restrita no Windows. O dump contém os dados completos, inclusive credenciais derivadas; proteger também o volume e o acesso privilegiado. Não há exclusão automática enquanto a retenção não for definida.
+
+## Evidência inicial — 17/11/2026
+
+Resultado: 45 tabelas, 285 registros; contagens e assinaturas iguais ao snapshot. Restauração e verificação: **1,93 s**. Evidência privada: `.local/backups/ofir_dev_15970382b7694f0ab0e0e6ff2e43f66c.json`. O banco temporário foi removido. Não houve alteração do banco de origem.
+
+Segundo ensaio após ajuste de leitura da cópia em fluxo: mesmas 45 tabelas/285 registros, **2,07 s**, assinaturas iguais e destino temporário removido. Relatório privado: `.local/backups/ofir_dev_af46f0ba1ff146acb7923e1c0b31425e.json`. As duas medidas são referências locais, não metas operacionais aprovadas.
+
+A medida inclui restauração e leitura para conferência; não inclui provisionamento de máquina, instalação da aplicação, recuperação de chaves, transporte da cópia nem reaplicação de restrições de privacidade. Este volume pequeno não representa carga futura. Repetir com volume representativo e registrar a medida antes de definir RTO (tempo aceitável para voltar) e RPO (quanto de trabalho pode ser perdido), conforme escolha do usuário. A idade do snapshot não é uma meta de RPO.
+
+## Antes do piloto
+
+Definir responsável, destino protegido fora da máquina, frequência, retenção, monitoramento de falhas e teste periódico. Se a perda aceitável for menor que o intervalo entre cópias, avaliar WAL/PITR. Uma cópia local não protege contra perda da máquina. A restauração operacional permanece isolada até conferir integridade, acesso e reaplicar as restrições/destinações posteriores ao backup. O ensaio atual comprova a cópia e sua restauração local; não libera o piloto nem implementa destinação de dados pessoais.
+
+Ver [implantação](implantacao-e-recuperacao.md) e [decisões de privacidade](../validacao/decisoes-de-privacidade.md).
