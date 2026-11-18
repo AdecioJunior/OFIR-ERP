@@ -69,8 +69,12 @@ else{<label class="check"><input asp-for="Input.Controlado"/>@(Model.Kind==Catal
 @if(Model.Kind==CatalogKind.Lote && !Model.ShowForm && Model.QualityLot is null && !Model.Uncertain){<partial name="_LotList" model="Model"/>}
 else if(Model.Kind!=CatalogKind.Lote && !Model.ShowForm){
 <section><h2>Registros</h2>
+@if(Model.Kind is CatalogKind.Unidade or CatalogKind.Endereco){
+<form method="get" class="stock-filter"><input type="hidden" name="empresaId" value="@Model.EmpresaId"/><input type="hidden" name="estabelecimentoId" value="@Model.EstabelecimentoId"/><input type="hidden" name="kind" value="@Model.Kind"/><div><label asp-for="Busca">Código ou nome</label><input asp-for="Busca" maxlength="150"/></div><button type="submit">Consultar</button></form>
+}
 @if(Model.Kind==CatalogKind.Produto){
 <form method="get" class="stock-filter"><input type="hidden" name="empresaId" value="@Model.EmpresaId"/><input type="hidden" name="estabelecimentoId" value="@Model.EstabelecimentoId"/><input type="hidden" name="kind" value="Produto"/>
+<div><label asp-for="Busca">Código ou nome</label><input asp-for="Busca" maxlength="150"/></div>
 <div><label asp-for="TipoProdutoFiltro">Tipo do produto</label><select asp-for="TipoProdutoFiltro"><option value="">Todos</option><option value="NI">Não informado</option>@foreach(var type in ProductTypes.All){<option value="@type.Code">@type.Name</option>}</select></div><button type="submit">Consultar</button></form>
 }
 <div class="table-wrap"><table><thead><tr><th>Código</th><th>Nome</th>@if(Model.Kind==CatalogKind.Produto){<th>Tipo do produto</th>}<th>@(Model.Kind==CatalogKind.Deposito?"Unidade do depósito":"Vínculo")</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
@@ -80,5 +84,11 @@ else if(Model.Kind!=CatalogKind.Lote && !Model.ShowForm){
 <form method="post" asp-page-handler="Status" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="@Model.Kind" asp-route-busca="@Model.Busca" asp-route-situacaoFiltro="@Model.SituacaoFiltro" asp-route-enderecamentoFiltro="@Model.EnderecamentoFiltro"><input type="hidden" name="id" value="@row.Id"/><input type="hidden" name="version" value="@row.Versao"/><input type="hidden" name="active" value="@(!row.Ativo)"/><button type="submit" class="action-link">@(row.Ativo?"Inativar":"Reativar")</button></form>
 </div>}</td></tr>}
 </tbody></table></div>@if(!Model.FilteredRows.Any()){<p>Nenhum registro encontrado neste contexto e filtros.</p>}</section>
+}
+@if(!Model.ShowForm && Model.QualityLot is null){
+<nav aria-label="Páginas dos cadastros" class="pagination"><span>Página @Model.Pagina · até 50 registros</span>
+@if(Model.Pagina>1){<a asp-page="/Cadastros" asp-all-route-data="Model.PageValues(Model.Pagina-1)">Anterior</a>}
+@if(Model.HasMore){<a asp-page="/Cadastros" asp-all-route-data="Model.PageValues(Model.Pagina+1)">Próxima</a>}
+</nav>
 }
 <p class="hint">Unidades de medida, produtos e lotes são compartilhados pela empresa. Depósitos e endereços são filtrados pelo estabelecimento. Produtos sem controle de lote e depósitos sem endereçamento recebem seus registros padrão automaticamente.</p>

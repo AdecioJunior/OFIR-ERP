@@ -18,6 +18,14 @@ public sealed class CadastrosModel(StockCatalogService catalog,AccessService acc
     [BindProperty(SupportsGet=true)] public bool Novo {get;set;}
     [BindProperty(SupportsGet=true)] public Guid? QualidadeId {get;set;}
     [BindProperty(SupportsGet=true)] public int HistoricoPagina {get;set;}=1;
+    [BindProperty(SupportsGet=true)] public int Pagina {get;set;}=1;
+    public bool HasMore {get;private set;}
+    public Dictionary<string,string> PageValues(int page)=>new()
+    {
+        ["empresaId"]=EmpresaId.ToString(),["estabelecimentoId"]=EstabelecimentoId.ToString(),["kind"]=Kind.ToString(),["pagina"]=page.ToString(),
+        ["busca"]=Busca??"",["situacaoFiltro"]=SituacaoFiltro??"",["enderecamentoFiltro"]=EnderecamentoFiltro??"",
+        ["produtoFiltro"]=ProdutoFiltro?.ToString()??"",["fabricanteFiltro"]=FabricanteFiltro?.ToString()??"",["qualidadeFiltro"]=QualidadeFiltro??"",["tipoProdutoFiltro"]=TipoProdutoFiltro??""
+    };
     [BindProperty(SupportsGet=true),StringLength(150)] public string? Busca {get;set;}
     [BindProperty(SupportsGet=true)] public string? SituacaoFiltro {get;set;}
     [BindProperty(SupportsGet=true)] public string? EnderecamentoFiltro {get;set;}
@@ -38,16 +46,7 @@ public sealed class CadastrosModel(StockCatalogService catalog,AccessService acc
     public StockPage<LotQualityEvent> QualityHistory {get;private set;}=new([],false,1);
     public bool ShowForm=>CanManage && !QualidadeId.HasValue && (Novo || Input.Id.HasValue);
     public string NewLabel=>Kind switch {CatalogKind.Produto=>"Novo produto",CatalogKind.Unidade=>"Nova unidade de medida",CatalogKind.Deposito=>"Novo depósito",CatalogKind.Endereco=>"Novo endereço",_=>"Novo lote"};
-    public IEnumerable<CatalogRow> FilteredRows=>Rows.Where(r=>Kind!=CatalogKind.Lote ||
-        ((!ProdutoFiltro.HasValue || r.ParentId==ProdutoFiltro) && (!FabricanteFiltro.HasValue || r.Lote?.FabricanteId==FabricanteFiltro) && (string.IsNullOrWhiteSpace(Busca) ||
-         r.Codigo.Contains(Busca,StringComparison.OrdinalIgnoreCase) || r.Nome.Contains(Busca,StringComparison.OrdinalIgnoreCase) ||
-         (r.Lote?.LoteFabricante?.Contains(Busca,StringComparison.OrdinalIgnoreCase)??false)) &&
-         (string.IsNullOrEmpty(QualidadeFiltro) || (QualidadeFiltro=="V"?r.Vencido:r.Qualidade==QualidadeFiltro))))
-        .Where(r=>Kind!=CatalogKind.Produto || string.IsNullOrEmpty(TipoProdutoFiltro) || (TipoProdutoFiltro=="NI"?r.TipoProduto is null:r.TipoProduto==TipoProdutoFiltro))
-        .Where(r=>Kind!=CatalogKind.Deposito ||
-            ((string.IsNullOrWhiteSpace(Busca) || r.Codigo.Contains(Busca.Trim(),StringComparison.OrdinalIgnoreCase) || r.Nome.Contains(Busca.Trim(),StringComparison.OrdinalIgnoreCase)) &&
-             (string.IsNullOrEmpty(SituacaoFiltro) || r.Ativo==(SituacaoFiltro=="A")) &&
-             (string.IsNullOrEmpty(EnderecamentoFiltro) || r.Controlado==(EnderecamentoFiltro=="C"))));
+    public IEnumerable<CatalogRow> FilteredRows=>Rows;
     public string Heading => Label(Kind);
     public bool HasParent => Kind is CatalogKind.Produto or CatalogKind.Endereco or CatalogKind.Lote;
     public string ParentLabel => Kind switch { CatalogKind.Produto=>"Unidade de medida",CatalogKind.Endereco=>"Depósito",_=>"Produto" };
@@ -58,7 +57,7 @@ public sealed class CadastrosModel(StockCatalogService catalog,AccessService acc
         if(!ModelState.IsValid || !Enum.IsDefined(Kind) || (!string.IsNullOrEmpty(TipoProdutoFiltro) && TipoProdutoFiltro!="NI" && !ProductTypes.IsValid(TipoProdutoFiltro))) return BadRequest();
         if(Kind==CatalogKind.Deposito && (SituacaoFiltro is not (null or "" or "A" or "I") || EnderecamentoFiltro is not (null or "" or "C" or "S")))return BadRequest();
         try {
-            await Load(ct);
+            await Load(ct,editId);
             if((Novo || editId.HasValue) && !CanManage)return Forbid();
             if(editId.HasValue) {
                 var row=Rows.SingleOrDefault(r=>r.Id==editId);
@@ -119,9 +118,12 @@ public sealed class CadastrosModel(StockCatalogService catalog,AccessService acc
         catch(CatalogConflictException){Message="Não foi possível alterar a situação. O registro pode ter mudado ou ser um padrão protegido.";}
         return RedirectToPage(new {EmpresaId,EstabelecimentoId,Kind,Busca,SituacaoFiltro,EnderecamentoFiltro});
     }
-    private async Task Load(CancellationToken ct)
+    private async Task Load(CancellationToken ct,Guid? editId=null)
     {
-        Rows=await catalog.ListAsync(User,EmpresaId,EstabelecimentoId,Kind,ct);
+        var target=editId??Input.Id??QualidadeId;
+        var search=target.HasValue?new CatalogSearch(Id:target):new CatalogSearch(Pagina,Busca,SituacaoFiltro,EnderecamentoFiltro,ProdutoFiltro,FabricanteFiltro,QualidadeFiltro,TipoProdutoFiltro);
+        var result=await catalog.SearchAsync(User,EmpresaId,EstabelecimentoId,Kind,search,ct);
+        Rows=result.Rows;HasMore=result.HasMore;
         Scope=(await access.ListScopesAsync(User,ct)).Single(s=>s.EmpresaId==EmpresaId && s.EstabelecimentoId==EstabelecimentoId);
         try {await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"cadastros.gerir",ct);CanManage=true;}catch(AccessDeniedException){CanManage=false;}
         if(HasParent) {
