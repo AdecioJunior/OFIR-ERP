@@ -2,6 +2,8 @@
 
 Preparação técnica autorizada em 18/11/2026. A empresa avaliará a proposta em fevereiro; o usuário delegou o fechamento técnico sem ter cenário de piloto. A entrega atual é para apresentação e avaliação. O roteiro não aprova em nome do cliente nem obriga fornecer agora dados que ainda não existem.
 
+**Marco técnico pronto:** candidato `0.1.0-demo.1`, commit `89ee12b`, builds reproduzidos, 27/27 testes contra o publicado e qualificação de 80 apontamentos/16 reenvios sem duplicidade. Backup restaurado com reconciliação e dados existentes preservados. Evidências completas na [Sprint 06](../planejamento/sprints/06-piloto.md#evidência-de-fechamento-do-marco-técnico--18112026); pacote e resumos locais em `output/releases/` e `output/sprint06/`.
+
 ## Roteiro de apresentação
 
 1. Entrar com conta autorizada, identificar a unidade e mostrar que menus/permissões acompanham a conta.
@@ -33,7 +35,7 @@ Fontes completas: [Sprints 03](../planejamento/sprints/03-estoque.md), [04](../p
 
 ## Decisão atual e condições posteriores
 
-**Marco atual: preparar demonstração e avaliação. Uso industrial ainda não autorizado.** Não registrar “piloto liberado” por todos os testes passarem. A avaliação da proposta não equivale automaticamente à aceitação dos fluxos operacionais.
+**Marco atual concluído: preparação técnica para demonstração e avaliação. Uso industrial ainda não autorizado.** Não registrar “piloto liberado” por todos os testes passarem. A avaliação da proposta não equivale automaticamente à aceitação dos fluxos operacionais.
 
 Depois de aprovada a proposta, registrar com a empresa: escopo (empresa/unidades/processos), usuários e responsáveis, terminal/rede, carga representativa e metas, infraestrutura/TLS/provedor de identidade, recuperação/chaves, destino de cópias, RPO/RTO e privacidade/retenção. RPO continua explicitamente para definição posterior por decisão do usuário. Dados pessoais: o usuário assumiu provisoriamente as definições junto ao cliente; configuração das políticas não executa descarte nem comprova conformidade jurídica.
 

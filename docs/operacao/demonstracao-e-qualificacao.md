@@ -2,6 +2,8 @@
 
 Decisão de 18/11/2026: a empresa avaliará a proposta em fevereiro. O marco atual é uma versão tecnicamente preparada para demonstrar e avaliar, com referências sintéticas de capacidade. Não pressupõe implantação industrial, operação com dados pessoais reais ou metas acordadas com a empresa. O [estado da Sprint 06](../planejamento/sprints/06-piloto.md) e o [roteiro de demonstração/decisão](../validacao/demonstracao-e-piloto.md) conservam essa distinção.
 
+Candidato conferido: `0.1.0-demo.1`, código no commit `89ee12b`. Pacote local `output/releases/OFIR-0.1.0-demo.1.zip`; manifesto/checksum ao lado. Resultado: reprodução byte a byte, 27/27 testes no publicado, qualificação sintética e restauração reconciliada aprovadas. O [registro da sprint](../planejamento/sprints/06-piloto.md#evidência-de-fechamento-do-marco-técnico--18112026) conserva hashes, volumes, métricas e limites.
+
 ## Pacote rastreável
 
 Na raiz, com .NET e PostgreSQL 18 nativos do OFIR preparados:
@@ -44,6 +46,8 @@ Operations fica desativado por padrão. Para este computador:
 Chave privada própria em .local/operations.key, nunca em URL, repositório ou captura de tela. Endpoint aceita somente loopback e header X-Ofir-Operations-Key; fora de Development exige HTTPS. Não usa cookie de usuário nem perfis de integração como alternativa. Resposta sem chave/rede indevida é 404. Snapshot agrega contadores/histogramas do Meter Ofir.Application, pool/execução Npgsql, circuitos/conexões Blazor, espera de locks/deadlocks e atraso/falhas da outbox; não inclui IDs, nomes, parâmetros, tokens ou payloads. Pool tem nome constante Ofir, sem string de conexão como dimensão. Séries são limitadas a 512; métricas são transitórias por processo, reiniciam no restart e não substituem histórico persistente/coleta externa.
 
 Drain impede novos casos de escrita também em circuitos existentes, preservando as operações já admitidas; worker deixa de reivindicar eventos novos. Não confirma comandos nem cancela retroativamente transações. Ready passa a 503. Stop exige drain e solicita encerramento normal, com prazo configurável Operations:ShutdownSeconds (padrão 30, entre 5 e 120). Diante de perda de resposta, conferir a mesma chave ao retornar. Não usar Stop-Process como procedimento normal do candidato: o gerenciador antigo continua destinado ao desenvolvimento local e pode encerrar imediatamente.
+
+No snapshot, Value representa contador/gauge. Histogramas usam Count, Sum e buckets cumulativos nos Bounds; durações Ofir são em milissegundos e Npgsql em segundos. Contadores de atividade que sobem/descem acumulam deltas; gauges observáveis representam o valor amostrado. Não somar amostras de gauge como se fossem eventos.
 
 Check produz estado/alertas locais e código de saída 2 quando há atenção. Não agenda tarefa, envia notificações ou pressupõe coleta remota. Registra JSONL privado sem dados pessoais; retenção/coleta/destino externo precisam ser combinados antes de uso real. Não inventar limite de atraso: QueueAgeSeconds é opcional e explícito. Responsável na demonstração é quem a opera; responsável operacional do cliente continua a designar.
 

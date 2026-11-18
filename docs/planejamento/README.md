@@ -2,7 +2,7 @@
 
 ## Estado consolidado — 18/11/2026
 
-Sprint 06 iniciada por autorização do usuário em 18/11. Durante a execução, ele informou que a empresa avaliará a proposta em fevereiro e delegou o fechamento técnico sem cenário de piloto definido. Foco: versão preparada para demonstração/avaliação, com pacote, recuperação, diagnóstico e ensaios sintéticos. [Estado e evidências](sprints/06-piloto.md). Metas e aceite industrial seguem posteriores à avaliação, preservando a pendência de RPO.
+Sprint 06: preparação técnica para demonstração concluída localmente em 18/11. O usuário informou que a empresa avaliará a proposta em fevereiro e delegou o fechamento técnico sem cenário de piloto definido. Candidato reproduzido `0.1.0-demo.1`, 27/27 testes, recuperação reconciliada, diagnóstico/drenagem e ensaios sintéticos aprovados. [Estado e evidências](sprints/06-piloto.md). Metas e aceite industrial seguem posteriores à avaliação, preservando a pendência de RPO.
 
 Em 18/11, o usuário autorizou iniciar a [Sprint 05](sprints/05-resiliencia.md), agora implementada localmente e em validação. Estado e evidências estão nessa fonte. Sprints anteriores, integração e aceite humano continuam pendentes; não há liberação do piloto.
 
