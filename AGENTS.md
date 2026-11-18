@@ -12,6 +12,8 @@ Fluxo de produção autorizado em 17/11/2026: novas versões com fases configura
 
 ## Consulta por tarefa
 
+Sprint 05 autorizada em 18/11/2026: worker de outbox para simulador local com reivindicação temporária, deduplicação, retentativas e revisão/reprocessamento; consulta de resultado incerto sem reenvio automático; API v1 de produção com bearer RS256/OIDC e perfis por empresa/unidade. Consulte [contrato e limites](docs/arquitetura/integracoes-e-resiliencia.md), [sprint/evidências](docs/planejamento/sprints/05-resiliencia.md) e [revisão humana](docs/validacao/integracoes-e-resiliencia.md) antes de presumir conclusão. Não há destinatário externo configurado nem aceite/piloto presumido. RPO e decisões com o cliente permanecem pendentes.
+
 Adequação Foundry autorizada em 17/11/2026, mantendo C#/.NET/Blazor/Dapper: [matriz](docs/planejamento/alinhamento-foundry.md) e [ADR-001](docs/adr/ADR-001-stack-e-perfil-foundry.md). Instrumentação/contratos e primeira extração de regras puras documentados em [diagnóstico](docs/arquitetura/diagnostico-e-contratos.md). Recuperação medida localmente; RPO/RTO e retenção ainda pendentes, sem liberação do piloto.
 
 Leia somente as fontes necessárias e siga seus links quando houver impacto em outro assunto:

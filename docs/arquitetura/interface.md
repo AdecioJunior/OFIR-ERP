@@ -1,5 +1,7 @@
 # Interface Web e Terminais
 
+Sprint 05: resposta incerta oferece **Conferir resultado**; retomada de rascunho e retorno da rede consultam o resultado por GET, mantendo a chave e sem reenviar. Confirmação encontrada oferece o resultado e impede novo envio da tela. Administração ganhou consultas Entregas da produção e Acessos de integração, protegidas por unidade/permissão. Comportamento e limites em [integrações e recuperação](integracoes-e-resiliencia.md); [revisão humana](../validacao/integracoes-e-resiliencia.md).
+
 ## Pesquisa contextual de cadastros — 18/11/2026
 
 Os seletores usam **combo com pesquisa no próprio campo**, conforme ajuste solicitado pelo usuário. Ao clicar ou digitar, a lista abre junto ao campo, sem modal, botões externos ou navegação. A busca por código/nome ocorre no servidor após pausa curta na digitação; Carregar mais resultados continua a consulta em páginas de 50. Produto/unidade, depósitos, lotes/endereços, parceiros, fases/postos/responsáveis e destinos de transferência seguem o mesmo padrão. Lotes e endereços dependem do pai; postos são pesquisados pela fase. A seleção mantém o foco e dispara os filtros/cálculos existentes. Setas navegam, Enter escolhe e Escape cancela a pesquisa preservando o item anterior. Resultados usam texto seguro, sem HTML de nomes. Erro de sessão/conexão aparece junto à lista, com referência quando disponível, preservando a digitação.

@@ -1,5 +1,13 @@
 # Privacidade e evolução para LGPD
 
+## Perfis e recebimentos de integração — 18/11/2026
+
+Perfis relacionam conta, empresa/unidade, emissor, identificador técnico `sub`, descrição operacional, permissões, validade, revogação e versão da sessão. São dados vinculáveis à pessoa responsável, sujeitos à política de identidade/auditoria acordada com o cliente. Usar identificadores técnicos sem CPF/e-mail; não copiar JWT, chave privada ou credenciais em cadastro, auditoria, movimentos, logs ou listagens. Descrição e sujeito aparecem somente na administração autorizada da unidade. Auditoria registra IDs e origem API/UI, sem token ou payload de apontamento.
+
+O simulador de outbox conserva IDs, destino fixo, hash do evento, instante e contador de duplicatas; tentativas conservam IDs, instantes e códigos fechados. Eventos originais continuam sem nomes ou motivos pessoais. Não duplicar payload em falhas. A deduplicação não pode ser eliminada sem definir o horizonte de reenvio do consumidor e preservar integridade/rastreabilidade.
+
+Chaves e tokens do simulador local ficam fora do Git, com ACL restrita; o host recebe só a chave pública. Limite de token de teste (cinco minutos), validade do perfil e expiração da reivindicação são controles de acesso/entrega, não prazos legais de retenção. A consulta de resultado usa `no-store` e não amplia o rascunho temporário de operação. Reconhecer confirmação elimina somente esse rascunho. Nenhum descarte de histórico foi ativado; responsável provisório, fundamentos/prazos com cliente e RPO continuam pendentes conforme decisão anterior. [Contrato e controles](integracoes-e-resiliencia.md).
+
 Recebimentos 1:N (17/11/2026): Estoque guarda cabeçalho com UUID de fornecedor/operador, referência operacional até 120 caracteres, motivo até 300 e instante, vinculado aos movimentos de até 100 itens. Finalidade: conferência e rastreabilidade do recebimento. Não copia CPF/CNPJ, contatos ou documento pessoal do parceiro. Origem por movimento preserva os leitores anteriores; não é nova finalidade. Referência/motivo devem evitar dados pessoais desnecessários. Retenção/base legal e destinação privilegiada seguem as pendências deste inventário; não há eliminação automática de históricos.
 
 O rascunho temporário permite também `Input.Items[n]` com IDs de material/depósito/lote/endereço e quantidade. Inclusão/remoção/reindexação e recuperação recompõem a lista na mesma aba/conta/contexto, com os mesmos limites de 30 minutos/64 mil caracteres. Conferência e rascunho não confirmam estoque; tokens e credenciais continuam excluídos.

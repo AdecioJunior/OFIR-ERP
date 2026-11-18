@@ -1,5 +1,11 @@
 # Executar o OFIR Localmente
 
+## Simulador da Sprint 05
+
+`scripts/Integration-Simulator.ps1 -Action Init` cria chaves exclusivas e protegidas do simulador local, sem sobrescrever as existentes. Reiniciar carrega só a chave pública no host Development. Acessos precisam ser autorizados em Administração → Acessos de integração; o script `-Action Token -Subject <identificador técnico>` salva um token local de cinco minutos sem exibi-lo. Consultar/Apontar/Status exigem contexto explícito; Apontar usa arquivo JSON e o UUID original, sem repetição automática. [Contrato e configuração](../arquitetura/integracoes-e-resiliencia.md).
+
+O worker é habilitado explicitamente em `appsettings.Development.json`; outros ambientes ficam desativados por padrão. Seu único destino é o simulador durável, sem efeitos de negócio ou envio externo. O bootstrap administrativo local inclui `integracoes.gerir` somente para OFIR.ADMIN na matriz padrão, sem autorizar perfis automaticamente; outras unidades dependem da administração de acessos. As migrations 020/021 criam acompanhamento de entrega/recebimento e perfis, sem alterar movimentos antigos. Preservar cópia antes da atualização e executar a suíte com PostgreSQL nativo isolado.
+
 Migration 018 (17/11/2026): aplicar com o host parado pelo gerenciador local, depois de compilar e validar em banco descartável. Adiciona recebimentos 1:N e vínculos aos movimentos de entrada, sem agrupar movimentos antigos, mudar saldos ou conceder permissões. Cabeçalho/itens ficam imutáveis para o runtime; estornos continuam pelo contrato de movimentos. Consultar [recebimentos](../dominio/estoque.md#recebimentos-com-vários-itens--17112026).
 
 Migration 017 (17/11/2026): aplicar pelo fluxo local com host parado. Preserva ordens/versões antigas e não reserva nem bloqueia saldos retroativamente. Configurar explicitamente as fases e criar nova versão do roteiro para adotar o empenho na liberação e a qualidade quantitativa. Nenhuma concessão de acesso ou criação de dados reais é feita pela migration. Consultar [manual de produção](../validacao/producao.md#novo-fluxo-configurado--17112026).

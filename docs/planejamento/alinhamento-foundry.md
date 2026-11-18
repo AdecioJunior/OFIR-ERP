@@ -2,6 +2,8 @@
 
 Estado: em andamento, antes da próxima sprint. Responsável pela implementação: Codex; revisão humana e liberação do piloto pendentes. Origem: auditoria Draft de 17/11/2026 e autorização do usuário para manter C#/.NET/Blazor/Dapper e adequar os demais pontos.
 
+Continuidade em 18/11: início da [Sprint 05](sprints/05-resiliencia.md) autorizado pelo usuário, preservando as decisões/pendências desta matriz. Contrato de worker, recuperação e API foi detalhado em [integrações e resiliência](../arquitetura/integracoes-e-resiliencia.md). Não altera a conclusão de conformidade parcial/documentada nem define RPO ou aceite industrial.
+
 ## Ordem de trabalho
 
 1. Preservar a base local em branch e commit de transição, sem merge ou aceite presumido; depois separar commits por adequação. O primeiro snapshot consolida entregas anteriores que já estavam misturadas e é uma exceção de saneamento, não o formato dos próximos commits.

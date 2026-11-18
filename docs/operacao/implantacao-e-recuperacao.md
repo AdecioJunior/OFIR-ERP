@@ -1,5 +1,7 @@
 # Implantação e Recuperação
 
+Para a Sprint 05, seguir a [configuração de integração e entrega](../arquitetura/integracoes-e-resiliencia.md). Fora de Development, usar emissor OIDC HTTPS e audiência própria; não usar as chaves locais de simulação. Worker permanece desativado por padrão; ativação atual entrega somente ao simulador local. Retomada por reivindicação vencida e histórico não substituem backup: preservar outbox, tentativas, recebimentos/deduplicação e perfis na restauração consistente. Não apagar recebimentos para “reenviar” eventos. Migrações aditivas 020/021 exigem cópia e verificação de restauração. RPO e metas de recuperação continuam sem definição aprovada.
+
 Dados reais exigem aplicar os [requisitos de privacidade](../arquitetura/privacidade.md#cópias-auditoria-e-operação), incluindo expiração de cópias e reaplicação de destinações/restrições após restauração antes de liberar acesso. A escolha de hospedagem não substitui esses controles.
 
 * **Topologia Inicial:** Uma instância do host como serviço com reinício supervisionado e PostgreSQL persistente, que pode ficar em outro servidor. Falhas do host afetam todos os módulos. Múltiplas instâncias exigem revisar afinidade de sessões Blazor, chaves de proteção de dados compartilhadas e coordenação dos workers.

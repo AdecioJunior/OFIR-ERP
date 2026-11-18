@@ -1,5 +1,7 @@
 # Dados, Transações e Idempotência
 
+A Sprint 05 adiciona leitura autorizada de comprovante da mesma chave, sem inserção de operação, e entrega por reivindicação temporária com retentativas limitadas. A API reutiliza as transações de produção, revalidando perfil e autorização antes de replay. Outbox original e eventos permanecem imutáveis; tentativas/recebimentos são separados. Contratos em [integrações e recuperação](integracoes-e-resiliencia.md).
+
 ## Recebimento 1:N — migration 018
 
 O caso de uso do Estoque confirma até 100 itens sob uma única transação/chave `estoque.recebimento`. A assinatura versionada normaliza quantidades e inclui cabeçalho e sequência/posições dos itens. Autorização de empresa/unidade, depósito padrão, fornecedor e posições ocorre antes de consultar replay; cadastros inativos impedem novos recebimentos, preservando resultados já confirmados. A conferência é somente leitura, sem chave/auditoria operacional ou efeitos persistidos. Confirmação revalida todos os recursos.

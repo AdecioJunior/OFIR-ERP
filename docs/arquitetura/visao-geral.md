@@ -101,4 +101,6 @@ As versões exatas do SDK e dos pacotes serão fixadas no primeiro incremento ex
 
 ## Produção interna — Sprint 04
 
+Sprint 05 preserva o proprietário de eventos/estoque: worker chama o contrato de entrega de Produção e seu receptor local; a API chama os mesmos casos de uso da UI. Identidade possui perfis de integração e autorização. Não há chamada externa nem escrita de estoque no worker. [Entrega, recuperação e API](integracoes-e-resiliencia.md).
+
 `Ofir.Producao` referencia Estoque/Infraestrutura e coordena casos de uso transacionais pela sessão compartilhada. `ProductionStockService` é o contrato proprietário das escritas de materiais/produzido, sem SQL de escrita cruzada em Produção. Cópias de composição/etapas pertencem a Produção, assim como apontamentos, genealogia, estornos, eventos de fase e outbox. O grafo de referências é verificado em teste. Não há referência inversa nem conexões por circuito. Escopo operacional e limites em [produção](../dominio/producao.md).

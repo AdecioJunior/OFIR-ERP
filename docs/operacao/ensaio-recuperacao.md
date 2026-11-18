@@ -16,6 +16,8 @@ A medida inclui restauração e leitura para conferência; não inclui provision
 
 ## Antes do piloto
 
+Ensaio da Sprint 05 em 18/11/2026, após migrations 020/021 e entrega ao simulador local: **51 tabelas/340 registros**, **2,36 s** para restauração e conferência. Assinaturas e contagens iguais; banco temporário removido. Relatório privado: `.local/backups/ofir_dev_9dbedb3204a342928ce9a6d074dd88e4.json`. A cópia inclui acompanhamento, histórico e recibos de deduplicação dos 13 eventos locais, sem novo apontamento/movimento de negócio. Antes das migrations, a cópia de 47 tabelas/286 registros também foi verificada (1,82 s). Medidas locais com pequeno volume; não definem RPO, RTO ou frequência.
+
 Definir responsável, destino protegido fora da máquina, frequência, retenção, monitoramento de falhas e teste periódico. Se a perda aceitável for menor que o intervalo entre cópias, avaliar WAL/PITR. Uma cópia local não protege contra perda da máquina. A restauração operacional permanece isolada até conferir integridade, acesso e reaplicar as restrições/destinações posteriores ao backup. O ensaio atual comprova a cópia e sua restauração local; não libera o piloto nem implementa destinação de dados pessoais.
 
 Ver [implantação](implantacao-e-recuperacao.md) e [decisões de privacidade](../validacao/decisoes-de-privacidade.md).
