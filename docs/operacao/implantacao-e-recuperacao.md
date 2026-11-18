@@ -1,5 +1,7 @@
 # Implantação e Recuperação
 
+Dados reais exigem aplicar os [requisitos de privacidade](../arquitetura/privacidade.md#cópias-auditoria-e-operação), incluindo expiração de cópias e reaplicação de destinações/restrições após restauração antes de liberar acesso. A escolha de hospedagem não substitui esses controles.
+
 * **Topologia Inicial:** Uma instância do host como serviço com reinício supervisionado e PostgreSQL persistente, que pode ficar em outro servidor. Falhas do host afetam todos os módulos. Múltiplas instâncias exigem revisar afinidade de sessões Blazor, chaves de proteção de dados compartilhadas e coordenação dos workers.
 * **Migrations:** DbUp executa scripts ordenados em etapa exclusiva do deploy antes de liberar tráfego, com histórico e exclusão mútua entre deploys. Não executar migrations concorrentes na inicialização de cada host. Scripts aplicados não são editados. Alterações destrutivas exigem migração de dados e plano de recuperação validado.
 * **Recuperação:** Backups automatizados, protegidos e fora do servidor principal, com retenção definida. Quando a perda máxima tolerada exigir recuperação entre backups, habilitar arquivamento de WAL e PITR. RPO (perda máxima de dados) e RTO (tempo máximo de recuperação) são definidos com a operação antes da produção, comprovados por restauração em ambiente separado e revalidados periodicamente.

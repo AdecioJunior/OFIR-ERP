@@ -1,4 +1,4 @@
-# Arquitetura e Stack Técnica — ERP Industrial
+﻿# Arquitetura e Stack Técnica — ERP Industrial
 
 **Estilo Arquitetural:** Monólito Modular (Implantação Única em Host ASP.NET Core)
 **Domínio:** Gestão Industrial (PCP, Chão de Fábrica, Estoque, Qualidade, Suprimentos, Financeiro)
@@ -91,3 +91,12 @@ As versões exatas do SDK e dos pacotes serão fixadas no primeiro incremento ex
 * [Interface](interface.md): configuração Blazor, provedores e rede.
 * [Dados e transações](dados-e-transacoes.md): contrato transacional e idempotência.
 * [Segurança](seguranca.md): autenticação, empresas e auditoria.
+
+## Cadastros comuns de parceiros — 16/11/2026
+
+`PartnerService` é proprietário de `infra.parceiros`. Estoque referencia parceiros por UUID e consulta o contrato `PartnerDirectory` usando a sessão do caso de uso; não escreve no cadastro comum. Isso permite evolução futura de Compras sem duplicar fabricantes/fornecedores. Escopo e limites em [parceiros](../dominio/parceiros.md).
+
+
+## Produção interna — Sprint 04
+
+`Ofir.Producao` referencia Estoque/Infraestrutura e coordena casos de uso transacionais pela sessão compartilhada. `ProductionStockService` é o contrato proprietário das escritas de materiais/produzido, sem SQL de escrita cruzada em Produção. Cópias de composição/etapas pertencem a Produção, assim como apontamentos, genealogia, estornos, eventos de fase e outbox. O grafo de referências é verificado em teste. Não há referência inversa nem conexões por circuito. Escopo operacional e limites em [produção](../dominio/producao.md).

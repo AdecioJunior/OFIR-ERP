@@ -129,6 +129,13 @@
           "dbup-postgresql": "[7.0.1, )"
         }
       },
+      "ofir.producao": {
+        "type": "Project",
+        "dependencies": {
+          "Ofir.Estoque": "[1.0.0, )",
+          "Ofir.Infrastructure": "[1.0.0, )"
+        }
+      },
       "Dapper": {
         "type": "CentralTransitive",
         "requested": "[2.1.89, )",

@@ -24,11 +24,12 @@ public class DatabaseTests
         {
             var migrationBuilder = new NpgsqlConnectionStringBuilder(
                 Environment.GetEnvironmentVariable("OFIR_TEST_MIGRATION_CONNECTION")!) { Database = database, Pooling = false };
+            await TransferMigrationChecks.VerifyAsync(migrationBuilder.ConnectionString);
             Assert.Equal(0, MigrationRunner.Upgrade(migrationBuilder.ConnectionString));
             Assert.Equal(0, MigrationRunner.Upgrade(migrationBuilder.ConnectionString));
             await using var migration = new NpgsqlConnection(migrationBuilder.ConnectionString);
             await migration.OpenAsync();
-            Assert.Equal(3, await migration.QuerySingleAsync<int>("SELECT count(*)::int FROM public.schemaversions"));
+            Assert.Equal(18, await migration.QuerySingleAsync<int>("SELECT count(*)::int FROM public.schemaversions"));
             Assert.Equal(6, await migration.QuerySingleAsync<int>(
                 "SELECT count(*)::int FROM information_schema.schemata WHERE schema_name IN ('infra','prod','est','qual','compras','fin')"));
             // O banco de teste é novo: o dono revoga os privilégios públicos antes de usar a conta runtime.
@@ -42,8 +43,18 @@ public class DatabaseTests
             Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, exception.SqlState);
             var journalError = await Assert.ThrowsAsync<PostgresException>(() => app.ExecuteAsync("DELETE FROM public.schemaversions"));
             Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, journalError.SqlState);
+            var companyInsert=await Assert.ThrowsAsync<PostgresException>(()=>app.ExecuteAsync("INSERT INTO infra.empresas(id,codigo,nome) VALUES(@Id,'NOVA-EMPRESA','Inclusão não permitida')",new {Id=Guid.NewGuid()}));
+            Assert.Equal(PostgresErrorCodes.InsufficientPrivilege,companyInsert.SqlState);
             await VerifyAccessAsync(migration, dataSource);
             await CatalogChecks.VerifyAsync(migration, dataSource);
+            await ProductTypeChecks.VerifyAsync(migration,dataSource);
+            await StockMovementChecks.VerifyAsync(migration,dataSource);
+            await StockReservationChecks.VerifyAsync(migration,dataSource);
+            await StockTransferChecks.VerifyAsync(migration,dataSource);
+            await StockLotChecks.VerifyAsync(migration,dataSource);
+            await PartnerChecks.VerifyAsync(migration,dataSource);
+            await UserAdministrationChecks.VerifyAsync(migration, dataSource, appBuilder.ConnectionString);
+            await BranchAccessChecks.VerifyAsync(migration,dataSource);
         }
         finally
         {

@@ -1,5 +1,23 @@
 # Produção — Fases, Roteiros e Postos
 
+## Fluxo vigente autorizado — 17/11/2026
+
+Esta decisão substitui, para novas versões com fases configuradas (modelo 3), as regras anteriores de liberação sem empenho, ausência de perdas e entrada sempre disponível. As seções datadas abaixo registram a evolução e a compatibilidade dos modelos anteriores. Implementação local em validação; aceite humano permanece pendente.
+
+* **Fase:** além de código/nome/situação, configurar exigência de consumo de matéria-prima, controle de quantidades processadas/aprovadas/perdas, geração de entrada de produto acabado e exigência de aprovação de qualidade. Qualidade exige geração de entrada. Configurar somente os controles especiais desejados. Fases sem opções marcadas participam normalmente do roteiro, com andamento básico e sem consumo, perdas ou entrada próprios; não precisam de confirmação cadastral adicional. A cópia do roteiro e depois da ordem preserva essas decisões. Alterar o cadastro não muda versões já salvas ou ordens liberadas.
+* **Roteiro sequencial de um produto:** uma única ocorrência gera a entrada, na última etapa, impedindo duplicação do acabado. Insumos só podem ser associados a etapas que exigem consumo. Uma fase reutilizada pode aparecer várias vezes, mas uma fase geradora de entrada não pode produzir o mesmo acabado repetidamente neste fluxo. Copiar a versão existente, configurar e liberar uma nova versão para evoluir o processo.
+* **Liberação da OP:** empenha toda a composição prevista para a quantidade planejada, por ordem/etapa/produto. Aloca somente posições ativas da unidade da ordem, de lotes liberados e válidos, por vencimento mais próximo (FEFO; sem validade por último, desempate por IDs). Pode distribuir o previsto entre lotes/posições. O físico não muda; o reservado aumenta e o disponível diminui. Falta de qualquer insumo desfaz integralmente ordem, empenhos, chave, auditoria e outbox. Não gera reserva manual do usuário nem usa reservas de outras ordens.
+* **Andamento:** fases do modelo 3 sem nenhuma opção marcada oferecem Iniciar fase e Concluir fase, com observações opcionais, sem pedir quantidade. A conclusão explícita do responsável transmite automaticamente o saldo de continuidade recebido da etapa anterior (ou planejado na primeira), sem medição, perdas ou movimento de estoque. Esse saldo técnico preserva sequência, histórico, idempotência e estorno; não é uma quantidade informada pelo operador. Nas demais fases, apontamentos parciais registram quantidade processada para seu controle ou para dimensionar consumo/entrada e, quando habilitado, perdas/refugos com motivo obrigatório. A quantidade aprovada para continuidade é processada menos perdas; não equivale à inspeção do produto pela qualidade. Sem esse controle, a perda deve ser zero. A próxima etapa só inicia após conclusão da anterior e recebe sua quantidade aprovada, sem repor automaticamente perdas. Se a anterior perder tudo, iniciar a próxima registra conclusão sem quantidade, sem apontamento zero nem entrada fictícia. O previsto original da composição permanece intacto.
+* **Consumo:** informa o real por material da etapa e posição física. A baixa do físico e do empenho correspondente é atômica. Consumos parciais são permitidos; excedente exige saldo livre e justificativa, preservando as proteções anteriores. Divergência do previsto exige observações. Cada material usa uma posição por apontamento; para consumir outros lotes/posições, dividir os apontamentos em parcelas. Ao completar a etapa, sobras de seus empenhos são conciliadas automaticamente no mesmo apontamento.
+* **Finalização:** cada parcela da fase geradora dá entrada apenas na quantidade aprovada para continuidade; perdas não entram como acabado. A fase pode consumir seus próprios materiais e gerar produto na mesma transação. Conclusão da última etapa concilia também qualquer outro empenho aberto da OP.
+* **Qualidade:** quando exigida, a entrada aumenta físico e bloqueado na mesma transação. A indisponibilidade pertence à quantidade daquele apontamento, não altera a situação global do lote. A aprovação, inclusive parcial, exige `estoque.qualidade` na unidade e motivo; reduz bloqueado e pendente, sem gerar nova entrada física. O restante continua bloqueado. Validade e interdição global do lote continuam obrigatórias mesmo após aprovação. Sem exigência de qualidade, a entrada é imediatamente livre, respeitadas essas demais restrições. Avaliações reprovadas permanecem bloqueadas; descarte e retrabalho não são simulados.
+* **Encerramento/cancelamento:** gestor pode encerrar antecipadamente ou cancelar, com motivo. Libera todo empenho aberto, mantém consumos, entradas e qualidade já registrados e impede nova execução/estorno dessa ordem. Cancelar não é estornar os efeitos já confirmados. Ordens concluídas também podem receber encerramento gerencial, consolidando sua conciliação. Qualidade de produto já recebido continua avaliável após o encerramento.
+* **Estorno de apontamento:** mantém as dependências sequenciais anteriores; compensa entrada e consumo e restaura empenhos usados/liberados. Retira primeiro o bloqueio quantitativo ainda pendente daquela entrada e exige disponibilidade para toda a retirada física, inclusive parcelas já aprovadas. Se faltar produto ou disponibilidade para recompor empenhos, rejeita tudo. Aprovações/eventos anteriores permanecem no histórico, com a entrada marcada estornada.
+
+Compatibilidade: migrations não reservam materiais retroativamente, não reclassificam fases anteriores e não alteram movimentos/saldos de ordens existentes. Modelos 1/2 preservam seus contratos. A seleção de novas ordens exibe todos os roteiros liberados da unidade. Versões anteriores aparecem com Atualizar roteiro; sua seleção mostra o produto, o acesso à preparação de uma nova versão, usando os controles especiais já escolhidos. A liberação da nova OP exige versão do novo fluxo; versões anteriores permanecem preservadas. Planejamento de capacidade, pausas/tempos produtivos, paralelismo, retrabalho, sucata com saldo próprio e terceirização continuam fora desta alteração.
+
+Orientação pública: [Millennium — empenho de materiais por fase (BM-1943)](https://info.millennium.com.br/cms/releases/148-releases-doc-completo/1187-bm-1943), que separa empenho por fase e baixa no andamento/evento. As decisões de empenho obrigatório na liberação e aprovação quantitativa acima são requisitos expressos do OFIR; não são alegações de equivalência integral ao Millennium. Operação e revisão em [manual de produção](../validacao/producao.md).
+
 ## Requisitos Levantados — 14/11/2026
 
 O usuário solicitou cadastros selecionáveis por combo no apontamento, identificação de fase inicial/final, sequência entre fases e distinção entre execução interna e serviço terceirizado fora da empresa. O protótipo ERP-012 foi adaptado para combos relacionados usando catálogo fictício somente leitura. Os cadastros persistentes e os apontamentos funcionais ainda dependem das histórias de acesso/cadastro e produção.
@@ -52,11 +70,11 @@ A tela permite selecionar qualquer etapa do roteiro para avaliar os dois modos d
 
 ## Decisões Pendentes
 
-* Quais fases, postos e fornecedores reais compõem o piloto e se o roteiro varia por produto.
-* Se a etapa seguinte pode receber quantidades parciais ou deve aguardar encerramento integral da anterior; como perdas e qualidade afetam a liberação.
+* Quais fases, postos e fornecedores reais compõem o piloto; o roteiro por produto está definido na primeira entrega.
+* Validar a convenção inicial de próxima etapa somente após conclusão integral da anterior; definir exceções, perdas e seus efeitos na liberação.
 * Se, além da posição inicial/final já definida, haverá operações específicas obrigatórias de abertura/encerramento.
 * Se haverá execução paralela, repetição de fase, retrabalho e terceirização nas instalações da própria empresa.
-* Quem cadastra/aprova roteiros e como tratar mudança de roteiro em ordem liberada.
+* Validar os responsáveis reais por cadastrar/aprovar roteiros; a cópia preservada em ordem liberada e as permissões iniciais estão implementadas para revisão.
 
 As definições de cadastro e relacionamento estão consolidadas; as decisões pendentes acima continuam exigindo refinamento na ERP-013 e não são regras homologadas. A ERP-041 deve usar este levantamento ao refinar os cadastros e o apontamento funcional. O controle completo da terceirização pode ampliar o escopo e exige reestimativa antes de entrar em uma sprint.
 
@@ -65,3 +83,43 @@ As definições de cadastro e relacionamento estão consolidadas; as decisões p
 * [Microsoft — roteiros e operações](https://learn.microsoft.com/en-us/dynamics365/supply-chain/production-control/routes-operations).
 * [Microsoft — recursos operacionais](https://learn.microsoft.com/en-us/dynamics365/supply-chain/production-control/operations-resources).
 * [Microsoft — trabalho terceirizado na produção](https://learn.microsoft.com/en-us/dynamics365/supply-chain/production-control/manage-subcontract-work-production).
+
+
+## Início autorizado da Sprint 04 — 16/11/2026
+
+Usuário autorizou desenvolvimento sequencial com revisão humana completa ao final, preservando pendências anteriores. Confirmou ordem por produto, composição, fases configuráveis, sequência inicial/intermediária/final, responsável e andamento. A numeração continua pertencendo ao roteiro do produto; primeira/última são derivadas, inclusive roteiro de fase única. Ordens preservam composição/etapas e identificações operacionais copiadas da versão liberada.
+
+Execução interna sequencial, com apontamentos parciais até a quantidade planejada e próxima fase somente após conclusão integral da anterior. Esta regra de avanço continua sujeita à revisão humana. A evolução de consumo por etapa abaixo substitui a hipótese inicial de baixar todos os materiais somente na fase final. Liberar uma ordem não reserva estoque automaticamente. Quantidades permanecem na unidade base, sem conversão ou arredondamento silencioso.
+
+Responsável planejado é uma conta ativa autorizada a apontar na unidade, escolhida explicitamente. O executor real é sempre a conta autenticada; não declarar que outro usuário concluiu a fase. Postos são cadastrados por unidade e habilitados às fases. Alterar responsável de etapa ainda não iniciada exige gestão de produção e fica auditado.
+
+Estorno integral de um apontamento preserva o original e compensa seus efeitos em uma única transação, com a mesma proteção de autorização/reenvio do estoque. Não admitir estorno de fase com execução posterior nem estornar isoladamente um movimento de material vinculado à produção. Estorno devolve os insumos efetivamente consumidos na fase às posições originais e recompõe os empenhos utilizados/liberados naquele apontamento. Na fase final também exige produto disponível para retirar. Reservas manuais não são consumidas nem alteradas pela produção.
+
+Perdas, retrabalho, paralelismo e execução terceirizada continuam fora deste primeiro fluxo e exigem refinamento, sem serem representados como operações internas fictícias. Cadastro mínimo de responsáveis não cria cadastro de RH nem copia senha/documento pessoal. Metas operacionais e aceite industrial seguem pendentes.
+
+
+### Produto fabricado como insumo
+
+O produto de saída não pode ser componente da própria composição: a interface oculta/desabilita essa opção, limpa seleções incompatíveis ao trocar a saída e aplica a restrição também às linhas adicionadas. O caso de uso rejeita autorreferência mesmo em requisição direta. Produto acabado diferente pode integrar outro produto (peça pronta em um conjunto); a classificação PA, isoladamente, não proíbe seu uso como componente, conforme [cadastros](cadastros.md#tipo-do-produto--16112026). Sem outro produto ativo, orientar cadastrar os componentes em vez de oferecer a própria saída.
+
+
+## Empenho e consumo real por etapa — decisão autorizada
+
+Ficha técnica associa cada insumo à sequência da etapa em que será consumido. Uma fase pode repetir no roteiro e o mesmo produto pode ser consumido em etapas diferentes; a identificação é etapa + produto, sem duplicidade dentro da etapa. O previsto por unidade e as unidades base são copiados para a ordem e preservados.
+
+Gestão de produção pode empenhar explicitamente posições e quantidades para uma etapa aberta da ordem, inclusive antes do início. Empenho reduz o disponível livre, mantém o físico e pertence à ordem/etapa, sem depender de quem posteriormente executa a fase. Não é uma reserva manual do titular. Pode ser liberado explicitamente pelo gestor. Quantidades empenhadas são cumulativas; o aberto é o que ainda compromete o saldo.
+
+Cada apontamento da etapa apresenta os insumos e o previsto para a parcela executada. Operador informa o consumo real, inclusive zero quando justificado, e as posições de cada consumo positivo. As observações do apontamento são opcionais no andamento normal e obrigatórias quando o realizado difere do previsto. A baixa usa primeiro os empenhos desta etapa na posição escolhida; eventual excedente exige saldo livre e nunca usa empenhos de outra ordem/etapa ou reservas manuais. Sem empenho, o consumo autorizado pode usar saldo livre; a reserva é uma preparação explícita, não um pré-requisito artificial para apontar. A entrada do produto ocorre somente na etapa final, sem repetir consumos de etapas anteriores.
+
+Ao concluir a quantidade planejada da fase, se restar empenho aberto, exigir confirmação explícita para liberar o restante na mesma transação; sem confirmação nada desse apontamento é gravado. Previsto da ordem, previsto das parcelas executadas, empenhado acumulado, empenho aberto e consumo real têm significados separados. Desvio de consumo compara realizado com previsto apenas das parcelas apontadas, excluindo apontamentos estornados. O previsto original não é reescrito pelo realizado.
+
+Estorno integral do último apontamento vigente compensa consumo real e, na final, entrada do produto; restaura também os empenhos consumidos/liberados pelo apontamento. A recomposição de uma sobra antes liberada exige disponibilidade; se outro processo a comprometeu, rejeitar tudo para conferência. Liberação gerencial independente não é desfeita por estorno de outro apontamento. Histórico dos empenhos e dos consumos é imutável, com eventos compensatórios.
+
+Migration 015 preserva versões e ordens anteriores no modelo 1 (consumo proporcional na fase final), mapeando seus insumos à última etapa sem alterar movimentos/saldos. Novos roteiros salvos usam modelo 2. Para evoluir uma versão antiga liberada, copiar, associar explicitamente os insumos às etapas e liberar a nova versão; não converter ordens em andamento. Para compatibilidade com comandos internos anteriores, sequência omitida assume a etapa final e quantidade real omitida assume o previsto da parcela; a interface nova sempre oferece a seleção da etapa e o campo real explícito. Uma posição por insumo/etapa em cada parcela; múltiplos lotes exigem parcelas próprias. Sequência estrita, perdas, sucata, retrabalho e terceirização continuam exigindo refinamento.
+
+
+### Observações no andamento da fase
+
+Iniciar e apontar fase admitem observações opcionais, com até 300 caracteres. Uma fase sem insumos exibe apenas os campos de andamento/observações, sem seção ou instruções de consumo e sem confirmação de liberação de empenhos. Com insumos, divergência entre consumo real e previsto da parcela exige explicação nas observações, também validada pelo servidor. Motivos de estorno e de empenho/liberação gerencial continuam obrigatórios. Usuário/instante e vínculos operacionais preservam a rastreabilidade mesmo sem observação.
+
+Migration 016 permite observação vazia em apontamentos e início de fase, preservando textos históricos. Campos físicos legados `motivo` são mantidos para compatibilidade; vazio significa nenhuma observação informada. Movimentos/eventos de estoque exigem descrição operacional e recebem descrição automática de apontamento quando não há observação, sem inventar texto atribuído ao operador. Assinaturas idempotentes anteriores permanecem válidas para os mesmos textos normalizados.

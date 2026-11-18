@@ -2,7 +2,7 @@ body { margin:0; background:#f4f6fa; color:#17212b; font:16px system-ui,sans-ser
 main { max-width:640px; margin:6vh auto; padding:32px; background:white; border-radius:12px; }
 label,input,button { display:block; box-sizing:border-box; width:100%; }
 input { margin:8px 0 20px; padding:12px; border:1px solid #8793a5; border-radius:6px; font:inherit; }
-button { margin:16px 0; padding:14px; background:#3649ab; color:white; border:0; border-radius:6px; font:inherit; cursor:pointer; }
+button { margin:16px 0; padding:14px; background:#796024; color:white; border:0; border-radius:6px; font:inherit; cursor:pointer; }
 section { border-top:1px solid #ddd; padding-top:16px; }
 [role=alert] { color:#9f1728; }
 @media(max-width:700px) { main { margin:0; border-radius:0; padding:24px; } }
@@ -18,3 +18,23 @@ td button { padding:8px; }
 .hint { color:#485568; line-height:1.6; }
 details { border-top:1px solid #ddd; padding:16px 0; }
 summary { cursor:pointer; font-weight:600; }
+
+/* A marca institucional recebe espaço na entrada; o trabalho mantém superfícies claras. */
+.login-body { min-height:100vh; display:grid; place-items:center; background:#202328; padding:32px; box-sizing:border-box; }
+main.login-layout { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); width:100%; max-width:1060px; margin:0; padding:0; overflow:hidden; border:1px solid #3d3e40; border-radius:16px; box-shadow:0 24px 80px #0004; }
+.login-identity { display:grid; align-items:center; background:#171b20; }
+.login-identity img { display:block; width:100%; height:auto; }
+.login-panel { padding:56px 48px; align-self:center; min-width:0; }
+.login-panel h1 { margin:0 0 12px; font-size:30px; color:#24272b; }
+.login-panel p { margin:0 0 32px; line-height:1.6; color:#62676d; }
+.login-panel input:focus-visible,.login-panel button:focus-visible,.login-brand:focus-visible { outline:3px solid #b38a32; outline-offset:3px; }
+.login-panel button:hover { background:#5c4719; }
+.login-brand { display:none; }
+.login-brand img { display:block; width:216px; height:auto; max-width:100%; }
+@media(max-width:760px) {
+    .login-body { background:#f5f5f4; padding:24px 16px; }
+    main.login-layout { display:block; max-width:460px; border:1px solid #e2e3e5; border-radius:12px; box-shadow:0 8px 32px #24272b0a; }
+    .login-identity { display:none; }
+    .login-panel { padding:28px; }
+    .login-brand { display:block; width:fit-content; margin:0 0 32px -12px; }
+}

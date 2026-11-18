@@ -1,0 +1,13 @@
+@page "/conta/senha"
+@model Ofir.Web.Pages.Conta.SenhaModel
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]="Alterar senha";}
+<h1>Alterar minha senha</h1>
+@if(Model.RequiredChange){<p>Troque a senha inicial antes de acessar as unidades.</p>}
+<p>Use de 12 a 256 caracteres. Após a troca, entre novamente com a nova senha. As sessões anteriores serão invalidadas.</p>
+<form method="post">
+<div asp-validation-summary="All" role="alert"></div>
+<label>Senha atual<input name="CurrentPassword" type="password" autocomplete="current-password" maxlength="256" required /></label>
+<label>Nova senha<input name="NewPassword" type="password" autocomplete="new-password" minlength="12" maxlength="256" required /></label>
+<label>Confirme a nova senha<input name="Confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="256" required /></label>
+<button type="submit">Alterar senha e sair</button>
+</form>

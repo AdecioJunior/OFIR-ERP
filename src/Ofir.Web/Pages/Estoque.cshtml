@@ -1,0 +1,73 @@
+@page "/estoque"
+@using Ofir.Estoque
+@using Ofir.Web.Models
+@model Ofir.Web.Pages.EstoqueModel
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]=Model.Nova?"Nova movimentação":"Estoque";}
+@if(Model.ReturnUrl is not null){<aside class="context-return"><strong>Operação de apoio à ordem de produção</strong><p>A OP permanece preenchida na aba de origem.</p><a href="@Model.ReturnUrl" data-return-to-op>Voltar à OP</a></aside><script src="/js/support-work.js" asp-append-version="true"></script>}
+<div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Estoque</span><h1>@(Model.Nova?"Nova movimentação":"Saldos e movimentações")</h1>
+@if(!Model.Nova){<p>Consulte as posições de estoque e acompanhe o histórico de entradas e saídas.</p>}
+</div>
+@if(!Model.Nova && !Model.Uncertain && Model.Scope!.CanMoveStock){
+<div class="movement-actions"><a class="primary-action" asp-page="/Recebimentos" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-novo="true" asp-route-produto="@Model.Produto" asp-route-deposito="@Model.Deposito" asp-route-returnUrl="@Model.ReturnUrl">+ Nova entrada</a><a asp-page="/Estoque" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-nova="true" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@Model.SaldoPagina" asp-route-extratoPagina="@Model.ExtratoPagina">Movimentação avulsa</a></div>
+}
+</div>
+@if(Model.Uncertain){
+<div role="alert"><h2>Confirmação pendente</h2><p>Não foi possível confirmar o resultado da operação. Ela pode ter sido registrada. Reenvie os mesmos dados com o botão abaixo; a proteção contra duplicidade recuperará o resultado, se já confirmado.</p></div>
+<form method="post" asp-page-handler="Move" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@Model.SaldoPagina" asp-route-extratoPagina="@Model.ExtratoPagina">
+<input type="hidden" asp-for="Input.OperationId"/><input type="hidden" asp-for="Input.Type"/>
+<input type="hidden" asp-for="Input.DepositoId"/><input type="hidden" asp-for="Input.ProdutoId"/>
+<input type="hidden" asp-for="Input.LoteId"/><input type="hidden" asp-for="Input.EnderecoId"/>
+<input type="hidden" asp-for="Input.Quantity"/><input type="hidden" asp-for="Input.Reason"/>
+<input type="hidden" asp-for="Input.FornecedorId"/><input type="hidden" asp-for="Input.Documento"/>
+<button type="submit">Reenviar a mesma operação</button></form>
+}else{
+@if(Model.Message is not null){<p role="status">@Model.Message</p>}
+<div asp-validation-summary="All" role="alert"></div>
+@if(Model.Nova){
+<section class="movement-editor"><p class="hint">Informe a quantidade na unidade base do produto. Lote e endereço padrão são automáticos quando não há controle.</p>
+<form method="post" asp-page-handler="Move" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@Model.SaldoPagina" asp-route-extratoPagina="@Model.ExtratoPagina" id="stock-movement">
+<input type="hidden" asp-for="Input.OperationId"/>
+<div class="stock-fields"><div><label asp-for="Input.Type">Operação</label><select asp-for="Input.Type"><option value="Entrada">Entrada</option><option value="Saida">Saída</option></select></div>
+<div><label asp-for="Input.Quantity">Quantidade</label><input asp-for="Input.Quantity" type="number" min="0.000001" max="99999999999999.999999" step="0.000001" required/></div></div>
+<label asp-for="Input.ProdutoId">Produto · unidade base</label><select asp-for="Input.ProdutoId" required><option value="">Selecione</option>@foreach(var row in Model.Options.Products){<option value="@row.Id">@row.Label · @row.Unidade</option>}</select>
+<label asp-for="Input.LoteId">Lote</label><select asp-for="Input.LoteId"><option value="">Padrão automático quando não houver controle</option>@foreach(var row in Model.Options.Lots){<option value="@row.Id" data-parent-id="@row.ParentId">@row.Label</option>}</select>
+<label asp-for="Input.DepositoId">Depósito</label><select asp-for="Input.DepositoId" required><option value="">Selecione</option>@foreach(var row in Model.Options.Depots){<option value="@row.Id">@row.Label</option>}</select>
+<label asp-for="Input.EnderecoId">Endereço</label><select asp-for="Input.EnderecoId"><option value="">Padrão automático quando não houver controle</option>@foreach(var row in Model.Options.Addresses){<option value="@row.Id" data-parent-id="@row.ParentId">@row.Label</option>}</select>
+<fieldset data-entry-origin><legend>Origem da entrada (opcional)</legend><div class="field-label"><label asp-for="Input.FornecedorId">Fornecedor</label><partial name="_FieldHelp" model="PartnerFieldHelp.Receipt"/></div>
+<select asp-for="Input.FornecedorId"><option value="">Não informado / entrada interna</option>@foreach(var p in Model.Suppliers.Where(p=>p.Ativo)){<option value="@p.Id">@p.Label</option>}</select>
+<label asp-for="Input.Documento">Referência do documento de origem</label><input asp-for="Input.Documento" maxlength="120" placeholder="Ex.: NF 123, série 1"/><p class="hint">Preencha somente para entradas. A referência serve à conferência; não emite documento fiscal nem cria obrigação financeira.</p></fieldset>
+<label asp-for="Input.Reason">Motivo</label><input asp-for="Input.Reason" maxlength="300" required/><p class="hint">Descreva a razão operacional, sem dados pessoais desnecessários.</p>
+<div class="movement-actions"><button type="submit">Confirmar movimentação</button><a asp-page="/Estoque" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@Model.SaldoPagina" asp-route-extratoPagina="@Model.ExtratoPagina">Cancelar e voltar à consulta</a></div>
+</form></section>
+<script src="/js/stock-movement.js" asp-append-version="true"></script>
+<script src="/js/stock-origin.js" asp-append-version="true"></script>
+}else{
+<section class="stock-query"><h2>Filtros da consulta</h2>
+<form method="get" class="stock-filter"><input type="hidden" name="empresaId" value="@Model.EmpresaId"/><input type="hidden" name="estabelecimentoId" value="@Model.EstabelecimentoId"/>
+<div><label asp-for="Deposito">Depósito</label><select asp-for="Deposito"><option value="">Todos</option>@foreach(var row in Model.Options.Depots){<option value="@row.Id">@row.Label</option>}</select></div>
+<div><label asp-for="Produto">Produto</label><select asp-for="Produto"><option value="">Todos</option>@foreach(var row in Model.Options.Products){<option value="@row.Id">@row.Label</option>}</select></div>
+<div><label asp-for="Fornecedor">Fornecedor (entradas do extrato)</label><select asp-for="Fornecedor"><option value="">Todos</option>@foreach(var p in Model.Suppliers){<option value="@p.Id">@p.Label@(!p.Ativo?" (inativo)":"")</option>}</select></div><button type="submit">Consultar</button></form>
+@if(Model.Fornecedor.HasValue){<p class="hint">O fornecedor filtra somente as entradas identificadas no extrato. Os saldos continuam por produto/depósito; o mesmo lote pode ter chegado por fornecedores diferentes. Veja os estornos nos detalhes de cada entrada.</p>}
+<h3>Posições de estoque</h3><p class="hint">O disponível para uso também respeita a validade e a qualidade do lote. Lote vencido ou sem liberação permanece visível no físico, com disponível para uso zero; a quantidade bloqueada por parcela continua separada.</p><div class="table-wrap"><table><thead><tr><th>Depósito</th><th>Produto</th><th>Lote / qualidade</th><th>Endereço</th><th>Unidade</th><th>Físico</th><th>Reservado</th><th>Bloqueado</th><th>Disponível para uso</th></tr></thead><tbody>
+@foreach(var row in Model.Positions.Rows){<tr><td>@row.Deposito</td><td>@row.Produto</td><td>@row.Lote<br/><span class="lot-badge @(row.Apto?"":"lot-badge-warning")">@LotQuality.Label(row.Qualidade)</span>@if(row.Validade.HasValue){<br/><small>Validade: @row.Validade.Value.ToString("dd/MM/yyyy")</small>}@if(!row.Apto){<br/><small>Uso impedido pelo lote</small>}</td><td>@row.Endereco</td><td>@row.Unidade</td><td>@row.Fisico.ToString("0.######")</td><td>@row.Reservado.ToString("0.######")</td><td>@row.Bloqueado.ToString("0.######")</td><td>@row.Disponivel.ToString("0.######")</td></tr>}
+</tbody></table></div>
+@if(Model.Positions.Rows.Count==0){<p>Nenhuma posição encontrada para os filtros.</p>}
+<nav class="stock-pagination" aria-label="Páginas dos saldos">
+@if(Model.SaldoPagina>1){<a asp-page="/Estoque" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@(Model.SaldoPagina-1)" asp-route-extratoPagina="@Model.ExtratoPagina">Anterior</a>}
+<span>Página @Model.SaldoPagina</span>
+@if(Model.Positions.HasMore){<a asp-page="/Estoque" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@(Model.SaldoPagina+1)" asp-route-extratoPagina="@Model.ExtratoPagina">Próxima</a>}
+</nav></section>
+<section><h2>Extrato de movimentações</h2><p class="hint" id="stock-ledger-balance-help">O saldo físico mostra quanto havia na posição (depósito, produto, lote e endereço) após cada movimentação. Reservas e bloqueios não são descontados desse saldo.</p><div class="table-wrap"><table aria-describedby="stock-ledger-balance-help"><thead><tr><th>Data/hora (UTC)</th><th>Operação</th><th>Depósito</th><th>Produto</th><th>Lote</th><th>Endereço</th><th class="stock-numeric">Quantidade</th><th class="stock-numeric">Saldo físico</th><th>Unidade</th><th>Motivo</th><th>Ações</th></tr></thead><tbody>
+@foreach(var row in Model.Movements.Rows){<tr><td>@row.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@(row.OrigemId.HasValue?"Estorno · ":"")@(row.Tipo=="E"?"Entrada":"Saída")</td><td>@row.Deposito</td><td>@row.Produto</td><td>@row.Lote</td><td>@row.Endereco</td><td class="stock-numeric">@row.Quantidade.ToString("0.######")</td><td class="stock-numeric stock-ledger-balance">@row.SaldoFisico?.ToString("0.######")</td><td>@row.Unidade</td><td>@row.Motivo</td><td><div class="row-actions">
+<a asp-page="/Movimento" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@row.Id" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@Model.SaldoPagina" asp-route-extratoPagina="@Model.ExtratoPagina">Detalhes</a>
+@if(Model.Scope!.CanReverseStock && row.OrigemId is null && row.TransferenciaId is null && row.ProducaoId is null && row.Estornada<row.Quantidade){<a asp-page="/Movimento" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@row.Id" asp-route-estornar="true" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@Model.SaldoPagina" asp-route-extratoPagina="@Model.ExtratoPagina">Estornar</a>}
+</div></td></tr>}
+</tbody></table></div>
+@if(Model.Movements.Rows.Count==0){<p>Nenhuma movimentação encontrada para os filtros.</p>}
+<nav class="stock-pagination" aria-label="Páginas do extrato">
+@if(Model.ExtratoPagina>1){<a asp-page="/Estoque" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@Model.SaldoPagina" asp-route-extratoPagina="@(Model.ExtratoPagina-1)">Anterior</a>}
+<span>Página @Model.ExtratoPagina</span>
+@if(Model.Movements.HasMore){<a asp-page="/Estoque" asp-route-returnUrl="@Model.ReturnUrl" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-deposito="@Model.Deposito" asp-route-produto="@Model.Produto" asp-route-fornecedor="@Model.Fornecedor" asp-route-saldoPagina="@Model.SaldoPagina" asp-route-extratoPagina="@(Model.ExtratoPagina+1)">Próxima</a>}
+</nav></section>
+}
+}

@@ -1,0 +1,31 @@
+@model Ofir.Web.Pages.ProducaoModel
+@{var productUnit=Model.Plan?.Plan.Unidade??"";}
+<section class="detail-panel" data-material-review data-reviewed-quantity="@(Model.MaterialReview?.Quantidade.ToString("0.######",System.Globalization.CultureInfo.InvariantCulture))" aria-labelledby="material-review-title">
+<h2 id="material-review-title">Materiais para esta ordem</h2>
+<p>Informe quanto pretende produzir e confira os materiais antes de liberar a ordem.</p>
+<button class="secondary-action" type="submit" asp-page-handler="ReviewMaterials" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-novo="true" asp-route-roteiroId="@Model.Plan?.Plan.Id" formnovalidate data-review-submit>Conferir materiais</button>
+<p role="status" data-review-changed hidden>Quantidade alterada. Clique em Conferir materiais novamente para atualizar as quantidades e os saldos.</p>
+@if(Model.MaterialReview is {} review){
+<div data-material-review-results>
+<p><strong>@(review.Suficiente?"Há materiais disponíveis para reservar nesta quantidade.":"Faltam materiais para liberar esta quantidade.")</strong></p>
+<div class="table-wrap"><table>
+<caption>Conferência para produzir @review.Quantidade.ToString("0.######") @productUnit</caption>
+<thead><tr><th>Material</th><th>Necessário</th><th>Disponível para reservar</th><th>Falta</th><th>Situação</th></tr></thead><tbody>
+@foreach(var row in review.Materials){<tr>
+<td>@row.Produto<br/><small>@row.PorUnidade.ToString("0.######") @row.Unidade por 1 @productUnit do produto</small>
+@if(Model.Scope.CanConsultStock){<br/><a asp-page="/Estoque" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-produto="@row.ProdutoId" target="_blank" rel="noopener" data-context-stock data-stock-url="@Url.Page("/Producao",new {Model.EmpresaId,Model.EstabelecimentoId,novo=true,RoteiroId=Model.Plan?.Plan.Id,handler="MaterialStock",material=row.ProdutoId})">Conferir estoque deste material</a>}</td>
+<td>@row.Necessario.ToString("0.######") @row.Unidade</td>
+<td>@row.Saldo.Disponivel.ToString("0.######") @row.Unidade</td>
+<td>@row.Falta.ToString("0.######") @row.Unidade</td>
+<td>@(row.Falta>0?"Insuficiente":"Suficiente")</td>
+</tr>}
+</tbody></table></div>
+@if(!review.Suficiente){<p><strong>Como prosseguir:</strong> ajuste a quantidade planejada e confira novamente, ou regularize o estoque dos materiais que faltam antes de liberar. Para entender o impedimento, consulte a composição do saldo abaixo.</p>}
+<details><summary>Entender a disponibilidade dos materiais</summary>
+<div class="table-wrap"><table><thead><tr><th>Material</th><th>Físico</th><th>Reservado</th><th>Bloqueado</th><th>Não utilizável</th></tr></thead><tbody>
+@foreach(var row in review.Materials){<tr><td>@row.Produto · @row.Unidade</td><td>@row.Saldo.Fisico.ToString("0.######")</td><td>@row.Saldo.Reservado.ToString("0.######")</td><td>@row.Saldo.Bloqueado.ToString("0.######")</td><td>@row.Saldo.NaoUtilizavel.ToString("0.######")</td></tr>}
+</tbody></table></div><p>Reservado já está comprometido com outras operações. Bloqueado aguarda avaliação ou liberação. Não utilizável é o saldo livre de lotes vencidos/interditados ou de cadastros inativos/incompatíveis. Essas quantidades não estão disponíveis para esta OP.</p></details>
+<p class="hint">Consulta em @review.ConsultadaUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC. Considera somente os materiais da composição e os depósitos desta unidade. A conferência não reserva estoque; o saldo será validado novamente na liberação.</p>
+</div>
+}
+</section>

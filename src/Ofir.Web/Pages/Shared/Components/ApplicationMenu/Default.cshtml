@@ -1,0 +1,54 @@
+@model Ofir.Web.ViewComponents.ApplicationMenuModel
+<header class="erp-header">
+<a class="erp-brand" asp-page="/Inicio" asp-route-empresaId="@Model.Scope?.EmpresaId" asp-route-estabelecimentoId="@Model.Scope?.EstabelecimentoId"><img src="/images/brand/ofir-horizontal.png" asp-append-version="true" width="216" height="72" alt="OFIR · Gestão industrial" /></a>
+<div class="erp-context">
+@if(Model.Scope is not null){
+<div><span class="context-label">Unidade · @(Model.Scope.Tipo=="M"?"Matriz":"Filial")</span><strong>@Model.Scope.Estabelecimento</strong></div>
+<a class="context-switch" asp-page="/Acesso">Trocar unidade</a>
+}else{<div><span class="context-label">@(Model.MustChangePassword?"Conta pessoal":"Ambiente de trabalho")</span><strong>@(Model.MustChangePassword?"Atualize sua senha":"Selecione uma unidade")</strong></div>}
+</div>
+<div class="erp-user">
+<details class="account-menu" id="account-menu">
+<summary aria-label="Minha conta de @User.Identity?.Name"><span class="account-name">@User.Identity?.Name</span><span class="account-caption">Minha conta</span></summary>
+<nav class="account-options" aria-label="Minha conta">
+@if(!Model.MustChangePassword){<a aria-current="@Model.Current("/Acesso")" asp-page="/Acesso">Minhas unidades</a>}
+<a aria-current="@Model.Current("/Conta/Senha")" asp-page="/Conta/Senha" asp-route-empresaId="@Model.Scope?.EmpresaId" asp-route-estabelecimentoId="@Model.Scope?.EstabelecimentoId">Alterar minha senha</a>
+</nav>
+</details>
+<form method="post" asp-page="/Acesso" asp-page-handler="Sair"><button type="submit" class="signout">Sair</button></form></div>
+</header>
+<details class="erp-navigation" open id="application-menu">
+<summary>Menu principal</summary>
+<nav aria-label="Menu principal">
+@if(!Model.MustChangePassword){
+<a class="menu-link" aria-current="@Model.Current("/Inicio")" asp-page="/Inicio" asp-route-empresaId="@Model.Scope?.EmpresaId" asp-route-estabelecimentoId="@Model.Scope?.EstabelecimentoId">Início</a>
+@if(Model.Scope?.CanConsultCatalogs==true){
+<details class="menu-group" data-menu-group="cadastros" open="@(Model.Page is "/Cadastros" or "/Parceiros")"><summary class="menu-heading">Cadastros</summary><div class="menu-children">
+@foreach(var item in new[]{("Produto","Produtos"),("Unidade","Unidades de medida"),("Deposito","Depósitos"),("Endereco","Endereços"),("Lote","Lotes")}){
+<a class="menu-link" aria-current="@Model.Current("/Cadastros",item.Item1)" asp-page="/Cadastros" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId" asp-route-kind="@item.Item1">@item.Item2</a>
+}
+<a class="menu-link" aria-current="@Model.Current("/Parceiros")" asp-page="/Parceiros" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Parceiros</a>
+</div></details>
+}
+@if(Model.Scope?.CanConsultStock==true){
+<details class="menu-group" data-menu-group="estoque" open="@(Model.Page is "/Estoque" or "/Movimento" or "/Reservas" or "/Transferencias" or "/Recebimentos")"><summary class="menu-heading">Estoque</summary><div class="menu-children"><a class="menu-link" aria-current="@(Model.Page=="/Movimento"?"page":Model.Current("/Estoque"))" asp-page="/Estoque" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Saldos e movimentações</a>
+<a class="menu-link" aria-current="@Model.Current("/Recebimentos")" asp-page="/Recebimentos" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Recebimentos de materiais</a>
+<a class="menu-link" aria-current="@Model.Current("/Reservas")" asp-page="/Reservas" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Minhas reservas</a>
+<a class="menu-link" aria-current="@Model.Current("/Transferencias")" asp-page="/Transferencias" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Transferências entre unidades</a></div></details>
+}
+@if(Model.Scope?.CanConsultProduction==true){
+<details class="menu-group" data-menu-group="producao" open="@(Model.Page is "/Producao" or "/ProducaoCadastros" or "/Roteiros")"><summary class="menu-heading">Produção</summary><div class="menu-children">
+<a class="menu-link" aria-current="@Model.Current("/Producao")" asp-page="/Producao" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Ordens e apontamentos</a>
+<a class="menu-link" aria-current="@Model.Current("/Roteiros")" asp-page="/Roteiros" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Composição e roteiros</a>
+<a class="menu-link" aria-current="@Model.Current("/ProducaoCadastros","Fase")" asp-page="/ProducaoCadastros" asp-route-tipo="Fase" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Fases de produção</a>
+<a class="menu-link" aria-current="@Model.Current("/ProducaoCadastros","Posto")" asp-page="/ProducaoCadastros" asp-route-tipo="Posto" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Postos de trabalho</a>
+</div></details>
+}
+@if(Model.Scope?.CanManageOrganization==true || Model.Scope?.CanManageAccess==true){
+<details class="menu-group" data-menu-group="administracao" open="@(Model.Page is "/Organizacao" or "/Usuarios")"><summary class="menu-heading">Administração</summary><div class="menu-children">
+@if(Model.Scope.CanManageOrganization){<a class="menu-link" aria-current="@Model.Current("/Organizacao")" asp-page="/Organizacao" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Empresa e filiais</a>}
+@if(Model.Scope.CanManageAccess){<a class="menu-link" aria-current="@Model.Current("/Usuarios")" asp-page="/Usuarios" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Usuários e permissões</a>}
+</div></details>
+}
+}
+</nav></details>

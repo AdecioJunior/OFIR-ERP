@@ -1,0 +1,85 @@
+@page "/transferencias"
+@model Ofir.Web.Pages.TransferenciasModel
+@using Ofir.Estoque
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]=Model.Title;}
+<div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Estoque · Logística</span><h1>@Model.Title</h1><p>Expedição, trânsito e recebimento em confirmações separadas.</p></div>
+@if(Model.Acao is null && Model.Scope?.CanDispatchStock==true){<a class="primary-action" asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-acao="Expedir">+ Nova expedição</a>}
+</div>
+@if(Model.Message is not null){<p role="status">@Model.Message</p>}
+<div asp-validation-summary="All" role="alert"></div>
+@if(Model.Acao is not null){
+@if(Model.Uncertain){<div role="alert"><h2>Confirmação pendente</h2><p>O resultado pode ter sido confirmado. Reenvie a mesma operação; os dados e a chave foram preservados.</p></div>}
+else if(Model.Detail is not null){<div class="detail-panel"><h2>@Model.Detail.Transfer.Referencia</h2><p>@Model.Detail.Transfer.Produto · @Model.Detail.Transfer.Lote · @Model.Detail.Transfer.Unidade</p><p>@Model.Detail.Transfer.Origem → @Model.Detail.Transfer.Destino</p><p>Quantidade pendente para esta etapa: <strong>@Model.Pending?.ToString("0.######") @Model.Detail.Transfer.Unidade</strong></p><p>Confira a chegada ou a saída física antes de confirmar. Receber com avaria acolhe a quantidade no destino, mantendo-a bloqueada. Recusar exige informar onde ela permanece e sob qual custódia.</p></div>}
+<form method="post" asp-page-handler="Confirm" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@Model.Id" asp-route-acao="@Model.Acao" asp-route-ocorrencia="@Model.Ocorrencia" class="action-form @(Model.Acao=="Expedir" && !Model.Uncertain?"transfer-dispatch":null)" id="stock-movement">
+<input type="hidden" asp-for="Input.OperationId"/>
+@if(Model.Uncertain){
+<input type="hidden" asp-for="Input.ReceivingDepot"/><input type="hidden" asp-for="Input.ReceivingAddress"/><input type="hidden" asp-for="Input.DepositoId"/><input type="hidden" asp-for="Input.ProdutoId"/><input type="hidden" asp-for="Input.LoteId"/><input type="hidden" asp-for="Input.EnderecoId"/>
+<input type="hidden" asp-for="Input.DestinationBranch"/><input type="hidden" asp-for="Input.DestinationDepot"/><input type="hidden" asp-for="Input.DestinationAddress"/><input type="hidden" asp-for="Input.Reference"/><input type="hidden" asp-for="Input.Quantity"/><input type="hidden" asp-for="Input.Reason"/><input type="hidden" asp-for="Input.Location"/><input type="hidden" asp-for="Input.Custody"/>
+}else{
+@if(Model.Acao=="Expedir"){
+<p class="hint transfer-intro">Confirme a expedição quando a mercadoria sair da unidade. Confira o material, a origem e o destino antes de confirmar.</p>
+<fieldset class="transfer-panel"><legend>Dados da expedição</legend><div class="transfer-fields">
+<div><label asp-for="Input.Reference">Referência operacional</label><input asp-for="Input.Reference" maxlength="80" required/></div><div><label asp-for="Input.ProdutoId">Produto · unidade base</label><select asp-for="Input.ProdutoId" required><option value="">Selecione</option>@foreach(var r in Model.Options.Products){<option value="@r.Id" data-controlled="@(r.Controlado?"true":"false")">@r.Label · @r.Unidade</option>}</select></div><div><label asp-for="Input.LoteId">Lote</label><select asp-for="Input.LoteId"><option value="">Automático (sem controle)</option>@foreach(var r in Model.Options.Lots){<option value="@r.Id" data-parent-id="@r.ParentId">@r.Label</option>}</select></div><div><label asp-for="Input.Quantity">Quantidade na unidade base</label><input asp-for="Input.Quantity" type="number" step="0.000001" min="0.000001" required/></div>
+</div></fieldset>
+<div class="transfer-route">
+<fieldset class="transfer-panel"><legend>Origem</legend><p class="transfer-panel-description">De onde o material sairá.</p>
+<span>Unidade de origem</span><p class="transfer-unit">@Model.Scope?.Estabelecimento</p>
+<label asp-for="Input.DepositoId">Depósito de origem</label><select asp-for="Input.DepositoId" required><option value="">Selecione</option>@foreach(var r in Model.Options.Depots){<option value="@r.Id" data-controlled="@(r.Controlado?"true":"false")">@r.Label</option>}</select>
+<label asp-for="Input.EnderecoId">Endereço de origem</label><select asp-for="Input.EnderecoId"><option value="">Automático (sem controle)</option>@foreach(var r in Model.Options.Addresses){<option value="@r.Id" data-parent-id="@r.ParentId">@r.Label</option>}</select>
+<p class="hint" id="origin-address-help">Se o depósito controla endereços, selecione a posição física de onde sairá o material.</p>
+</fieldset>
+<fieldset class="transfer-panel"><legend>Destino previsto</legend><p class="transfer-panel-description">A filial confirmará a posição efetiva no recebimento.</p>
+<label asp-for="Input.DestinationBranch">Unidade de destino</label><select asp-for="Input.DestinationBranch" required aria-describedby="destination-setup-help"><option value="">Selecione</option>@foreach(var branch in Model.Destinations.Branches){<option value="@branch.Id" data-has-depot="@(branch.HasActiveDepot?"true":"false")">@branch.Label@(!branch.HasActiveDepot?" · sem depósito ativo":"")</option>}</select>
+@if(Model.Destinations.Branches.Count==0){<p role="status">Nenhuma outra unidade ativa da empresa está disponível. Confira o cadastro e a situação da filial.</p>}
+<p id="destination-missing-depot" role="status" hidden>A unidade selecionada ainda não possui depósito ativo. Cadastre ou ative um depósito nessa unidade antes de expedir.</p>
+<label asp-for="Input.DestinationDepot">Depósito de destino previsto</label><select asp-for="Input.DestinationDepot" required><option value="">Selecione</option>@foreach(var r in Model.Destinations.Depots){<option value="@r.Id" data-parent-id="@r.BranchId" data-controlled="@(r.Controlado?"true":"false")">@r.Label</option>}</select>
+<label asp-for="Input.DestinationAddress">Endereço de destino sugerido (opcional)</label><select asp-for="Input.DestinationAddress" data-planned="true"><option value="">Automático (sem controle)</option>@foreach(var r in Model.Destinations.Addresses){<option value="@r.Id" data-parent-id="@r.DepotId">@r.Label</option>}</select>
+<p class="hint" id="destination-address-help">O endereço é uma sugestão. A posição efetiva será definida no recebimento.</p>
+<details class="transfer-help"><summary>Como preparar um destino sem depósito?</summary><p class="hint" id="destination-setup-help">A unidade de destino precisa ter um depósito ativo. Para prepará-lo, use Trocar unidade e Cadastros → Depósitos na filial de destino, com acesso de manutenção autorizado. Cadastrar a filial não cria depósitos automaticamente.</p></details>
+</fieldset></div>
+}else{
+@if(Model.IsReceiving){
+<fieldset class="transfer-panel"><legend>Recebimento efetivo</legend><p>Confira onde o material realmente entrou. A previsão da expedição será preservada no histórico.</p>
+<label asp-for="Input.ReceivingDepot">Depósito de recebimento</label><select asp-for="Input.ReceivingDepot" required><option value="">Selecione o depósito desta unidade</option>@foreach(var depot in Model.Options.Depots){<option value="@depot.Id" data-controlled="@(depot.Controlado?"true":"false")">@depot.Label</option>}</select>
+<label asp-for="Input.ReceivingAddress">Endereço de recebimento</label><select asp-for="Input.ReceivingAddress"><option value="">Automático (sem controle)</option>@foreach(var address in Model.Options.Addresses){<option value="@address.Id" data-parent-id="@address.ParentId">@address.Label</option>}</select>
+<p class="hint" id="receiving-address-help">Selecione o endereço efetivo quando o depósito tiver controle de endereçamento.</p></fieldset>
+}
+<label asp-for="Input.Quantity">Quantidade na unidade base</label><input asp-for="Input.Quantity" type="number" step="0.000001" min="0.000001" required/>
+}
+@if(Model.Acao=="Recusar"){
+<label asp-for="Input.Location">Local onde a mercadoria permanece</label><input asp-for="Input.Location" maxlength="120" required/><label asp-for="Input.Custody">Custódia operacional</label><select asp-for="Input.Custody" required><option value="">Selecione</option><option value="TRANSPORTADOR">Transportador</option><option value="DESTINO">Unidade de destino · segregado, sem entrada disponível</option></select>
+}
+@if(Model.Acao is "LiberarAvaria" or "LiberarRetorno"){<p>Confirme somente após avaliação e autorização operacional. A quantidade deixará de estar bloqueada e poderá ser utilizada.</p>}
+@if(Model.Acao=="ReceberRetorno"){<p>Confirme somente após conferir a chegada à origem. A quantidade recebida ficará bloqueada na origem até avaliação e liberação por responsável autorizado.</p>}
+<div class="@(Model.Acao=="Expedir"?"transfer-reason":null)"><label asp-for="Input.Reason">Motivo operacional</label><input asp-for="Input.Reason" maxlength="300" required/><p class="hint">Informe a decisão e a conferência efetuada, sem dados pessoais desnecessários.</p></div>
+}
+<div class="movement-actions"><button type="submit">@(Model.Uncertain?"Reenviar a mesma operação":Model.Acao=="Expedir"?"Confirmar expedição":"Confirmar")</button>@if(!Model.Uncertain){<a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@Model.Id">Cancelar e voltar</a>}</div></form>
+@if(Model.IsReceiving && !Model.Uncertain){<script src="/js/stock-transfer.js" asp-append-version="true"></script>}
+@if(Model.Acao=="Expedir" && !Model.Uncertain){<script src="/js/stock-movement.js" asp-append-version="true"></script><script src="/js/stock-transfer.js" asp-append-version="true"></script>}
+}else if(Model.Detail is {} detail){
+var t=detail.Transfer;
+<div class="detail-panel"><h2>@t.Referencia</h2><p>@t.Produto · Lote @t.Lote · Unidade @t.Unidade</p><p><strong>Origem:</strong> @t.Origem / @t.DepositoOrigem / @t.EnderecoOrigem<br/><strong>Destino previsto:</strong> @t.Destino / @t.DepositoDestino / @(t.EnderecoDestino??"Endereço a definir no recebimento")</p>
+<dl class="detail-grid"><div><dt>Expedido</dt><dd>@t.Quantidade.ToString("0.######")</dd></div><div><dt>Em trânsito ao destino</dt><dd>@t.EmTransito.ToString("0.######")</dd></div><div><dt>Recebido sem avaria</dt><dd>@t.Recebida.ToString("0.######")</dd></div><div><dt>Avaria ainda bloqueada</dt><dd>@t.Bloqueada.ToString("0.######")</dd></div><div><dt>Recusa em pendência</dt><dd>@t.RecusaPendente.ToString("0.######")</dd></div><div><dt>Em trânsito de retorno</dt><dd>@t.RetornoEmTransito.ToString("0.######")</dd></div><div><dt>Retorno confirmado</dt><dd>@t.Retornada.ToString("0.######")</dd></div><div><dt>Retorno bloqueado na origem</dt><dd>@t.RetornoBloqueado.ToString("0.######")</dd></div><div><dt>Situação</dt><dd>@(t.Concluida?"Concluída":"Com pendências")</dd></div></dl></div>
+<div class="movement-actions">
+@foreach(var a in new[]{TransferAction.Receber,TransferAction.Avariar,TransferAction.Recusar,TransferAction.ReceberRetorno}){
+if(Model.CanAct(a) && (a==TransferAction.ReceberRetorno?t.RetornoEmTransito>0:t.EmTransito>0)){<a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@t.Id" asp-route-acao="@a">@StockTransferService.Label(a)</a>}}
+</div>
+<section><h2>Ocorrências com destinação pendente</h2><p>A quantidade recusada está separada do trânsito de ida e dos depósitos disponíveis. Avaria acolhida já está no físico bloqueado do destino. Nenhuma delas é contada duas vezes.</p>
+<div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Pendente</th><th>Local / posição efetiva</th><th>Custódia</th><th>Ações</th></tr></thead><tbody>
+@foreach(var o in detail.Occurrences){<tr><td>@(o.Tipo=="R"?"Retorno bloqueado":o.Tipo=="B"?"Avaria acolhida":"Recusa")</td><td>@o.Pendente.ToString("0.######") @t.Unidade</td><td>@o.Localizacao@if(o.Posicao is not null){<br/><small>Estoque: @o.Posicao</small>}</td><td>@o.Custodia</td><td><div class="row-actions">
+@foreach(var a in o.Tipo=="R"?new[]{TransferAction.LiberarRetorno}:o.Tipo=="B"?new[]{TransferAction.LiberarAvaria,TransferAction.RetornarAvaria}:new[]{TransferAction.Reentregar,TransferAction.RetornarRecusa}){
+if(Model.CanAct(a)){<a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@t.Id" asp-route-acao="@a" asp-route-ocorrencia="@o.Id">@StockTransferService.Label(a)</a>}}
+</div></td></tr>}
+</tbody></table></div>@if(detail.Occurrences.Count==0){<p>Nenhuma ocorrência pendente.</p>}</section>
+<section><h2>Histórico de confirmações</h2><div class="table-wrap"><table><thead><tr><th>Data/hora (UTC)</th><th>Etapa</th><th>Quantidade</th><th>Local / posição efetiva</th><th>Custódia</th><th>Posição efetiva</th><th>Motivo</th></tr></thead><tbody>
+@foreach(var e in detail.Events.Rows){<tr><td>@e.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@(Enum.TryParse<TransferAction>(e.Tipo,out var a)?StockTransferService.Label(a):"Expedição")</td><td>@e.Quantidade.ToString("0.######") @t.Unidade</td><td>@e.Localizacao</td><td>@e.Custodia</td><td>@(e.Deposito is null?"—":e.Deposito+" / "+e.Endereco)</td><td>@e.Motivo</td></tr>}
+</tbody></table></div></section>
+<nav class="stock-pagination" aria-label="Páginas do histórico">@if(Model.Pagina>1){<a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@t.Id" asp-route-pagina="@(Model.Pagina-1)">Anterior</a>}<span>Página @Model.Pagina</span>@if(detail.Events.HasMore){<a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@t.Id" asp-route-pagina="@(Model.Pagina+1)">Próxima</a>}</nav>
+<a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">Voltar à consulta</a>
+}else{
+<p>Consulte as expedições enviadas ou destinadas à unidade selecionada. Trânsito e retornos permanecem indisponíveis para consumo.</p>
+<div class="table-wrap"><table><thead><tr><th>Referência</th><th>Produto / lote</th><th>Origem → destino</th><th>Expedido</th><th>Trânsito de ida</th><th>Recusa pendente</th><th>Avaria bloqueada</th><th>Trânsito de retorno</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+@foreach(var r in Model.Rows.Rows){<tr><td>@r.Referencia</td><td>@r.Produto / @r.Lote</td><td>@r.Origem → @r.Destino</td><td>@r.Quantidade.ToString("0.######") @r.Unidade</td><td>@r.EmTransito.ToString("0.######")</td><td>@r.RecusaPendente.ToString("0.######")</td><td>@r.Bloqueada.ToString("0.######")</td><td>@r.RetornoEmTransito.ToString("0.######")</td><td>@(r.Concluida?"Concluída":"Com pendências")</td><td><a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@r.Id">Detalhes</a></td></tr>}
+</tbody></table></div>@if(Model.Rows.Rows.Count==0){<div class="empty-state"><h2>Nenhuma transferência encontrada</h2><p>Expedições enviadas ou recebidas nesta unidade aparecerão aqui.</p></div>}
+<nav class="stock-pagination" aria-label="Páginas de transferências">@if(Model.Pagina>1){<a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-pagina="@(Model.Pagina-1)">Anterior</a>}<span>Página @Model.Pagina</span>@if(Model.Rows.HasMore){<a asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-pagina="@(Model.Pagina+1)">Próxima</a>}</nav>
+}

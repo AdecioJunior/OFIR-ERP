@@ -1,0 +1,8 @@
+@model Ofir.Web.Pages.RoteirosModel
+@{var index=ViewData["RowIndex"]?.ToString()??"0";var row=int.TryParse(index,out var n)?Model.Input.Components.ElementAtOrDefault(n):null;}
+<div class="production-component" data-production-row="Components">
+<div><label>Insumo · unidade base<select name="Input.Components[@index].ProdutoId" data-component-product required><option value="">Selecione</option>@foreach(var p in Model.Options.Products){<option value="@p.Id" selected="@(row?.ProdutoId==p.Id && p.Id!=Model.Input.ProdutoId)" disabled="@(p.Id==Model.Input.ProdutoId)" hidden="@(p.Id==Model.Input.ProdutoId)">@p.Label · @p.Unidade</option>}</select></label></div>
+<div><label>Quantidade<input name="Input.Components[@index].PorUnidade" type="number" step="0.000001" min="0.000001" value="@((row?.PorUnidade??0).ToString("0.######",System.Globalization.CultureInfo.InvariantCulture))" required/></label></div>
+<div><label>Etapa de consumo<select name="Input.Components[@index].Sequencia" data-component-step required><option value="">Selecione a etapa</option>@foreach(var stage in Model.Input.Steps.Where(e=>e.Sequencia>0 && Model.Phases.Any(p=>p.Id==e.FaseId && p.ExigeConsumo)).OrderBy(e=>e.Sequencia)){<option value="@stage.Sequencia" selected="@(row?.Sequencia==stage.Sequencia)">@stage.Sequencia · @(Model.Phases.FirstOrDefault(p=>p.Id==stage.FaseId)?.Nome??"Etapa em preparação")</option>}</select></label></div>
+<button class="action-link" type="button" data-remove-row>Remover insumo</button>
+</div>

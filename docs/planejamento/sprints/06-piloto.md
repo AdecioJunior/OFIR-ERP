@@ -13,3 +13,5 @@
 | ERP-063 · Planejado | Homologação do fluxo e decisão de liberação | ERP-043, ERP-044, ERP-053, ERP-061, ERP-062 | Oito critérios do primeiro incremento têm evidência vinculada e aceite do responsável do negócio; bloqueadores resolvidos; roteiro operacional, treinamento e escopo do piloto registrados. |
 
 **Saída:** decisão documentada de liberar ou adiar o piloto. Publicação/entrada em produção só ocorre após autorização explícita da operação responsável; terminar a sprint não significa liberação automática. Escopo do piloto identifica empresa, usuários, terminal e cenário habilitados.
+
+Na ERP-063, a liberação com dados pessoais reais inclui evidência dos [critérios de privacidade](../../arquitetura/privacidade.md#estado-e-critérios-de-evolução), conforme a validação do primeiro incremento. Este requisito não declara essas capacidades implementadas.

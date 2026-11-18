@@ -1,4 +1,4 @@
-# Documentação do OFIR ERP
+﻿# Documentação do OFIR ERP
 
 Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a arquitetura e o estado do primeiro incremento. A fundação executável existe; os módulos de negócio e a homologação seguem o backlog.
 
@@ -13,9 +13,13 @@ Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a a
 | Manter empresa/filiais, unidades, produtos, depósitos, endereços e lotes | [Cadastros persistentes](dominio/cadastros.md) |
 | Saldos, reservas, baixas, estornos e genealogia | [Estoque](dominio/estoque.md) |
 | Autenticação, permissões, empresas e auditoria | [Segurança](arquitetura/seguranca.md) |
+| Dados pessoais, LGPD, retenção e evolução dos cadastros | [Privacidade e LGPD](arquitetura/privacidade.md) |
 | Setup, execução e testes no computador local | [Ambiente local](operacao/ambiente-local.md) |
 | Deploy, migrations, backups, saúde e monitoramento | [Implantação e recuperação](operacao/implantacao-e-recuperacao.md) |
 | Escopo e evidências para aceitar o primeiro fluxo completo | [Primeiro incremento](validacao/primeiro-incremento.md) |
+| Aceite humano de login, permissões e cadastros locais | [Acesso e cadastros — pendente](validacao/acesso-e-cadastros.md) |
+| Aceite humano de entradas, reservas, estornos e consultas de estoque | [Estoque — pendente](validacao/estoque.md) |
+| Uso e treinamento: conceitos, procedimentos e conferência de cadastros/estoque | [Manual operacional](validacao/reuniao-inicial.md) |
 
 ## Manutenção e Contexto
 
@@ -34,3 +38,8 @@ Consultadas na revisão de 13/11/2026. A reorganização preserva as decisões d
 * [PostgreSQL — bloqueios explícitos e deadlocks](https://www.postgresql.org/docs/18/explicit-locking.html).
 * [ASP.NET Core — modos de renderização do Blazor](https://learn.microsoft.com/en-us/aspnet/core/blazor/components/render-modes?view=aspnetcore-10.0).
 * [AWS — padrão Transactional Outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html).
+
+Parceiros comerciais, papéis de fornecedor/fabricante e vínculos de origem têm fonte principal em [Parceiros](dominio/parceiros.md).
+
+* [Produção — operação e roteiro de revisão da Sprint 04](validacao/producao.md).
+* [Auditoria do OFIR frente ao Foundry — relatório Draft de 17/11/2026](validacao/auditoria-foundry-2026-11-17.md).

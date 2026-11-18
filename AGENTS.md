@@ -2,7 +2,13 @@
 
 ## Contexto essencial
 
-ERP industrial em monólito modular. Stack definida: .NET 10 LTS, ASP.NET Core/Blazor Interactive Server, MudBlazor, PostgreSQL 18, Npgsql, Dapper e DbUp. O repositório contém a especificação, a fundação executável e a base de acesso da Sprint 02. O módulo Estoque já possui os cadastros básicos; movimentações, reservas e produção funcional ainda não estão implementadas. Consulte o estado e as evidências da história antes de presumir conclusão.
+ERP industrial em monólito modular. Stack definida: .NET 10 LTS, ASP.NET Core/Blazor Interactive Server, MudBlazor, PostgreSQL 18, Npgsql, Dapper e DbUp. O repositório contém a especificação, a fundação executável e o acesso/cadastros da Sprint 02, com validação humana pendente. Sprint 03 com escopo funcional implementado localmente e em validação: entradas/saídas, saldos, extrato, idempotência, reservas por titular, estornos e transferências com expedição, trânsito, recebimentos parciais, avarias/recusas e retorno. Aceite humano e integração permanecem pendentes. Sprint 04 iniciada por autorização do usuário em 16/11/2026: primeiro fluxo interno de produção implementado localmente e em validação, com fases/postos, composição/roteiro versionado, ordem preservada, responsáveis, apontamentos parciais sequenciais, empenho e consumo real por etapa com previsto preservado, entrada do produto na fase final, genealogia/outbox atômicos e estorno integral. Ordens anteriores preservam seu modelo de consumo. Perdas, paralelismo, retrabalho e terceirização funcional continuam pendentes de refinamento. Revisão humana ao final foi autorizada, sem aceite presumido. Consulte [produção](docs/dominio/producao.md) e seu [manual/roteiro de revisão](docs/validacao/producao.md). Consulte o estado e as evidências da história antes de presumir conclusão.
+
+Administração de contas/permissões por unidade e troca de senha estão implementadas localmente. A validação humana da Sprint 02 continua pendente; o usuário autorizou prosseguir no desenvolvimento sem presumir esse aceite. Consulte o [roteiro pendente](docs/validacao/acesso-e-cadastros.md).
+
+Em 16/11/2026, o cadastro de lotes ganhou fabricação/validade, referências de origem e qualidade integral com histórico. Novos lotes iniciam Liberados por decisão do usuário. Vencimento/interdição impede uso nos contratos de estoque; recebimentos/estornos preservam o físico. A evolução antecipa parte da ERP-044, ainda sem produção funcional e com validação humana pendente. Consultar [cadastros](docs/dominio/cadastros.md) e [estoque](docs/dominio/estoque.md) antes de alterar esses controles.
+
+Fluxo de produção autorizado em 17/11/2026: novas versões com fases configuradas (modelo 3) empenham toda a composição na liberação da OP, consomem por fase com baixas parciais e registram processadas/aprovadas/perdas com motivo. Fase geradora entra o acabado por parcela, com bloqueio quantitativo quando exige qualidade; aprovação parcial exige estoque.qualidade e não muda a situação global do lote. Conclusão/encerramento/cancelamento conciliam sobras; cancelamento preserva efeitos confirmados. Modelos 1/2 e ordens anteriores preservados. Regras vigentes no início de [produção](docs/dominio/producao.md); trechos datados anteriores documentam a evolução. Revisão humana continua pendente.
 
 ## Consulta por tarefa
 
@@ -19,6 +25,7 @@ Leia somente as fontes necessárias e siga seus links quando houver impacto em o
 | Manutenção de cadastros de organização e estoque | [Cadastros](docs/dominio/cadastros.md) |
 | Estoque, reserva, consumo, produção ou estorno | [Estoque](docs/dominio/estoque.md) e [transações](docs/arquitetura/dados-e-transacoes.md) |
 | Identidade, empresa, acesso ou auditoria | [Segurança](docs/arquitetura/seguranca.md) |
+| Dados pessoais, novos cadastros de pessoas, exportação ou retenção | [Privacidade e LGPD](docs/arquitetura/privacidade.md) |
 | Deploy, migration, backup ou monitoramento | [Operação](docs/operacao/implantacao-e-recuperacao.md) |
 | Implementação ou homologação do primeiro fluxo completo | [Validação](docs/validacao/primeiro-incremento.md) |
 
@@ -27,6 +34,8 @@ Mudanças em casos de uso e acesso a dados também exigem consultar segurança p
 ## Organização
 
 * Filial é sempre extensão da empresa matriz. Use estabelecimentos (matriz/filial) da mesma empresa, com autorização explícita por unidade. Consulte [empresas e filiais](docs/dominio/empresas-e-filiais.md) ao alterar esses vínculos.
+* Decisão de 16/11/2026: uma empresa por instalação; empresa/matriz padrão Matriz para configurar, novas unidades sempre filiais. Preservar IDs técnicos e isolamento. Depósitos vinculados à unidade autorizada, explicitamente exibida no cadastro; transferência valida depósito contra unidade também no servidor/banco.
+* Todos os cadastros abrem em consulta, com Novo/Nova e edição na linha; não misturar inclusão inicial com a lista.
 
 ## Ambiente local
 
@@ -47,3 +56,9 @@ Mudanças em casos de uso e acesso a dados também exigem consultar segurança p
 * Consulte a implementação e os comandos disponíveis antes de executar verificações. Os comandos de setup, build, migrations e testes estão em [ambiente local](docs/operacao/ambiente-local.md).
 * Execute verificações proporcionais à mudança. Para documentação, confira links, referências e preservação das regras; para concorrência e transações implementadas, use PostgreSQL real isolado.
 * Relate o resultado, o que foi verificado e limitações relevantes, sem reproduzir documentos inteiros na resposta.
+
+## Parceiros e rastreabilidade
+
+Cadastro comum em `PartnerService`/`infra.parceiros`, consultado pelo Estoque via `PartnerDirectory`. Fabricante pertence ao lote; fornecedor e referência documental pertencem à entrada. Consulte [parceiros](docs/dominio/parceiros.md) ao alterar esses vínculos. Preservar texto legado sem associação automática; validação humana pendente.
+
+PF/PJ e CPF/CNPJ opcional estão na evolução 010. Documento integral exige manutenção cadastral e não deve ser projetado em listagens/seletores ou copiado em movimentos/auditoria. Preservar classificação nula dos cadastros anteriores até conferência; aceitar CNPJ numérico e alfanumérico.

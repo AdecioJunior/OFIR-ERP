@@ -12,6 +12,7 @@ public sealed class EntrarModel(AccessService access) : PageModel
 {
     [BindProperty, Required, StringLength(80)] public string Login { get; set; } = "";
     [BindProperty, Required, StringLength(256)] public string Password { get; set; } = "";
+    [BindProperty(SupportsGet=true)] public string? ReturnUrl {get;set;}
     public void OnGet() { }
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
@@ -19,6 +20,6 @@ public sealed class EntrarModel(AccessService access) : PageModel
         var principal = await access.LoginAsync(Login, Password, cancellationToken);
         if (principal is null) { ModelState.AddModelError("", "Usuário ou senha inválidos, ou acesso temporariamente bloqueado."); return Page(); }
         await HttpContext.SignInAsync("Cookies", principal, new AuthenticationProperties { IsPersistent = false });
-        return LocalRedirect("/acesso");
+        return LocalRedirect(AccessService.MustChangePassword(principal) ? "/conta/senha" : Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
     }
 }

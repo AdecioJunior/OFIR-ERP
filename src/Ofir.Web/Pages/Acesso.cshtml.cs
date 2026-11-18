@@ -10,14 +10,9 @@ namespace Ofir.Web.Pages;
 public sealed class AcessoModel(AccessService access) : PageModel
 {
     public IReadOnlyList<AccessScope> Scopes { get; private set; } = [];
-    public bool Verified { get; private set; }
-    public async Task OnGetAsync(CancellationToken cancellationToken) => Scopes = await access.ListScopesAsync(User, cancellationToken);
-    public async Task<IActionResult> OnPostVerificarAsync(Guid empresaId, Guid estabelecimentoId, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid) return BadRequest();
-        try { await access.RequireAsync(User, empresaId, estabelecimentoId, "cadastros.consultar", cancellationToken); }
-        catch (AccessDeniedException) { return Forbid(); }
-        Verified = true;
+        if (AccessService.MustChangePassword(User)) return LocalRedirect("/conta/senha");
         Scopes = await access.ListScopesAsync(User, cancellationToken);
         return Page();
     }

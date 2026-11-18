@@ -1,4 +1,4 @@
-# Backlog e Sprints — OFIR ERP
+﻿# Backlog e Sprints — OFIR ERP
 
 ## Objetivo e Premissas
 
@@ -6,9 +6,17 @@ Entregar um piloto de apontamento industrial com estoque e rastreabilidade, segu
 
 Planejamento inicial em seis sprints de duas semanas. As doze semanas são uma hipótese de sequência, não compromisso de prazo: equipe, dedicação, volume de dados e disponibilidade da fábrica ainda não foram informados. Não há datas fixas nem estimativas em pontos. Refinar esforço e capacidade antes de iniciar cada sprint; dividir histórias grandes sem remover seus critérios de integridade.
 
-A base técnica da Sprint 01 foi integrada à main pelo PR 1. A Sprint 02 está em andamento; ERP-022 e ERP-023 estão concluídas tecnicamente, e ERP-021 segue em validação administrativa. ERP-012 continua em validação industrial e ERP-013 em refinamento; os estados permanecem nos arquivos de origem, sem declarar conclusão indevida. Nenhuma homologação industrial está concluída.
+A base técnica da Sprint 01 foi integrada à main pelo PR 1. A Sprint 02 está em andamento; ERP-022 e ERP-023 estão concluídas tecnicamente, e ERP-021 segue em validação humana administrativa, agora com gestão de contas/permissões e troca de senha implementadas localmente. Em 15/11/2026, o usuário autorizou continuar o desenvolvimento preservando as validações humanas pendentes. ERP-012 continua em validação industrial e ERP-013 em refinamento; os estados permanecem nos arquivos de origem, sem declarar conclusão indevida. Nenhuma homologação industrial está concluída.
 
 ## Sequência de Entregas
+
+A Sprint 03 foi iniciada em 15/11/2026 por autorização do usuário, preservando os aceites humanos pendentes. A primeira fatia reúne entradas/saídas, saldos/extrato, concorrência e idempotência; transferências com expedição, trânsito, parciais, avarias e recusas seguem na ERP-035. O estado e as evidências de cada história permanecem na fonte da sprint. Início do desenvolvimento não significa fechamento/integração da Sprint 02 ou liberação de produção.
+
+A ERP-033 tem entrega técnica local de reservas manuais, consumo/liberação e estornos parciais, em validação humana. O [manual operacional](../validacao/reuniao-inicial.md) explica conceitos, procedimentos e conferência, além de orientar demonstração e eventual início controlado somente dos cadastros. Não há liberação automática para outros computadores ou produção.
+
+O escopo funcional da Sprint 03 foi implementado localmente em 15/11/2026 com a ERP-035: expedição, trânsito, recebimentos parciais, avarias/recusas, nova entrega e retorno com avaliação, completando também a idempotência dos comandos da ERP-034. ERP-031 a ERP-035 estão em validação, com build e testes PostgreSQL/HTTP aprovados. Aceite humano e integração continuam pendentes; a base de estoque está disponível para a evolução do módulo de produção da Sprint 04, sem liberação presumida para operação real.
+
+Em 16/11/2026, o usuário solicitou evolução do cadastro de lote e confirmou início Liberado. Metadados, validade e interdição/liberação antecipam parte da ERP-044 nos fluxos de estoque, sem concluir essa história ou iniciar o fluxo produtivo. Estado e pendências na [Sprint 04](sprints/04-producao.md).
 
 | Sprint | Objetivo | Dependência de entrada | Backlog e aceite |
 | --- | --- | --- | --- |
@@ -42,8 +50,8 @@ Ordem candidata, sujeita ao levantamento com a fábrica. Esses itens não estão
 | ERP-101 | PCP ampliado | Roteiros, capacidade, calendário, sequenciamento, MRP e replanejamento |
 | ERP-102 | Qualidade completa | Planos de inspeção, amostragem, não conformidade e destinação |
 | ERP-103 | Compras e suprimentos | Requisição, cotação, pedido, aprovação e recebimento |
-| ERP-104 | Financeiro | Contas a pagar/receber, caixa, conciliação, centros de custo e regras de integração |
-| ERP-105 | Custos industriais | Materiais, perdas, mão de obra, rateios e fechamento |
+| ERP-104 | Financeiro | Contas a pagar/receber, caixa, conciliação, centros de custo e regras de integração; [levantamento financeiro gerencial](financeiro-gerencial.md) inclui resultados, orçamento, forecast e painel |
+| ERP-105 | Custos industriais | Materiais, perdas, mão de obra, rateios e fechamento; dependências de margens e ponto de equilíbrio no [levantamento gerencial](financeiro-gerencial.md) |
 | ERP-106 | Integrações físicas e externas | Protocolos de coletores, balanças e CLPs; contratos, simuladores e disponibilidade dos equipamentos |
 | ERP-107 | Fiscal, contábil e requisitos locais | Confirmar escopo, obrigações e integração com os sistemas responsáveis |
 | ERP-108 | Migração de dados | Fontes, qualidade, reconciliação e estratégia de corte |
@@ -63,3 +71,16 @@ Ordem candidata, sujeita ao levantamento com a fábrica. Esses itens não estão
 | 8 — Migrations e restauração | ERP-011, ERP-061 |
 
 A homologação ERP-063 reúne todas essas evidências e decide a liberação do piloto.
+
+## Incremento autorizado: parceiros e origem — 16/11/2026
+
+Implementação local do cadastro mínimo de parceiros, fabricante estruturado do lote e fornecedor/documento na entrada, conforme [escopo](../dominio/parceiros.md). Não representa entrega de compras, fiscal ou financeiro, nem aceite de sprint. Validar operação humana junto às pendências existentes.
+
+Evolução autorizada na sequência: PF/PJ e identificação fiscal opcional, com validação de CPF/CNPJ numérico/alfanumérico, unicidade empresarial e preservação de vínculos. Cadastros anteriores exigem conferência explícita do tipo. Escopo e tratamento dos dados em [parceiros](../dominio/parceiros.md#evolução-pfpj--16112026); aceite humano continua pendente.
+
+Também acrescentado tipo operacional do produto (MP, PI, PA, MC, EM, RV, OT), consulta e filtro, conforme [cadastros](../dominio/cadastros.md#tipo-do-produto--16112026). Não representa implementação de produção, classificação fiscal ou aceite de sprint.
+
+
+## Sprint 04 autorizada — 16/11/2026
+
+Usuário autorizou início e desenvolvimento sequencial com revisão humana completa ao final, conforme a [Sprint 04](sprints/04-producao.md). Primeiro fluxo interno de produção implementado localmente e em validação: fases/postos, composição/roteiro, ordem preservada, responsáveis, apontamento parcial sequencial, estoque/genealogia/outbox na fase final e estorno. Convenções e limites em [produção](../dominio/producao.md); [manual e roteiro de revisão](../validacao/producao.md). Não presumir aceites ou integração das sprints anteriores nem fechamento da Sprint 04.

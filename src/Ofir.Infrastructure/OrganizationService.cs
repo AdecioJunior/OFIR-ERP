@@ -29,14 +29,23 @@ public sealed class OrganizationService(NpgsqlDataSource source,AccessService ac
             var count=await s.Connection.ExecuteAsync(new CommandDefinition("UPDATE infra.empresas SET codigo=@Code,nome=@Name,versao=versao+1 WHERE id=@Company AND versao=@Version",new {Company=company,Code=code,Name=name,Version=version},s.Transaction,cancellationToken:token));
             if(count!=1) throw new CatalogConflictException();
             return company;
-        },ct,new {Codigo=code,Nome=name,Versao=version});
+        },ct,new AuditMetadata(TargetId:company,Version:version));
     }
 
-    public Task<Guid> SaveBranchAsync(ClaimsPrincipal actor,Guid company,Guid matrix,Guid? id,string code,string name,bool active,long version,bool grantMyAccess,CancellationToken ct)
+    public Task<Guid> SaveBranchAsync(ClaimsPrincipal actor,Guid company,Guid matrix,Guid? id,string code,string name,bool active,long version,bool grantMyAccess,CancellationToken ct,bool grantMyAdministration=false)
     {
         (code,name)=Normalize(code,name);
         return transactions.ExecuteAsync(actor,company,matrix,"organizacao.gerir","organizacao.estabelecimento.salvar",async(s,token)=>{
             await RequireMatrix(s,company,matrix,token);
+            if(grantMyAccess) {
+                var canGrantCatalogs=await s.Connection.QuerySingleAsync<bool>(new CommandDefinition("SELECT ARRAY['cadastros.consultar','cadastros.gerir'] <@ permissoes FROM infra.acessos WHERE usuario_id=@Actor AND empresa_id=@Company AND estabelecimento_id=@Matrix",new {Actor=AccessService.ActorId(actor),Company=company,Matrix=matrix},s.Transaction,cancellationToken:token));
+                if(!canGrantCatalogs) throw new AccessDeniedException();
+            }
+            if(grantMyAdministration) {
+                if(id.HasValue) throw new CatalogValidationException("A concessão inicial de administração vale somente para uma nova filial.");
+                var canAdminister=await s.Connection.QuerySingleAsync<bool>(new CommandDefinition("SELECT 'acessos.gerir'=ANY(permissoes) FROM infra.acessos WHERE usuario_id=@Actor AND empresa_id=@Company AND estabelecimento_id=@Matrix",new {Actor=AccessService.ActorId(actor),Company=company,Matrix=matrix},s.Transaction,cancellationToken:token));
+                if(!canAdminister) throw new AccessDeniedException();
+            }
             var target=id ?? Guid.NewGuid();
             var args=new {Id=target,Company=company,Matrix=matrix,Code=code,Name=name,Active=active,Version=version};
             if(id.HasValue) {
@@ -48,10 +57,16 @@ public sealed class OrganizationService(NpgsqlDataSource source,AccessService ac
             } else {
                 await s.Connection.ExecuteAsync(new CommandDefinition("INSERT INTO infra.estabelecimentos(id,empresa_id,codigo,nome,tipo,matriz_id,ativo) VALUES(@Id,@Company,@Code,@Name,'F',@Matrix,@Active)",args,s.Transaction,cancellationToken:token));
                 // Concessão somente por escolha explícita no cadastro; nunca por herança da matriz.
-                if(grantMyAccess) await s.Connection.ExecuteAsync(new CommandDefinition("INSERT INTO infra.acessos(usuario_id,empresa_id,estabelecimento_id,permissoes) VALUES(@ActorId,@Company,@Id,ARRAY['cadastros.consultar','cadastros.gerir'])",new {ActorId=AccessService.ActorId(actor),Company=company,Id=target},s.Transaction,cancellationToken:token));
+                if(grantMyAccess || grantMyAdministration) {
+                    // Administração é uma escolha separada e exige que o criador já a tenha na matriz.
+                    var permissions=new List<string>();
+                    if(grantMyAccess) permissions.AddRange(["cadastros.consultar","cadastros.gerir"]);
+                    if(grantMyAdministration) permissions.Add("acessos.gerir");
+                    await s.Connection.ExecuteAsync(new CommandDefinition("INSERT INTO infra.acessos(usuario_id,empresa_id,estabelecimento_id,permissoes) VALUES(@ActorId,@Company,@Id,@Permissions)",new {ActorId=AccessService.ActorId(actor),Company=company,Id=target,Permissions=permissions.ToArray()},s.Transaction,cancellationToken:token));
+                }
             }
             return target;
-        },ct,new {Id=id,Codigo=code,Nome=name,Ativo=active,Versao=version,ConcederAcesso=grantMyAccess});
+        },ct,new AuditMetadata(TargetId:id,Active:active,Version:version,GrantAccess:grantMyAccess,GrantAdministration:grantMyAdministration));
     }
 
     private static async Task RequireMatrix(DbSession session,Guid company,Guid matrix,CancellationToken ct)

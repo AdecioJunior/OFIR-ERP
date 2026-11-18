@@ -1,0 +1,39 @@
+@page "/"
+@model Ofir.Web.Pages.InicioModel
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]="Início";}
+<div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Seu espaço de trabalho</span><h1>Início</h1>
+<p>Acompanhe sua unidade e escolha uma área para trabalhar.</p></div><a class="secondary-action" href="#dashboard-settings">Configurar painel</a></div>
+<details id="dashboard-settings" class="detail-panel" data-dashboard-settings data-dashboard-owner="@Model.ActorId" data-dashboard-company="@Model.EmpresaId" data-dashboard-branch="@Model.EstabelecimentoId"><summary>O que mostrar no meu painel</summary><p>Escolha os blocos. A preferência é salva neste navegador, para sua conta e unidade. Dados atualizados ao abrir ou atualizar a página.</p>
+@if(Model.Scope.CanConsultProduction){<label class="check"><input type="checkbox" data-dashboard-toggle="orders" checked/>Ordens em aberto</label><label class="check"><input type="checkbox" data-dashboard-toggle="mine" checked/>Minhas fases disponíveis</label>}
+<label class="check"><input type="checkbox" data-dashboard-toggle="shortcuts" checked/>Atalhos das áreas</label><p role="status" data-dashboard-status></p></details>
+@if(Model.Scope.CanConsultProduction){
+<section data-dashboard-panel="orders"><h2>Ordens em aberto</h2><p>Até 12 ordens mais recentes desta unidade. O percentual mede a execução das fases.</p>
+<partial name="_ProductionDashboard" model="@(new Ofir.Web.Models.ProductionDashboardContent(Model.Production,Model.Scope,Model.ActorId))"/>
+</section>
+<section data-dashboard-panel="mine"><h2>Minhas fases disponíveis</h2><p>Até 12 ordens cuja próxima fase está atribuída a você. Fases futuras aguardam a anterior.</p>
+<partial name="_ProductionDashboard" model="@(new Ofir.Web.Models.ProductionDashboardContent(Model.MyPhases,Model.Scope,Model.ActorId))"/>
+</section>}
+<div data-dashboard-panel="shortcuts"><h2>Áreas do sistema</h2><div class="area-grid">
+@if(Model.Scope.CanConsultProduction){<a class="area-card" asp-page="/Producao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId"><span class="area-symbol" aria-hidden="true">P</span><h2>Produção</h2><p>Planeje ordens e acompanhe fases, responsáveis, consumo e produto produzido.</p><span class="area-action">Abrir produção <span aria-hidden="true">→</span></span></a>}
+@if(Model.Scope.CanConsultStock){
+<a class="area-card" asp-page="/Estoque" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
+<span class="area-symbol" aria-hidden="true">E</span><h2>Estoque</h2><p>Consulte saldos e extrato e registre entradas e saídas.</p><span class="area-action">Abrir estoque <span aria-hidden="true">→</span></span></a>
+<a class="area-card" asp-page="/Transferencias" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId"><span class="area-symbol" aria-hidden="true">T</span><h2>Transferências</h2><p>Acompanhe expedição, trânsito, recebimentos e ocorrências entre unidades.</p><span class="area-action">Abrir transferências <span aria-hidden="true">→</span></span></a>
+}
+@if(Model.Scope.CanConsultCatalogs){
+<a class="area-card" asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Produto">
+<span class="area-symbol" aria-hidden="true">C</span><h2>Cadastros</h2><p>Produtos, unidades de medida, depósitos, endereços e lotes.</p><span class="area-action">Abrir cadastros <span aria-hidden="true">→</span></span></a>
+}
+@if(Model.Scope.CanManageOrganization){
+<a class="area-card" asp-page="/Organizacao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
+<span class="area-symbol" aria-hidden="true">E</span><h2>Empresa e filiais</h2><p>Configure a sua empresa e organize a matriz e suas filiais.</p><span class="area-action">Consultar matriz e filiais <span aria-hidden="true">→</span></span></a>
+}
+@if(Model.Scope.CanManageAccess){
+<a class="area-card" asp-page="/Usuarios" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
+<span class="area-symbol" aria-hidden="true">A</span><h2>Usuários e permissões</h2><p>Cadastre contas e controle quem pode acessar esta unidade.</p><span class="area-action">Administrar acessos <span aria-hidden="true">→</span></span></a>
+}
+</div>
+</div><script src="/js/home-dashboard.js" asp-append-version="true"></script>
+@if(!Model.Scope.CanConsultProduction && !Model.Scope.CanConsultStock && !Model.Scope.CanConsultCatalogs && !Model.Scope.CanManageOrganization && !Model.Scope.CanManageAccess){
+<div class="empty-state"><h2>Nenhuma área disponível</h2><p>Solicite ao responsável as permissões para trabalhar nesta unidade.</p></div>
+}

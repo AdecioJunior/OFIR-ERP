@@ -1,0 +1,11 @@
+@using Ofir.Estoque
+@model Ofir.Web.Pages.RecebimentosModel.ReceiptItemEntry
+@{var options=(StockOptions)ViewData["ReceiptOptions"]!;var index=(int)(ViewData["ReceiptIndex"]??0);}
+<div class="receipt-item" data-receipt-item>
+<div class="receipt-item-heading"><h3>Item <span data-item-number>@(index+1)</span></h3><button type="submit" asp-page-handler="Remove" name="item" value="@index" class="action-link" data-remove-receipt-item formnovalidate>Remover item</button></div>
+<div class="receipt-item-main"><div><label asp-for="ProdutoId">Material · unidade base</label><select asp-for="ProdutoId" data-receipt-product required><option value="">Selecione o material</option>@foreach(var p in options.Products){<option value="@p.Id" data-unit="@p.Unidade" data-controlled="@(p.Controlado?"true":"false")">@p.Label · @p.Unidade</option>}</select></div>
+<div><label asp-for="Quantity">Quantidade recebida <span data-receipt-unit></span></label><input asp-for="Quantity" asp-format="{0:0.######}" type="number" min="0.000001" max="99999999999999.999999" step="0.000001" required/></div></div>
+<div class="receipt-item-position"><div><label asp-for="DepositoId">Depósito do item</label><select asp-for="DepositoId" data-receipt-depot><option value="">Usar depósito padrão</option>@foreach(var d in options.Depots){<option value="@d.Id" data-controlled="@(d.Controlado?"true":"false")">@d.Label</option>}</select></div>
+<div><label asp-for="LoteId">Lote</label><select asp-for="LoteId" data-receipt-lot><option value="">Automático (sem controle)</option>@foreach(var l in options.Lots){<option value="@l.Id" data-parent-id="@l.ParentId">@l.Label</option>}</select></div>
+<div><label asp-for="EnderecoId">Endereço</label><select asp-for="EnderecoId" data-receipt-address><option value="">Automático (sem controle)</option>@foreach(var a in options.Addresses){<option value="@a.Id" data-parent-id="@a.ParentId">@a.Label</option>}</select></div></div>
+</div>

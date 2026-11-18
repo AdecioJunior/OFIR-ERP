@@ -1,0 +1,19 @@
+@model Ofir.Web.Models.FieldHelpContent
+<details class="field-help" data-field-help>
+    <summary tabindex="-1" aria-label="Ajuda sobre @Model.Title" title="Ajuda sobre @Model.Title">?</summary>
+    <div class="field-help-content" id="@Model.Id-help-content">
+        <div class="field-help-header"><span class="eyebrow">Ajuda do campo</span><button type="button" class="field-help-dismiss" data-help-close aria-label="Fechar ajuda" hidden><span aria-hidden="true">×</span></button></div>
+        <h2 id="@Model.Id-help-title">@Model.Title</h2>
+        <h3>O que significa</h3>
+        <p id="@Model.Id-help-concept">@Model.Concept</p>
+        <h3>Para que serve</h3>
+        <p>@Model.Purpose</p>
+        <h3>Exemplos de preenchimento</h3>
+        <dl class="field-help-examples">
+            @foreach(var example in Model.Examples){<div><dt>@example.Value</dt><dd>@example.Explanation</dd></div>}
+        </dl>
+        <h3>Como escolher</h3>
+        <ul>@foreach(var tip in Model.Guidance){<li>@tip</li>}</ul>
+        <div class="field-help-actions"><button type="button" class="field-help-close" data-help-close hidden>Entendi, voltar ao cadastro</button></div>
+    </div>
+</details>

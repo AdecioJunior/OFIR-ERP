@@ -1,0 +1,29 @@
+@model Ofir.Web.Pages.CadastrosModel
+@using Ofir.Estoque
+@using Ofir.Web.Models
+@if(Model.Uncertain){<div role="alert"><h2>Confirmação pendente</h2><p>Reenvie a mesma operação. Os dados e a chave foram preservados para recuperar o resultado sem duplicar a alteração.</p></div>}
+else{var lot=Model.QualityLot!;
+<div class="detail-panel"><div class="field-label"><h2>Qualidade do lote @lot.Codigo</h2><partial name="_FieldHelp" model="LotFieldHelp.Quality"/></div><p>@lot.Nome · @Model.Parents.SingleOrDefault(p=>p.Id==lot.ParentId)?.Nome</p>
+<p>Situação atual: <strong>@LotQuality.Label(lot.Qualidade)</strong> · Validade: @(lot.Lote?.Validade?.ToString("dd/MM/yyyy")??"não informada") @if(lot.Vencido){<span class="lot-badge lot-badge-warning">Vencido</span>}</p>
+<p><strong>Este lote é compartilhado pela empresa.</strong> A decisão de qualidade afeta seu uso em todas as unidades, sem alterar saldos físicos ou apagar reservas e movimentos.</p>
+@if(lot.Lote?.Observacoes is {} notes){<p><strong>Observações:</strong> @notes</p>}</div>
+}
+@if(Model.Uncertain || Model.CanManageQuality){
+<form method="post" asp-page-handler="Quality" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Lote" asp-route-qualidadeId="@Model.QualidadeId" class="action-form">
+<input type="hidden" asp-for="QualityInput.OperationId"/><input type="hidden" asp-for="QualityInput.Version"/>
+@if(Model.Uncertain){<input type="hidden" asp-for="QualityInput.Status"/><input type="hidden" asp-for="QualityInput.Reason"/>}
+else{
+<label asp-for="QualityInput.Status">Nova situação</label><select asp-for="QualityInput.Status" required><option value="L">Liberado</option><option value="Q">Em quarentena</option><option value="B">Bloqueado</option><option value="R">Reprovado</option></select>
+<label asp-for="QualityInput.Reason">Motivo da decisão</label><textarea asp-for="QualityInput.Reason" maxlength="300" rows="3" required placeholder="Registre a decisão operacional, sem dados pessoais desnecessários"></textarea>
+}
+<div class="movement-actions"><button type="submit">@(Model.Uncertain?"Reenviar a mesma operação":"Confirmar alteração de qualidade")</button>@if(!Model.Uncertain){<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Lote">Voltar à consulta</a>}</div>
+</form>
+}else{<p>Para alterar a qualidade, solicite a permissão específica ao responsável pelos acessos.</p>}
+@if(!Model.Uncertain){
+<section><h2>Histórico da qualidade</h2><p>O lote é criado liberado. As alterações posteriores aparecem abaixo; a edição de dados cadastrais possui auditoria própria.</p>
+<div class="table-wrap"><table><thead><tr><th>Data/hora (UTC)</th><th>De</th><th>Para</th><th>Motivo</th></tr></thead><tbody>
+@foreach(var e in Model.QualityHistory.Rows){<tr><td>@e.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@LotQuality.Label(e.Anterior)</td><td>@LotQuality.Label(e.Nova)</td><td>@e.Motivo</td></tr>}
+</tbody></table></div>@if(Model.QualityHistory.Rows.Count==0){<p>Nenhuma alteração de qualidade registrada.</p>}</section>
+<nav class="stock-pagination" aria-label="Páginas do histórico da qualidade">@if(Model.HistoricoPagina>1){<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Lote" asp-route-qualidadeId="@Model.QualidadeId" asp-route-historicoPagina="@(Model.HistoricoPagina-1)">Anterior</a>}<span>Página @Model.HistoricoPagina</span>@if(Model.QualityHistory.HasMore){<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Lote" asp-route-qualidadeId="@Model.QualidadeId" asp-route-historicoPagina="@(Model.HistoricoPagina+1)">Próxima</a>}</nav>
+@if(!Model.CanManageQuality){<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Lote">Voltar à consulta</a>}
+}

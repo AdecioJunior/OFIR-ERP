@@ -1,0 +1,12 @@
+@model Ofir.Web.Models.ProductionDashboardContent
+<div class="dashboard-orders">
+@foreach(var row in Model.Rows){
+<article class="detail-panel dashboard-order"><h3>@row.Referencia</h3><p>@row.Produto</p><p>Planejado: @row.Quantidade.ToString("0.######") @row.Unidade</p>
+<label>Andamento das fases: @row.Progresso.ToString("0.#")%<progress max="100" value="@row.Progresso.ToString("0.######",System.Globalization.CultureInfo.InvariantCulture)"></progress></label>
+<p><strong>@row.Fase</strong><br/>@row.Posto<br/>Responsável: @row.Responsavel</p><p>@(row.Estado=="P"?"Aguardando início":"Em execução") · @row.Apontada.ToString("0.######") / @row.Quantidade.ToString("0.######") @row.Unidade nesta fase</p>
+<div class="row-actions"><a asp-page="/Producao" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId" asp-route-id="@row.Id">Detalhes da ordem</a>
+@if(Model.Scope.CanReportProduction && row.ResponsavelId==Model.ActorId){<a asp-page="/Producao" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId" asp-route-id="@row.Id" asp-route-etapaId="@row.EtapaId" asp-route-acao="@(row.Estado=="P"?"Iniciar":"Apontar")">@(row.Estado=="P"?"Iniciar fase":"Apontar quantidade")</a>}
+</div></article>}
+</div>
+@if(Model.Rows.Count==0){<p>Nenhuma ordem disponível neste bloco.</p>}
+<a asp-page="/Producao" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Consultar todas as ordens</a>

@@ -1,15 +1,12 @@
 @page "/acesso"
 @model Ofir.Web.Pages.AcessoModel
-<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Unidades autorizadas · OFIR</title><link rel="stylesheet" href="/account.css" /></head>
-<body><main><a href="/">OFIR ERP</a><h1>Unidades autorizadas</h1><p>@User.Identity?.Name</p>
-@if (Model.Scopes.Count == 0) { <p>Nenhuma unidade ativa autorizada. Solicite acesso ao responsável.</p> }
-@foreach (var scope in Model.Scopes) {
-<section><h2>@scope.Empresa</h2><p>@scope.Estabelecimento · @(scope.Tipo == "M" ? "Matriz" : "Filial")</p>
-<p><a asp-page="/Cadastros" asp-route-empresaId="@scope.EmpresaId" asp-route-estabelecimentoId="@scope.EstabelecimentoId">Abrir cadastros</a></p>
-@if(scope.Tipo=="M"){<p><a asp-page="/Organizacao" asp-route-empresaId="@scope.EmpresaId" asp-route-estabelecimentoId="@scope.EstabelecimentoId">Empresa, matriz e filiais</a></p>}
-<form method="post" asp-page-handler="Verificar"><input type="hidden" name="empresaId" value="@scope.EmpresaId" /><input type="hidden" name="estabelecimentoId" value="@scope.EstabelecimentoId" /><button type="submit">Verificar acesso aos cadastros</button></form></section>
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]="Minhas unidades";}
+<div class="page-intro"><span class="eyebrow">Ambiente de trabalho</span><h1>Escolha sua unidade</h1>
+<p>Entre na unidade em que deseja trabalhar. Você pode trocar de unidade pelo topo das telas.</p></div>
+@if(Model.Scopes.Count==0){<div class="empty-state"><h2>Nenhuma unidade disponível</h2><p>Solicite ao responsável um vínculo e as permissões para acessar o sistema.</p></div>}
+<div class="area-grid">
+@foreach(var scope in Model.Scopes){
+<a class="area-card unit-card" asp-page="/Inicio" asp-route-empresaId="@scope.EmpresaId" asp-route-estabelecimentoId="@scope.EstabelecimentoId">
+<span class="unit-type">@(scope.Tipo=="M"?"Matriz":"Filial")</span><h2>@scope.Estabelecimento</h2><p>@scope.Empresa</p><span class="area-action">Entrar na unidade <span aria-hidden="true">→</span></span></a>
 }
-@if (Model.Verified) { <p role="status">Permissão de consulta validada para a unidade selecionada.</p> }
-<form method="post" asp-page-handler="Sair"><button type="submit">Sair</button></form>
-</main></body></html>
+</div>

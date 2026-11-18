@@ -18,7 +18,7 @@ internal static class CatalogChecks
             INSERT INTO infra.acessos(usuario_id,empresa_id,estabelecimento_id,permissoes) VALUES(@User,@Company,@Matrix,ARRAY['cadastros.consultar','cadastros.gerir','organizacao.gerir']);
             INSERT INTO est.unidades(id,empresa_id,codigo,nome) VALUES(@OtherUnit,@OtherCompany,'UN','Unidade de outra empresa');
             """,new {Company=company,OtherCompany=otherCompany,Matrix=matrix,User=user,OtherUnit=otherUnit});
-        var actor=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,user.ToString())],"test"));
+        var actor=new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier,user.ToString()),new Claim("ofir.session_version","1")],"test"));
         var access=new AccessService(source);var transactions=new ApplicationTransaction(source);
         var catalog=new StockCatalogService(source,access,transactions);var org=new OrganizationService(source,access,transactions);
         var ct=CancellationToken.None;
@@ -39,6 +39,7 @@ internal static class CatalogChecks
         await Assert.ThrowsAsync<AccessDeniedException>(()=>catalog.ListAsync(actor,company,hiddenBranch,CatalogKind.Deposito,ct));
         await Assert.ThrowsAsync<AccessDeniedException>(()=>catalog.SaveAsync(actor,company,hiddenBranch,CatalogKind.Deposito,new(null,"FORGED","Filial indevida",null,false,0),ct));
         var branch=await org.SaveBranchAsync(actor,company,matrix,null,"F2","Filial autorizada",true,0,true,ct);
+        await Assert.ThrowsAsync<AccessDeniedException>(()=>org.SaveBranchAsync(actor,company,matrix,null,"NOADMIN","Sem delegação administrativa",true,0,false,ct,true));
         var branchDepot=await catalog.SaveAsync(actor,company,branch,CatalogKind.Deposito,new(null,"D2","Depósito filial",null,true,0),ct);
         Assert.DoesNotContain(await catalog.ListAsync(actor,company,matrix,CatalogKind.Deposito,ct),r=>r.Id==branchDepot);
         await Assert.ThrowsAsync<CatalogValidationException>(()=>catalog.SaveAsync(actor,company,matrix,CatalogKind.Endereco,new(null,"CROSS","Endereço de outra filial",branchDepot,false,0),ct));

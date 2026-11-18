@@ -1,0 +1,37 @@
+@page "/usuarios"
+@model Ofir.Web.Pages.UsuariosModel
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]="Usuários e permissões";}
+<div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Administração</span><h1>Usuários e permissões</h1><p>Consulte contas e mantenha os acessos da unidade selecionada.</p></div>
+@if(!Model.Novo && !Model.EditId.HasValue && !Model.UnidadeAlvoId.HasValue){<a class="primary-action" asp-page="/Usuarios" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-unidadeAlvoId="@Model.UnidadeAlvoId" asp-route-novo="true">+ Novo usuário</a>}</div>
+@if(Model.MatrixAuthority?.EstabelecimentoId==Model.EstabelecimentoId && !Model.Novo && !Model.EditId.HasValue){
+<form method="get" class="stock-filter"><input type="hidden" name="empresaId" value="@Model.EmpresaId"/><input type="hidden" name="estabelecimentoId" value="@Model.EstabelecimentoId"/>
+<div><label asp-for="UnidadeAlvoId">Unidade cujos acessos serão administrados</label><select asp-for="UnidadeAlvoId"><option value="">Matriz · unidade atual</option>@foreach(var branch in Model.ManagedBranches){<option value="@branch.Id">@branch.Codigo — @branch.Nome</option>}</select></div><button type="submit">Consultar acessos</button></form>
+}
+@if(Model.MatrixAuthority is {} authority && authority.EstabelecimentoId!=Model.EstabelecimentoId){<p>Para habilitar os primeiros acessos de estoque desta filial, use a administração pela matriz.</p><a asp-page="/Usuarios" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@authority.EstabelecimentoId" asp-route-unidadeAlvoId="@Model.EstabelecimentoId">Administrar acessos desta filial pela matriz</a>}
+@if(Model.UnidadeAlvoId.HasValue){<p class="detail-panel"><strong>Acessos da filial: @Model.TargetName</strong><br/>A concessão é explícita, limitada às permissões que você possui na matriz. Seu acesso à matriz será preservado.</p>}
+@if(Model.Message is not null){<p role="status">@Model.Message</p>}
+@if(Model.Novo){
+<section><h2>Novo usuário</h2><p>A conta terá acesso somente a esta unidade e deverá trocar a senha inicial. Combine a entrega da senha por um canal seguro.</p>
+<form method="post" asp-page-handler="Create" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-unidadeAlvoId="@Model.UnidadeAlvoId">
+<label>Login<input name="login" maxlength="80" autocomplete="off" required /></label><label>Nome de exibição<input name="name" maxlength="120" required /></label>
+<label>Senha inicial<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required /></label>
+<fieldset><legend>Permissões nesta unidade</legend>
+@foreach(var permission in Model.Delegable){<label class="check"><input type="checkbox" name="permissions" value="@permission"/>@Ofir.Web.Pages.UsuariosModel.PermissionName(permission)</label>}
+</fieldset><button type="submit">Criar conta e vínculo</button></form></section>
+}else if(Model.EditingUser is {} row){
+<section><h2>Permissões de @row.Login</h2><p>As alterações valem somente para @Model.TargetName. Para suspender o acesso à unidade, desmarque todas as permissões.</p>
+@if(row.Id==Model.ActorId && !Model.CanEditSelf){<p>Seu próprio acesso é preservado nesta tela.</p>}
+else if(row.Permissoes.Except(Model.Delegable).Any()){<p>Este acesso contém permissões que você não pode administrar.</p>}
+else{<form method="post" asp-page-handler="Permissions" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-unidadeAlvoId="@Model.UnidadeAlvoId">
+<input type="hidden" name="id" value="@row.Id"/><input type="hidden" name="version" value="@row.Versao"/>
+<fieldset><legend>Permissões nesta unidade</legend>
+@foreach(var permission in Model.Delegable){<label class="check"><input type="checkbox" name="permissions" value="@permission" checked="@row.Permissoes.Contains(permission)"/>@Ofir.Web.Pages.UsuariosModel.PermissionName(permission)</label>}
+</fieldset><button type="submit">Salvar permissões desta unidade</button></form>}
+</section>
+}else{
+<section><h2>Contas disponíveis para administrar acessos</h2><p>Use Editar permissões na linha da conta para configurar seu acesso à unidade selecionada.</p>
+<div class="table-wrap"><table><thead><tr><th>Login</th><th>Nome</th><th>Acesso nesta unidade</th><th>Ações</th></tr></thead><tbody>
+@foreach(var user in Model.Users){<tr><td>@user.Login</td><td>@user.Nome</td><td>@(user.Permissoes.Length==0?"Sem permissões":"Com acesso")</td><td><a asp-page="/Usuarios" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-unidadeAlvoId="@Model.UnidadeAlvoId" asp-route-editId="@user.Id">Editar permissões</a></td></tr>}
+</tbody></table></div></section>
+}
+@if(Model.Novo || Model.EditId.HasValue){<a asp-page="/Usuarios" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-unidadeAlvoId="@Model.UnidadeAlvoId">Cancelar e voltar à consulta</a>}

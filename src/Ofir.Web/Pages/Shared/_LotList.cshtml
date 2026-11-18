@@ -1,0 +1,21 @@
+@model Ofir.Web.Pages.CadastrosModel
+@using Ofir.Estoque
+<section class="lot-query"><h2>Consultar lotes</h2>
+<form method="get" class="stock-filter">
+<input type="hidden" name="empresaId" value="@Model.EmpresaId"/><input type="hidden" name="estabelecimentoId" value="@Model.EstabelecimentoId"/><input type="hidden" name="kind" value="Lote"/>
+<div><label asp-for="Busca">Número, descrição ou lote do fabricante</label><input asp-for="Busca" placeholder="Digite uma identificação"/></div>
+<div><label asp-for="ProdutoFiltro">Produto</label><select asp-for="ProdutoFiltro"><option value="">Todos</option>@foreach(var p in Model.Parents){<option value="@p.Id">@p.Codigo — @p.Nome</option>}</select></div>
+<div><label asp-for="QualidadeFiltro">Qualidade / validade</label><select asp-for="QualidadeFiltro"><option value="">Todas</option><option value="L">Liberado</option><option value="Q">Em quarentena</option><option value="B">Bloqueado</option><option value="R">Reprovado</option><option value="V">Vencido</option></select></div>
+<div><label asp-for="FabricanteFiltro">Fabricante</label><select asp-for="FabricanteFiltro"><option value="">Todos</option>@foreach(var p in Model.Manufacturers){<option value="@p.Id">@p.Label@(!p.Ativo?" (inativo)":"")</option>}</select></div>
+<button type="submit">Consultar</button></form>
+<div class="table-wrap"><table><thead><tr><th>Lote / descrição</th><th>Produto</th><th>Fabricação</th><th>Validade</th><th>Origem</th><th>Qualidade</th><th>Cadastro</th><th>Ações</th></tr></thead><tbody>
+@foreach(var r in Model.FilteredRows){<tr><td><strong>@r.Codigo</strong><br/>@r.Nome</td><td>@Model.Parents.SingleOrDefault(p=>p.Id==r.ParentId)?.Nome</td><td>@(r.Lote?.Fabricacao?.ToString("dd/MM/yyyy")??"Não informada")</td><td>@(r.Lote?.Validade?.ToString("dd/MM/yyyy")??"Não informada")@if(r.Vencido){<br/><span class="lot-badge lot-badge-warning">Vencido</span>}</td><td>@(r.Lote?.Fabricante??"Não informado")@if(r.Lote?.LoteFabricante is {} original){<br/><small>Lote: @original</small>}</td><td><span class="lot-badge @(r.Qualidade=="L"?"":"lot-badge-warning")">@LotQuality.Label(r.Qualidade)</span></td><td>@(r.Ativo?"Ativo":"Inativo")@(r.Padrao?" · padrão protegido":"")</td><td><div class="row-actions">
+@if(!r.Padrao){
+<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Lote" asp-route-qualidadeId="@r.Id">Qualidade e histórico</a>
+@if(Model.CanManage){<a asp-page="/Cadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Lote" asp-route-editId="@r.Id">Editar</a>
+<form method="post" asp-page-handler="Status" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-kind="Lote"><input type="hidden" name="id" value="@r.Id"/><input type="hidden" name="version" value="@r.Versao"/><input type="hidden" name="active" value="@(!r.Ativo)"/><button type="submit" class="action-link">@(r.Ativo?"Inativar":"Reativar")</button></form>}
+}
+</div></td></tr>}
+</tbody></table></div>
+@if(!Model.FilteredRows.Any()){<div class="empty-state"><h2>Nenhum lote encontrado</h2><p>Confira os filtros ou inclua um lote para um produto com controle habilitado.</p></div>}
+</section>

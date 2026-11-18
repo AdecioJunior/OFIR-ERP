@@ -34,7 +34,11 @@
         }
       },
       "ofir.producao": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Ofir.Estoque": "[1.0.0, )",
+          "Ofir.Infrastructure": "[1.0.0, )"
+        }
       },
       "ofir.qualidade": {
         "type": "Project"

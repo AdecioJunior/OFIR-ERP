@@ -1,20 +1,33 @@
 @page "/organizacao"
 @model Ofir.Web.Pages.OrganizacaoModel
-@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]="Empresa e estabelecimentos";}
-<h1>Empresa, matriz e filiais</h1>
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]="Empresa e filiais";}
+<div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Administração</span><h1>Empresa e filiais</h1><p>Uma empresa, uma matriz e suas filiais. Cada depósito pertence a uma dessas unidades.</p></div>
+@if(!Model.ConfigurarEmpresa && !Model.NovaFilial && !Model.EditId.HasValue){<a class="primary-action" asp-page="/Organizacao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-novaFilial="true">+ Nova filial</a>}</div>
 @if(Model.Message is not null){<p role="status">@Model.Message</p>}
-<section><h2>Empresa</h2><form method="post" asp-page-handler="Company" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
-<input type="hidden" name="version" value="@Model.Data!.Company.Versao"/><label>Código da empresa<input name="code" value="@Model.Data.Company.Codigo" maxlength="20" required/></label><label>Nome da empresa<input name="name" value="@Model.Data.Company.Nome" maxlength="120" required/></label><button type="submit">Salvar empresa</button></form></section>
-<section><h2>Nova filial</h2><p>A filial pertence à mesma empresa e à matriz selecionada. O cadastro não recebe acesso por herança.</p>
+@if(Model.ConfigurarEmpresa){
+<section><h2>Configurar empresa</h2><p>Esta identificação vale para a organização inteira, incluindo matriz e filiais.</p>
+<form method="post" asp-page-handler="Company" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
+<input type="hidden" name="version" value="@Model.Data!.Company.Versao"/>
+<label for="company-code">Código da empresa</label><input id="company-code" name="code" value="@Model.Data.Company.Codigo" maxlength="20" required/>
+<label for="company-name">Nome da empresa</label><input id="company-name" name="name" value="@Model.Data.Company.Nome" maxlength="120" required/>
+<button type="submit">Salvar empresa</button></form></section>
+}else if(Model.NovaFilial || Model.EditingBranch is not null){
+var row=Model.EditingBranch;var matrix=row?.Tipo=="M";
+<section><h2>@(row is null?"Nova filial":matrix?"Editar matriz":"Editar filial")</h2><p>Empresa: <strong>@Model.Data!.Company.Nome</strong>. @(matrix?"Esta é a unidade principal da empresa.":"Esta unidade pertence à empresa e à sua matriz; não é outra empresa.")</p>
 <form method="post" asp-page-handler="Branch" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
-<label>Código da filial<input name="code" maxlength="20" required/></label><label>Nome da filial<input name="name" maxlength="120" required/></label><input type="hidden" name="active" value="true"/>
-<label class="check"><input type="checkbox" name="grantMyAccess" value="true"/>Conceder ao meu usuário consulta e manutenção dos cadastros desta nova filial</label><button type="submit">Cadastrar filial</button></form></section>
-<section><h2>Estabelecimentos</h2>
-@foreach(var row in Model.Data!.Branches){
-<details><summary>@row.Codigo — @row.Nome · @(row.Tipo=="M"?"Matriz":"Filial") · @(row.Ativo?"Ativo":"Inativo")</summary>
-<form method="post" asp-page-handler="Branch" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId"><input type="hidden" name="id" value="@row.Id"/><input type="hidden" name="version" value="@row.Versao"/>
-<label>Código<input name="code" value="@row.Codigo" maxlength="20" required/></label><label>Nome<input name="name" value="@row.Nome" maxlength="120" required/></label>
-@if(row.Tipo=="F"){<label class="check"><input type="checkbox" name="active" value="true" checked="@row.Ativo"/>Ativa</label>}else{<input type="hidden" name="active" value="true"/><p>A matriz é preservada ativa neste fluxo administrativo.</p>}
-<button type="submit">Salvar estabelecimento</button></form></details>
+@if(row is not null){<input type="hidden" name="id" value="@row.Id"/>}<input type="hidden" name="version" value="@(row?.Versao??0)"/>
+<label for="branch-code">Código da unidade</label><input id="branch-code" name="code" value="@row?.Codigo" maxlength="20" required/>
+<label for="branch-name">@(matrix?"Nome da matriz (unidade principal)":"Nome da filial")</label><input id="branch-name" name="name" value="@row?.Nome" maxlength="120" required/>
+@if(row is null || matrix){<input type="hidden" name="active" value="true"/>}else{<label class="check"><input type="checkbox" name="active" value="true" checked="@row.Ativo"/>Filial ativa</label>}
+@if(row is null){<fieldset><legend>Acesso inicial à nova filial</legend><p>Marque o acesso necessário para trabalhar nela. Para cadastrar depósitos, é necessário consultar e manter cadastros nessa filial.</p>
+<label class="check"><input type="checkbox" name="grantMyAccess" value="true"/>Permitir ao meu usuário consultar e manter cadastros desta filial</label>
+<label class="check"><input type="checkbox" name="grantMyAdministration" value="true"/>Permitir ao meu usuário administrar acessos desta filial (exige essa permissão na matriz)</label></fieldset>}
+<button type="submit">@(row is null?"Cadastrar filial":matrix?"Salvar matriz":"Salvar filial")</button></form></section>
+}else{
+<section class="detail-panel"><h2>Empresa</h2><p><strong>@Model.Data!.Company.Codigo — @Model.Data.Company.Nome</strong></p><p>Configure os dados da sua empresa. As unidades abaixo são a matriz e as filiais desta mesma organização.</p>
+<a asp-page="/Organizacao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-configurarEmpresa="true">Configurar empresa</a></section>
+<section><h2>Matriz e filiais</h2><div class="table-wrap"><table><thead><tr><th>Código</th><th>Nome da unidade</th><th>Tipo</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+@foreach(var row in Model.Data.Branches){<tr><td>@row.Codigo</td><td>@row.Nome</td><td>@(row.Tipo=="M"?"Matriz":"Filial")</td><td>@(row.Ativo?"Ativa":"Inativa")</td><td><a asp-page="/Organizacao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-editId="@row.Id">Editar</a></td></tr>}
+</tbody></table></div></section>
 }
-</section>
+@if(Model.ConfigurarEmpresa || Model.NovaFilial || Model.EditId.HasValue){<a asp-page="/Organizacao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">Cancelar e voltar à consulta</a>}

@@ -9,17 +9,42 @@ namespace Ofir.Infrastructure;
 public sealed record DbSession(NpgsqlConnection Connection, NpgsqlTransaction Transaction);
 public sealed class CatalogValidationException(string message) : Exception(message);
 public sealed class CatalogConflictException : Exception;
+public sealed class IdempotencyConflictException : Exception;
+public sealed record AuditMetadata(Guid? TargetId = null, long? Version = null, bool? Active = null,
+    Guid? ParentId = null, bool? Controlled = null, bool? GrantAccess = null, string[]? Permissions = null, bool? GrantAdministration = null,
+    Guid? OperationId = null,string[]? PartnerRoles=null,string? ProductType=null,Guid? TargetBranchId=null);
 
 public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<ApplicationTransaction>? logger=null)
 {
-    public async Task<T> ExecuteAsync<T>(ClaimsPrincipal actor, Guid company, Guid branch, string permission,
-        string operation, Func<DbSession,CancellationToken,Task<T>> action, CancellationToken cancellationToken, object? auditData = null)
+    private sealed record IdempotentOperation(Guid Key,string Hash,Guid ResultId,Func<DbSession,CancellationToken,Task> AuthorizeResource);
+    private sealed record ConfirmedOperation(Guid EstabelecimentoId,string HashComando,Guid ResultadoId);
+
+    public Task<T> ExecuteAsync<T>(ClaimsPrincipal actor, Guid company, Guid branch, string permission,
+        string operation, Func<DbSession,CancellationToken,Task<T>> action, CancellationToken cancellationToken, AuditMetadata? auditData = null)
+        => ExecuteCoreAsync(actor,company,branch,permission,operation,action,cancellationToken,auditData,null);
+
+    public Task<Guid> ExecuteIdempotentAsync(ClaimsPrincipal actor,Guid company,Guid branch,string permission,string operation,
+        Guid key,string commandHash,Func<DbSession,CancellationToken,Task> authorizeResource,
+        Func<DbSession,Guid,CancellationToken,Task> action,CancellationToken ct,string[]? additionalPermissions=null)
+    {
+        if(key==Guid.Empty || commandHash.Length!=64 || commandHash.Any(c=>!char.IsAsciiHexDigit(c) || char.IsUpper(c)))
+            throw new CatalogValidationException("Identificador da operação inválido.");
+        var resultId=Guid.NewGuid();
+        return ExecuteCoreAsync(actor,company,branch,permission,operation,async(s,token)=> {
+            await action(s,resultId,token);
+            return resultId;
+        },ct,new AuditMetadata(OperationId:key),new IdempotentOperation(key,commandHash,resultId,authorizeResource),additionalPermissions);
+    }
+
+    private async Task<T> ExecuteCoreAsync<T>(ClaimsPrincipal actor, Guid company, Guid branch, string permission,
+        string operation, Func<DbSession,CancellationToken,Task<T>> action, CancellationToken cancellationToken, AuditMetadata? auditData,IdempotentOperation? idempotency,string[]? additionalPermissions=null)
     {
         var correlation=Guid.NewGuid();
         for(var attempt=0;;attempt++)
         {
             try {
-                var result=await ExecuteOnceAsync(actor,company,branch,permission,operation,action,cancellationToken,auditData,correlation);
+                var permissions=new[]{permission}.Concat(additionalPermissions??[]).Distinct(StringComparer.Ordinal).ToArray();
+                var result=await ExecuteOnceAsync(actor,company,branch,permissions,operation,action,cancellationToken,auditData,correlation,idempotency);
                 logger?.LogInformation("Operação {Operation} confirmada. Empresa {Company} unidade {Branch} correlação {Correlation}",operation,company,branch,correlation);
                 return result;
             }
@@ -36,8 +61,8 @@ public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<Appli
         }
     }
 
-    private async Task<T> ExecuteOnceAsync<T>(ClaimsPrincipal actor, Guid company, Guid branch, string permission,
-        string operation, Func<DbSession,CancellationToken,Task<T>> action, CancellationToken cancellationToken, object? auditData,Guid correlation)
+    private async Task<T> ExecuteOnceAsync<T>(ClaimsPrincipal actor, Guid company, Guid branch, string[] permissions,
+        string operation, Func<DbSession,CancellationToken,Task<T>> action, CancellationToken cancellationToken, AuditMetadata? auditData,Guid correlation,IdempotentOperation? idempotency)
     {
         var actorId = AccessService.ActorId(actor);
         await using var connection = await source.OpenConnectionAsync(cancellationToken);
@@ -49,16 +74,39 @@ public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<Appli
             JOIN infra.empresas e ON e.id=a.empresa_id
             JOIN infra.estabelecimentos s ON s.empresa_id=a.empresa_id AND s.id=a.estabelecimento_id
             WHERE a.usuario_id=@ActorId AND a.empresa_id=@Company AND a.estabelecimento_id=@Branch
-                AND @Permission=ANY(a.permissoes) AND u.ativo AND e.ativo AND s.ativo
+                AND @Permissions <@ a.permissoes AND u.ativo AND e.ativo AND s.ativo
+                AND NOT u.trocar_senha AND u.versao_sessao=@SessionVersion
             FOR SHARE OF a,u,e,s
-            """, new { ActorId=actorId, Company=company, Branch=branch, Permission=permission }, transaction, cancellationToken:cancellationToken));
+            """, new { ActorId=actorId, Company=company, Branch=branch, Permissions=permissions, SessionVersion=AccessService.SessionVersion(actor) }, transaction, cancellationToken:cancellationToken));
         if (granted is null) throw new AccessDeniedException();
+        if(idempotency is not null)
+        {
+            // Autorização de empresa/unidade E recurso ocorre antes de recuperar qualquer resultado.
+            await idempotency.AuthorizeResource(session,cancellationToken);
+            var args=new { Company=company,Branch=branch,Operation=operation,idempotency.Key,idempotency.Hash,idempotency.ResultId };
+            var claimed=await connection.ExecuteAsync(new CommandDefinition("""
+                INSERT INTO infra.operacoes_idempotentes(empresa_id,tipo_operacao,operacao_id,estabelecimento_id,hash_comando,resultado_id)
+                VALUES(@Company,@Operation,@Key,@Branch,@Hash,@ResultId) ON CONFLICT DO NOTHING
+                """,args,transaction,cancellationToken:cancellationToken));
+            if(claimed==0)
+            {
+                var confirmed=await connection.QuerySingleAsync<ConfirmedOperation>(new CommandDefinition("""
+                    SELECT estabelecimento_id AS EstabelecimentoId,hash_comando::text AS HashComando,resultado_id AS ResultadoId
+                    FROM infra.operacoes_idempotentes WHERE empresa_id=@Company AND tipo_operacao=@Operation AND operacao_id=@Key
+                    """,args,transaction,cancellationToken:cancellationToken));
+                if(confirmed.EstabelecimentoId!=branch) throw new AccessDeniedException();
+                if(!string.Equals(confirmed.HashComando,idempotency.Hash,StringComparison.Ordinal)) throw new IdempotencyConflictException();
+                await transaction.CommitAsync(cancellationToken);
+                // Somente ExecuteIdempotentAsync, cujo resultado é Guid, utiliza este protocolo.
+                return (T)(object)confirmed.ResultadoId;
+            }
+        }
         var result = await action(session, cancellationToken);
         await connection.ExecuteAsync(new CommandDefinition("""
             INSERT INTO infra.auditoria(id,empresa_id,estabelecimento_id,usuario_id,operacao,dados,origem,correlacao_id)
             VALUES(@Id,@Company,@Branch,@ActorId,@Operation,CAST(@Data AS jsonb),'UI',@Correlation)
             """, new { Id=Guid.NewGuid(), Company=company, Branch=branch, ActorId=actorId,
-                Operation=operation, Data=JsonSerializer.Serialize(new { result, changes = auditData }), Correlation=correlation }, transaction, cancellationToken:cancellationToken));
+                Operation=operation, Data=JsonSerializer.Serialize(new { TargetId = auditData?.TargetId ?? (result is Guid id ? id : (Guid?)null), Changes = auditData }), Correlation=correlation }, transaction, cancellationToken:cancellationToken));
         await transaction.CommitAsync(cancellationToken);
         return result;
     }

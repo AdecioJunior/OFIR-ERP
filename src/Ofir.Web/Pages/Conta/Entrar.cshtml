@@ -1,9 +1,12 @@
 @page "/conta/entrar"
 @model Ofir.Web.Pages.Conta.EntrarModel
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Entrar · OFIR</title><link rel="stylesheet" href="/account.css" /></head>
-<body><main><a href="/">OFIR ERP</a><h1>Entrar</h1><p>Use seu usuário para acessar as unidades autorizadas.</p>
+<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Entrar · OFIR</title><link rel="icon" href="/images/brand/ofir-favicon.ico" asp-append-version="true" /><link rel="stylesheet" href="/account.css" asp-append-version="true" /></head>
+<body class="login-body"><main class="login-layout">
+<div class="login-identity"><img src="/images/brand/ofir-welcome.png" asp-append-version="true" width="1254" height="1254" alt="OFIR · Gestão industrial. Gestão que transforma recursos em valor." /></div>
+<div class="login-panel"><a class="login-brand" href="/"><img src="/images/brand/ofir-horizontal.png" asp-append-version="true" width="216" height="72" alt="OFIR · Gestão industrial" /></a><h1>Entrar</h1><p>Use seu usuário para acessar as unidades autorizadas.</p>
 <form method="post"><div asp-validation-summary="All" role="alert"></div>
+<input type="hidden" asp-for="ReturnUrl"/>
 <label asp-for="Login">Usuário</label><input asp-for="Login" autocomplete="username" maxlength="80" required />
 <label asp-for="Password">Senha</label><input asp-for="Password" type="password" autocomplete="current-password" maxlength="256" required />
-<button type="submit">Entrar</button></form></main></body></html>
+<button type="submit">Entrar</button></form></div></main></body></html>

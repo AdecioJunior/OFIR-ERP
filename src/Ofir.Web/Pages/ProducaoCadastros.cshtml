@@ -1,0 +1,27 @@
+@page "/producao/cadastros"
+@model Ofir.Web.Pages.ProducaoCadastrosModel
+@using Ofir.Web.Models
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]=Model.Title;}
+<div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Produção · Cadastros</span><h1>@Model.Title</h1><p>@(Model.Tipo=="Fase"?"Cadastre o que é feito. A sequência inicial, intermediária e final é definida no roteiro de cada produto.":"Cadastre os recursos desta unidade e as fases que cada um pode executar.")</p></div>
+@if(!Model.Novo && !Model.EditId.HasValue && Model.Scope.CanManageProduction){<a class="primary-action" asp-page="/ProducaoCadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-tipo="@Model.Tipo" asp-route-novo="true">+ @(Model.Tipo=="Fase"?"Nova fase":"Novo posto")</a>}</div>
+@if(Model.Message is not null){<p role="status">@Model.Message</p>}<div asp-validation-summary="All" role="alert"></div>
+@if(Model.Novo || Model.EditId.HasValue){
+<section><h2>@(Model.EditId.HasValue?"Editar cadastro":"Novo cadastro")</h2><form method="post" asp-page-handler="Save" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-tipo="@Model.Tipo" asp-route-editId="@Model.EditId">
+<input asp-for="Input.Versao" type="hidden"/><div class="field-label"><label asp-for="Input.Codigo">Código</label><partial name="_FieldHelp" model="ProductionFieldHelp.Code"/></div><input asp-for="Input.Codigo" maxlength="20" required/>
+<div class="field-label"><label asp-for="Input.Nome">Nome</label><partial name="_FieldHelp" model="@(Model.Tipo=="Fase"?ProductionFieldHelp.Phase:ProductionFieldHelp.Station)"/></div><input asp-for="Input.Nome" maxlength="120" placeholder="@(Model.Tipo=="Fase"?"Ex.: Lavagem":"Ex.: Tanque de entrada")" required/>
+@if(Model.Tipo=="Fase"){
+<fieldset><legend>Controles da fase</legend>
+<label class="check"><input asp-for="Input.ExigeConsumo"/>Exige apontamento de consumo de matéria-prima</label>
+<label class="check"><input asp-for="Input.ControlaQuantidades"/>Controla quantidades processadas, aprovadas e perdas/refugos</label>
+<label class="check"><input asp-for="Input.GeraEntrada"/>Gera entrada de produto acabado nas finalizações, inclusive parciais</label>
+<label class="check"><input asp-for="Input.ExigeQualidade"/>Exige aprovação da qualidade para disponibilizar o produto</label>
+<p>Sem exigência de qualidade, a entrada fica disponível imediatamente, respeitando a validade e a qualidade do lote. A configuração é preservada na versão do roteiro; para alterar ordens futuras, prepare uma nova versão. O roteiro deve ter uma única fase de entrada, na última etapa.</p>
+</fieldset>
+}
+@if(Model.Tipo=="Posto"){<fieldset><legend>Fases habilitadas neste posto</legend>@foreach(var phase in Model.Phases.Where(p=>p.Ativo)){<label class="check"><input name="Input.Fases" type="checkbox" value="@phase.Id" checked="@Model.Input.Fases.Contains(phase.Id)"/>@phase.Codigo — @phase.Nome</label>}</fieldset>}
+<label class="check"><input asp-for="Input.Ativo"/>Ativo</label><button type="submit">Salvar cadastro</button><a asp-page="/ProducaoCadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-tipo="@Model.Tipo">Cancelar e voltar à consulta</a></form></section>
+}else{
+<section><h2>Registros</h2><div class="table-wrap"><table><thead><tr><th>Código</th><th>Nome</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+@foreach(var row in Model.Tipo=="Fase"?Model.Phases.Select(p=>(p.Id,p.Codigo,p.Nome,p.Ativo)):Model.Stations.Select(p=>(p.Id,p.Codigo,p.Nome,p.Ativo))){<tr><td>@row.Codigo</td><td>@row.Nome</td><td>@(row.Ativo?"Ativo":"Inativo")</td><td>@if(Model.Scope.CanManageProduction){<a asp-page="/ProducaoCadastros" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-tipo="@Model.Tipo" asp-route-editId="@row.Id">Editar</a>}</td></tr>}
+</tbody></table></div></section>
+}

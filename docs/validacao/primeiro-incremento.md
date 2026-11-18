@@ -14,3 +14,5 @@ A aceitação exige demonstrar:
 8. Aplicação das migrations e restauração de backup em ambiente separado.
 
 Testes de concorrência, transação, constraints e migrations usam PostgreSQL real em ambiente isolado. Metas de latência, usuários simultâneos, RPO e RTO serão registradas no plano de homologação conforme a carga e a operação da fábrica. A arquitetura fica definida nos documentos relacionados no [índice](../README.md); a liberação de produção depende das evidências desses critérios.
+
+Para o piloto com dados pessoais reais, a decisão de liberação também exige os [critérios de privacidade](../arquitetura/privacidade.md#estado-e-critérios-de-evolução), inclusive para as contas dos usuários. Registrar essa evidência na ERP-063, além dos oito critérios funcionais acima.

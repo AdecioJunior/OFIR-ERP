@@ -1,5 +1,9 @@
 # Executar o OFIR Localmente
 
+Migration 018 (17/11/2026): aplicar com o host parado pelo gerenciador local, depois de compilar e validar em banco descartável. Adiciona recebimentos 1:N e vínculos aos movimentos de entrada, sem agrupar movimentos antigos, mudar saldos ou conceder permissões. Cabeçalho/itens ficam imutáveis para o runtime; estornos continuam pelo contrato de movimentos. Consultar [recebimentos](../dominio/estoque.md#recebimentos-com-vários-itens--17112026).
+
+Migration 017 (17/11/2026): aplicar pelo fluxo local com host parado. Preserva ordens/versões antigas e não reserva nem bloqueia saldos retroativamente. Configurar explicitamente as fases e criar nova versão do roteiro para adotar o empenho na liberação e a qualidade quantitativa. Nenhuma concessão de acesso ou criação de dados reais é feita pela migration. Consultar [manual de produção](../validacao/producao.md#novo-fluxo-configurado--17112026).
+
 ## Requisitos e Isolamento
 
 .NET SDK 10.0.403, PowerShell 7, Git e PostgreSQL 18. O SDK exato está fixado em `global.json` para que os assets internos do ASP.NET coincidam com o lock de pacotes; atualizar SDK e locks juntos. No Windows, os scripts procuram os binários em `C:\Program Files\PostgreSQL\18\bin`; `Setup-Local.ps1` e `Stop-LocalDatabase.ps1` aceitam `-PgBin` para outro caminho. Sem Docker, Compose ou Testcontainers.
@@ -44,7 +48,7 @@ dotnet build Ofir.sln -c Release --no-restore
 ./scripts/Start-Local.ps1
 ```
 
-Abrir [OFIR local](http://127.0.0.1:5180). O host usa HTTP apenas em loopback no ambiente Development. Produção aplica HTTPS; autenticação e operações de negócio ainda serão implementadas. O host não executa migrations ao iniciar.
+Abrir [OFIR local](http://127.0.0.1:5180). O host usa HTTP apenas em loopback no ambiente Development; fora dele, exige HTTPS. Acesso, cadastros mínimos, entradas/saídas, reservas manuais e estornos estão implementados localmente. Transferências estão implementadas na ERP-035; produção funcional continua pendente. O host não executa migrations ao iniciar.
 
 O script de inicialização mantém o terminal ocupado. Para parar o host, usar Ctrl+C. Em outro terminal:
 
@@ -80,7 +84,7 @@ Executar `Setup-Local.ps1` novamente inicia o banco parado e preserva dados e se
 
 Com PostgreSQL OFIR ativo e host parado, execute `./scripts/Initialize-LocalAccess.ps1` uma vez. O comando aplica migrations e prepara um administrador local, uma empresa local e sua matriz para configuração; não cria os dados reais do cliente. O login é `OFIR.ADMIN`; a senha aleatória fica somente em `.local/initial-access.json`, no diretório restrito e ignorado pelo Git. O bootstrap repetido preserva o hash da conta existente e não redefine senhas. Não compartilhar esse arquivo nem copiar sua senha para documentação.
 
-Inicie pelo `iniciar.bat` e acesse http://127.0.0.1:5180/conta/entrar. Depois de entrar, a página `/acesso` lista somente as unidades ativas autorizadas e permite verificar a permissão de consulta. Sair remove o cookie. Os cadastros básicos da ERP-022 estão disponíveis a partir de `/acesso`; a gestão completa de usuários/permissões ainda não está disponível. Os dados do protótipo de apontamento continuam fictícios e separados dessas tabelas.
+Inicie pelo `iniciar.bat` e acesse http://127.0.0.1:5180. A entrada exige login e leva ao Início quando existe uma única unidade autorizada; com várias, `/acesso` permite escolher a unidade. O menu lateral abre os cadastros e a administração conforme as permissões. Empresa/unidade ficam no cabeçalho; Trocar unidade retorna à seleção e Sair remove o cookie. Em telas pequenas, use Menu principal para expandir/recolher as opções. Os dados do protótipo de apontamento continuam fictícios e separados dessas tabelas, acessíveis em `/prototipo/apontamento`.
 
 Testes da migration 002 ampliaram a verificação de banco vazio, reaplicação e autorização: matriz/filiais da mesma empresa, uma matriz por empresa, login, bloqueio de tentativas, permissões e usuário inativo. Verificações HTTP locais confirmaram CSRF, login/logout e rejeição de unidade indevida pela tela e API.
 CI da primeira entrega de acesso aprovada: [execução 43637978630](https://github.com/AdecioJunior/OFIR-ERP/actions/runs/43637978630), commit a0a47c4. Não equivale à conclusão dos cadastros ERP-022, da auditoria transacional ERP-023 ou à liberação de produção.
@@ -88,3 +92,58 @@ CI da primeira entrega de acesso aprovada: [execução 43637978630](https://gith
 ## Cadastros persistentes
 
 Use o botão Abrir cadastros em cada unidade de /acesso. Na matriz, use Empresa, matriz e filiais para editar os dados locais e criar as filiais reais. A migration 003 é aplicada pelo iniciar.bat antes de subir o host. Regras, permissões e evidências estão em [cadastros](../dominio/cadastros.md). Nenhuma informação real de filial ou produto foi inventada nesta preparação.
+
+## Administração de acessos
+
+A migration 004 também é aplicada antes de iniciar o host. Para habilitar `acessos.gerir` no administrador local existente, reexecute `./scripts/Initialize-LocalAccess.ps1` com o host parado; a senha existente é preservada. A tela `/usuarios` administra somente a unidade selecionada, sem cadastrar pessoas ou filiais reais automaticamente. Novas contas exigem troca da senha inicial em `/conta/senha`; o usuário também pode acessar essa página para trocar sua própria senha. Trocar a senha exige novo login em todas as sessões anteriores.
+
+Regras e limites estão em [segurança](../arquitetura/seguranca.md#administração-de-acessos--evolução-de-15112026). O [roteiro humano](../validacao/acesso-e-cadastros.md) permanece pendente. Recuperação de senha perdida e provisionamento de produção ainda exigem implementação/procedimento próprios.
+
+Os testes agora incluem um host HTTP temporário sobre o banco descartável. Compile a solução em Release antes de chamar diretamente `dotnet test --no-build`; `Test-Local.ps1` já faz essa preparação e limita a execução de build a um nó. Chaves de teste ficam em `.local/http-test-keys`, sem dados reais e fora do Git. O host aceita `DataProtection__KeysPath` para configurar diretório de chaves; em produção, definir proteção de acesso, criptografia apropriada e recuperação dessas chaves, sem reutilizar as de testes.
+
+## Estoque — primeiro incremento da Sprint 03
+
+As seções de incremento registram a evolução local. A situação atual das transferências e permissões está na [ERP-035](#transferências-entre-unidades--erp-035), sem substituir os aceites humanos pendentes.
+
+A migration 005 cria saldos, movimentos e controle idempotente. Com o host parado, aplicar migrations e reexecutar `Initialize-LocalAccess.ps1` para conceder `estoque.consultar` e `estoque.movimentar` somente ao administrador local conhecido na matriz local. A migration não promove usuários existentes. Para outras contas/unidades, conceder explicitamente as permissões em Usuários e permissões, por um administrador que já as possua.
+
+No Início/menu, abrir Estoque → Saldos e movimentações para consultar. O botão Nova movimentação abre a inclusão; confirmar ou cancelar retorna à consulta preservando os filtros. Registrar quantidades na unidade base do produto; movimentos confirmados aparecem no extrato, com saldo por posição e unidade. Não há cadastro/movimentação fictícia automática em `ofir_dev`. Bloqueios/avarias e transferências continuam pendentes. Validar com dados sintéticos conforme o [roteiro humano de estoque](../validacao/estoque.md), sem presumir aceite do piloto.
+
+## Reservas e estornos — ERP-033
+
+A migration 006 adiciona reservas, eventos e controles de estorno. Com o host parado, aplicar migrations e reexecutar `Initialize-LocalAccess.ps1` para habilitar `estoque.reservar` e `estoque.estornar` somente ao administrador local da matriz local, preservando a senha. Para outros usuários/unidades, atribuir explicitamente as permissões pelo administrador autorizado.
+
+Minhas reservas permite reservar, consumir e liberar parcialmente as reservas do próprio usuário. Consumir também exige movimentação. Detalhes/Estornar ficam na linha do extrato; quantidade e motivo são obrigatórios. Um consumo estornado retorna ao físico e à reserva, não ao disponível livre. Reservas ligadas a OPs, supervisão de reservas alheias e logística continuam fora desta entrega.
+
+Para operar, treinar e apresentar, usar o [manual operacional](../validacao/reuniao-inicial.md), incluindo conceitos, passos e exercício de conferência dos saldos. As capturas opcionais de testes usam `OFIR_PREVIEW_DIRECTORY` absoluto e guardam somente HTML sintético sem tokens, fora do banco local; não são dados reais de demonstração nem aceite humano.
+
+## Transferências entre unidades — ERP-035
+
+Com o host parado, aplicar migration 007 e reexecutar `Initialize-LocalAccess.ps1`. O bootstrap preserva senha/cadastros e acrescenta `estoque.expedir`, `estoque.receber` e `estoque.destinar` somente ao administrador local conhecido na matriz local. Para outras unidades, as permissões precisam de concessão explícita; nenhuma filial/conta/mercadoria real é inventada.
+
+Abrir Estoque → Transferências entre unidades: consulta com Nova expedição e Detalhes na linha. Expedir na origem, receber na unidade de destino; ocorrências permitem destinar parcelas para nova entrega, retorno ou avaliação/liberação conforme seu tipo. Receber retorno é ação da origem e mantém a quantidade bloqueada até avaliação. Não estornar isoladamente movimentos logísticos: os detalhes oferecem vínculo à transferência. Procedimentos e limites no [manual](../validacao/reuniao-inicial.md#transferir-entre-unidades), regras em [estoque](../dominio/estoque.md#transferências-implementadas--erp-035) e aceite humano [pendente](../validacao/estoque.md#transferências--erp-035).
+
+Build Release e suíte PostgreSQL/HTTP aprovados localmente. Os testes usam banco descartável próprio, incluindo concorrência, conservação, rollback e recuperação de formulário; não populam `ofir_dev`. Produção funcional, documentos fiscais, descarte e perdas definitivas continuam fora desta entrega. Registro de conclusão técnica na [Sprint 03](../planejamento/sprints/03-estoque.md#erp-035-e-conclusão-técnica-do-escopo--15112026).
+
+## Lotes com datas, origem e qualidade — 16/11/2026
+
+Migration 008 aplicada localmente. `Initialize-LocalAccess.ps1` acrescenta `estoque.qualidade` somente ao administrador local conhecido na matriz, preservando credenciais e cadastros. Outros vínculos exigem concessão explícita por administrador autorizado; a migration não promove contas.
+
+Cadastros → Lotes abre em consulta, com Novo lote e ações de edição/qualidade/histórico. Novos lotes iniciam Liberados, conforme decisão do usuário. Datas e referências de origem são opcionais; alterações de datas existentes também exigem qualidade. Conferir alcance empresarial do lote antes de bloquear/liberar. Regras e campos em [cadastros](../dominio/cadastros.md#evolução-do-lote--16112026), efeitos em [estoque](../dominio/estoque.md#validade-e-qualidade-integral-do-lote--16112026) e operação no [manual](../validacao/reuniao-inicial.md#cadastrar-e-controlar-um-lote).
+
+Build Release sem avisos/erros e `Test-Local.ps1` aprovados com oito migrations reaplicáveis em banco PostgreSQL descartável. Testes `StockLotChecks`/`StockLotHttpChecks` verificam datas/limites, campos persistidos, permissão específica, impedimento de uso, recebimento após interdição, validade inclusiva do dia, replay, conflito, rollback e corrida interdição/consumo. Consulta, edição e qualidade conferidas visualmente com HTML sintético de testes, inclusive largura estreita de 500 px. Host reiniciado e pronto; nenhum lote fictício inserido em `ofir_dev`. Aceite humano permanece pendente e produção funcional não foi iniciada por esta evolução.
+
+## Parceiros e origem estruturada — 16/11/2026
+
+Aplicar migration 009 pelo fluxo local existente antes de iniciar o host. Não criar parceiros fictícios nem converter nomes antigos automaticamente. Cadastros → Parceiros permite incluir fornecedor, fabricante ou ambos; Lotes seleciona fabricante; Entrada informa fornecedor e referência opcional. Permissões existentes são reaproveitadas. Testes usam PostgreSQL descartável exclusivo e verificam vínculos, autorização, concorrência, rollback, reenvios, preservação legada e formulários HTTP. A validação humana continua pendente em [estoque](../validacao/estoque.md).
+
+Migration 010 evolui parceiros para PF/PJ e documento opcional. Cadastros antigos preservam tipo nulo até conferência; documento não é deduzido nem preenchido automaticamente. Não utilizar documento real em testes/capturas. Identificação fiscal não modifica a forma de vincular fornecedor à entrada, que continua pelo UUID.
+
+Migration 011 acrescenta tipo operacional opcional ao produto. Registros existentes continuam com tipo não informado até conferência em Cadastros → Produtos. Não há preenchimento por inferência nem alteração de saldo/movimentos. Regras em [cadastros](../dominio/cadastros.md#tipo-do-produto--16112026).
+
+Migration 012 restringe inclusão/exclusão de empresa pela conta runtime. Rodar `Initialize-LocalAccess.ps1` para preparar a empresa e matriz padrão denominadas Matriz; apenas os textos padrão antigos ainda não configurados são atualizados, preservando nomes/códigos já personalizados, IDs, filiais, depósitos e movimentos. O bootstrap rejeita empresas extras para revisão do banco configurado. Cadastros abrem em consulta; Empresa e filiais separa configuração da empresa de inclusão de filiais. Depósitos exibem a unidade de vínculo, obrigatória e imutável.
+
+
+## Consumo real e empenho por etapa — migration 015
+
+Com o host parado, aplicar pelo fluxo local de migrations. Ordens e versões anteriores mantêm modelo 1; apenas seus vínculos de insumo recebem a sequência final para preservar o comportamento. Nenhum saldo, movimento ou apontamento existente é reescrito. Novo roteiro salvo usa modelo 2; copiar versões antigas para configurar a etapa de consumo. Empenhar/liberar utiliza gestão de produção já concedida explicitamente; não há promoção de permissões ou criação de materiais na migration. Revisar o [manual de produção](../validacao/producao.md) antes da validação humana.

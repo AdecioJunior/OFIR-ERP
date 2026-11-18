@@ -1,0 +1,48 @@
+@page "/reservas"
+@model Ofir.Web.Pages.ReservasModel
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]=Model.Title;}
+<div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Estoque</span><h1>@Model.Title</h1>
+@if(Model.Acao is null){<p>Reservas manuais vinculadas ao seu usuário nesta unidade.</p>}</div>
+@if(Model.Acao is null && Model.Scope!.CanReserveStock){<a class="primary-action" asp-page="/Reservas" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-acao="reservar">+ Nova reserva</a>}
+</div>
+@if(Model.Message is not null){<p role="status">@Model.Message</p>}
+<div asp-validation-summary="All" role="alert"></div>
+@if(Model.Acao is not null){
+@if(Model.Uncertain){<div role="alert"><h2>Confirmação pendente</h2><p>O resultado pode ter sido confirmado. Reenvie a mesma operação; os dados e a chave foram preservados para evitar duplicidade.</p></div>}
+else if(Model.Reservation is not null){<div class="detail-panel"><h2>@Model.Reservation.Referencia</h2><p>@Model.Reservation.Produto · @Model.Reservation.Deposito · Lote @Model.Reservation.Lote · Endereço @Model.Reservation.Endereco</p><p>Restante da sua reserva: <strong>@Model.Reservation.Pendente.ToString("0.######") @Model.Reservation.Unidade</strong></p></div>}
+@if(Model.Uncertain || Model.Acao=="reservar" || Model.Reservation!.Pendente>0){
+<form method="post" asp-page-handler="Confirm" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-acao="@Model.Acao" asp-route-id="@Model.Id" asp-route-pagina="@Model.Pagina" id="stock-movement" class="action-form">
+<input type="hidden" asp-for="Input.OperationId"/>
+@if(Model.Uncertain){
+<input type="hidden" asp-for="Input.Reference"/><input type="hidden" asp-for="Input.DepositoId"/><input type="hidden" asp-for="Input.ProdutoId"/><input type="hidden" asp-for="Input.LoteId"/><input type="hidden" asp-for="Input.EnderecoId"/><input type="hidden" asp-for="Input.Quantity"/><input type="hidden" asp-for="Input.Reason"/>
+}else{
+@if(Model.Acao=="reservar"){
+<label asp-for="Input.Reference">Referência operacional</label><input asp-for="Input.Reference" maxlength="80" required/><p class="hint">Use uma referência de trabalho, sem dados pessoais desnecessários. Esta é uma reserva manual.</p>
+<label asp-for="Input.ProdutoId">Produto · unidade base</label><select asp-for="Input.ProdutoId" required><option value="">Selecione</option>@foreach(var row in Model.Options.Products){<option value="@row.Id">@row.Label · @row.Unidade</option>}</select>
+<label asp-for="Input.LoteId">Lote</label><select asp-for="Input.LoteId"><option value="">Automático (sem controle)</option>@foreach(var row in Model.Options.Lots){<option value="@row.Id" data-parent-id="@row.ParentId">@row.Label</option>}</select>
+<label asp-for="Input.DepositoId">Depósito</label><select asp-for="Input.DepositoId" required><option value="">Selecione</option>@foreach(var row in Model.Options.Depots){<option value="@row.Id">@row.Label</option>}</select>
+<label asp-for="Input.EnderecoId">Endereço</label><select asp-for="Input.EnderecoId"><option value="">Automático (sem controle)</option>@foreach(var row in Model.Options.Addresses){<option value="@row.Id" data-parent-id="@row.ParentId">@row.Label</option>}</select>
+}
+<label asp-for="Input.Quantity">Quantidade na unidade base</label><input asp-for="Input.Quantity" type="number" step="0.000001" min="0.000001" required/>
+<label asp-for="Input.Reason">Motivo</label><input asp-for="Input.Reason" maxlength="300" required/>
+}
+<div class="movement-actions"><button type="submit">@(Model.Uncertain?"Reenviar a mesma operação":"Confirmar")</button>
+@if(!Model.Uncertain){<a asp-page="/Reservas" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-pagina="@Model.Pagina">Cancelar e voltar à consulta</a>}</div>
+</form>
+}else{<p>Esta reserva não possui quantidade pendente.</p><a asp-page="/Reservas" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">Voltar às reservas</a>}
+@if(Model.Acao=="reservar" && !Model.Uncertain){<script src="/js/stock-movement.js" asp-append-version="true"></script>}
+}else{
+<div class="table-wrap"><table><thead><tr><th>Referência</th><th>Produto</th><th>Depósito</th><th>Lote / endereço</th><th>Unidade</th><th>Reservada</th><th>Consumida</th><th>Liberada</th><th>Restante</th><th>Ações</th></tr></thead><tbody>
+@foreach(var row in Model.Rows.Rows){<tr><td>@row.Referencia</td><td>@row.Produto</td><td>@row.Deposito</td><td>@row.Lote / @row.Endereco</td><td>@row.Unidade</td><td>@row.Quantidade.ToString("0.######")</td><td>@row.Consumida.ToString("0.######")</td><td>@row.Liberada.ToString("0.######")</td><td>@row.Pendente.ToString("0.######")</td><td><div class="row-actions">
+@if(Model.Scope!.CanReserveStock && row.Pendente>0){
+@if(Model.Scope.CanMoveStock){<a asp-page="/Reservas" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-acao="consumir" asp-route-id="@row.Id" asp-route-pagina="@Model.Pagina">Consumir</a>}
+<a asp-page="/Reservas" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-acao="liberar" asp-route-id="@row.Id" asp-route-pagina="@Model.Pagina">Liberar</a>
+}else{<span>—</span>}
+</div></td></tr>}
+</tbody></table></div>
+@if(Model.Rows.Rows.Count==0){<div class="empty-state"><h2>Nenhuma reserva encontrada</h2><p>Suas reservas nesta unidade aparecerão aqui.</p></div>}
+<nav class="stock-pagination" aria-label="Páginas de reservas">
+@if(Model.Pagina>1){<a asp-page="/Reservas" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-pagina="@(Model.Pagina-1)">Anterior</a>}<span>Página @Model.Pagina</span>
+@if(Model.Rows.HasMore){<a asp-page="/Reservas" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-pagina="@(Model.Pagina+1)">Próxima</a>}
+</nav>
+}
