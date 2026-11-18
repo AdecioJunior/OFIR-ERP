@@ -15,6 +15,7 @@ Consulte apenas os assuntos envolvidos na tarefa. Estoque e o primeiro fluxo de 
 | Telas, Blazor, MudBlazor e terminais da fábrica | [Interface](arquitetura/interface.md) |
 | Organização de empresas, matriz, filiais e unidades | [Empresas e filiais — levantamento](dominio/empresas-e-filiais.md) |
 | Fases, roteiros, postos e terceirização na produção | [Produção — definições e pendências](dominio/producao.md) |
+| Demandas, calendários, tempos e capacidade prevista do PCP | [PCP — desenho planejado](dominio/pcp.md) e [Sprint 07](planejamento/sprints/07-pcp-basico.md) |
 | Manter empresa/filiais, unidades, produtos, depósitos, endereços e lotes | [Cadastros persistentes](dominio/cadastros.md) |
 | Saldos, reservas, baixas, estornos e genealogia | [Estoque](dominio/estoque.md) |
 | Autenticação, permissões, empresas e auditoria | [Segurança](arquitetura/seguranca.md) |

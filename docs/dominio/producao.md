@@ -1,5 +1,7 @@
 # Produção — Fases, Roteiros e Postos
 
+Evolução planejada em 18/11/2026: primeira fatia do ERP-101 organizada na [Sprint 07](../planejamento/sprints/07-pcp-basico.md), com [desenho de PCP](pcp.md). Carteira, calendário, tempos e carga diária ainda não estão implementados e não mudam as regras de execução vigentes abaixo.
+
 ## Fluxo vigente autorizado — 17/11/2026
 
 Esta decisão substitui, para novas versões com fases configuradas (modelo 3), as regras anteriores de liberação sem empenho, ausência de perdas e entrada sempre disponível. As seções datadas abaixo registram a evolução e a compatibilidade dos modelos anteriores. Implementação local em validação; aceite humano permanece pendente.

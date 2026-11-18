@@ -2,6 +2,8 @@
 
 ## Estado consolidado — 18/11/2026
 
+Sprint 07 organizada a pedido do usuário em 18/11: primeira fatia do ERP-101, carteira manual de demandas, calendários, tempos versionados, carga diária e liberação vinculada à OP. [Escopo/histórias](sprints/07-pcp-basico.md) e [regras planejadas](../dominio/pcp.md). Estado planejado; implementação ainda não iniciada. Programação automática com capacidade finita e MRP temporal seguem posteriores, sem datas comprometidas.
+
 Sprint 06: preparação técnica para demonstração concluída localmente em 18/11. O usuário informou que a empresa avaliará a proposta em fevereiro e delegou o fechamento técnico sem cenário de piloto definido. Candidato reproduzido `0.1.0-demo.1`, 27/27 testes, recuperação reconciliada, diagnóstico/drenagem e ensaios sintéticos aprovados. [Estado e evidências](sprints/06-piloto.md). Metas e aceite industrial seguem posteriores à avaliação, preservando a pendência de RPO.
 
 Em 18/11, o usuário autorizou iniciar a [Sprint 05](sprints/05-resiliencia.md), agora implementada localmente e em validação. Estado e evidências estão nessa fonte. Sprints anteriores, integração e aceite humano continuam pendentes; não há liberação do piloto.
@@ -38,6 +40,7 @@ Em 16/11/2026, o usuário solicitou evolução do cadastro de lote e confirmou i
 | 04 | Apontamento completo com produção e genealogia | Contratos de estoque da 03 | [Produção](sprints/04-producao.md) |
 | 05 | Entrega durável e resiliência do fluxo | Fluxo completo da 04 | [Integrações e resiliência](sprints/05-resiliencia.md) |
 | 06 | Homologação e preparação do piloto | Evidências das anteriores | [Piloto](sprints/06-piloto.md) |
+| 07 | Carteira de produção e base de capacidade — ERP-101 | Fluxo de produção/estoque existente | [PCP básico — planejada](sprints/07-pcp-basico.md) |
 
 A descoberta da Sprint 01 pode alterar as seguintes: rede incompatível com Blazor Server ou necessidade real de offline exige rever escopo e estimativas antes de continuar a interface. A segurança e os testes acompanham as entregas; a última sprint reúne a evidência operacional.
 
@@ -55,11 +58,11 @@ Para branches, commits e fechamento, consultar [Versionamento por sprint](versio
 
 ## Backlog Posterior ao Piloto
 
-Ordem candidata, sujeita ao levantamento com a fábrica. Esses itens não estão comprometidos nas seis sprints e precisam ser refinados antes de receber datas.
+Ordem candidata, sujeita ao levantamento com a fábrica. Esses itens não foram comprometidos nas seis sprints iniciais. A primeira fatia do ERP-101 foi selecionada para a Sprint 07; as demais continuam exigindo refinamento antes de receber escopo/datas.
 
 | ID | Épico | Refinamento necessário |
 | --- | --- | --- |
-| ERP-101 | PCP ampliado | Roteiros, capacidade, calendário, sequenciamento, MRP e replanejamento |
+| ERP-101 | PCP ampliado | Primeira fatia na [Sprint 07](sprints/07-pcp-basico.md): carteira, calendário, tempos e carga diária; sequenciamento automático, MRP temporal e replanejamento posteriores. [Domínio planejado](../dominio/pcp.md) |
 | ERP-102 | Qualidade completa | Planos de inspeção, amostragem, não conformidade e destinação |
 | ERP-103 | Compras e suprimentos | Requisição, cotação, pedido, aprovação e recebimento |
 | ERP-104 | Financeiro | Contas a pagar/receber, caixa, conciliação, centros de custo e regras de integração; [levantamento financeiro gerencial](financeiro-gerencial.md) inclui resultados, orçamento, forecast e painel |
