@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -37,6 +37,14 @@ jobs:
           if (@($vulnerabilities | Where-Object { $null -ne $_ }).Count) { throw 'Dependência vulnerável exige avaliação e correção.' }
       - name: Compilar
         run: dotnet build Ofir.sln -c Release --no-restore
+      - name: Preparar e verificar candidato de demonstração
+        shell: pwsh
+        run: |
+          ./scripts/Publish-Candidate.ps1
+          $candidate=(Get-ChildItem output/candidates -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+          ./scripts/Verify-Candidate.ps1 -Candidate $candidate
+          "OFIR_TEST_WEB_DIRECTORY=$candidate/web" >> $env:GITHUB_ENV
+          "OFIR_TEST_CANDIDATE_ROOT=$candidate" >> $env:GITHUB_ENV
       - name: Verificar migrations e arquitetura
         shell: pwsh
         run: ./scripts/Test-Local.ps1
@@ -45,6 +53,17 @@ jobs:
         run: |
           ./scripts/Migrate-Local.ps1
           ./scripts/Test-Recovery.ps1 -PostgresBin /usr/lib/postgresql/18/bin
+      - name: Qualificar o pacote em banco descartável
+        shell: pwsh
+        run: ./scripts/Invoke-Qualification.ps1 -Candidate $env:OFIR_TEST_CANDIDATE_ROOT
+      - name: Conservar somente candidato e evidência sintética
+        uses: actions/upload-artifact@v4
+        with:
+          name: ofir-demonstracao
+          path: |
+            output/candidates/*.zip
+            output/sprint06/qualification.json
+          retention-days: 7
       - name: Parar instância de testes
         if: always()
         shell: pwsh

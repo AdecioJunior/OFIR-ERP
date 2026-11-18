@@ -14,8 +14,8 @@ internal static class AccessHttpChecks
         var root=new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName,"Ofir.sln"))) root=root.Parent;
         Assert.NotNull(root);
-        var web=Path.Combine(root.FullName,"src","Ofir.Web");
-        var dll=Path.Combine(web,"bin","Release","net10.0","Ofir.Web.dll");
+        var web=TestWebArtifact.Resolve(root.FullName);
+        var dll=TestWebArtifact.AssemblyPath(web);
         Assert.True(File.Exists(dll),"Compile a solução em Release antes dos testes HTTP.");
         using var listener=new TcpListener(IPAddress.Loopback,0);
         listener.Start();
@@ -27,6 +27,7 @@ internal static class AccessHttpChecks
         start.Environment["ASPNETCORE_ENVIRONMENT"]="Development";
         start.Environment["Integration__Enabled"]="false";
         start.Environment["Outbox__Enabled"]="false";
+        start.Environment["Operations__Enabled"]="false";
         start.Environment["ConnectionStrings__Ofir"]=appConnection;
         // Evita persistir chaves de teste fora do workspace.
         var keys=Path.Combine(root.FullName,".local","http-test-keys");

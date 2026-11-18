@@ -26,14 +26,15 @@ internal static class Sprint5HttpChecks
     internal static async Task VerifyAsync(NpgsqlConnection owner,NpgsqlDataSource source,ClaimsPrincipal actor,Guid company,Guid branch,string subject,ReportInput prior)
     {
         var root=new DirectoryInfo(AppContext.BaseDirectory);while(root is not null&&!File.Exists(Path.Combine(root.FullName,"Ofir.sln")))root=root.Parent;Assert.NotNull(root);
-        var web=Path.Combine(root.FullName,"src","Ofir.Web");using var rsa=RSA.Create(2048);var address=$"http://127.0.0.1:{Port()}";
+        var web=TestWebArtifact.Resolve(root.FullName);using var rsa=RSA.Create(2048);var address=$"http://127.0.0.1:{Port()}";
         var start=new ProcessStartInfo("dotnet"){WorkingDirectory=web,UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
-        start.ArgumentList.Add(Path.Combine(web,"bin","Release","net10.0","Ofir.Web.dll"));start.ArgumentList.Add("--urls");start.ArgumentList.Add(address);
+        start.ArgumentList.Add(TestWebArtifact.AssemblyPath(web));start.ArgumentList.Add("--urls");start.ArgumentList.Add(address);
         // NpgsqlDataSource.ConnectionString deliberately omits secrets after use; reuse the protected environment and replace only the test database.
         var testConnection=new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("ConnectionStrings__Ofir")!){Database=owner.Database,Pooling=false};
         start.Environment["ConnectionStrings__Ofir"]=testConnection.ConnectionString;
         start.Environment["ASPNETCORE_ENVIRONMENT"]="Development";start.Environment["DataProtection__KeysPath"]=Path.Combine(root.FullName,".local","http-test-keys");
         start.Environment["Logging__EventLog__LogLevel__Default"]="None";start.Environment["Outbox__Enabled"]="false";
+        start.Environment["Operations__Enabled"]="false";
         start.Environment["Integration__Enabled"]="true";start.Environment["Integration__Issuer"]="https://ofir.local/issuer";start.Environment["Integration__Audience"]="ofir-production";
         start.Environment["Integration__DevelopmentPublicKeyPem"]=rsa.ExportSubjectPublicKeyInfoPem();
         using var process=Process.Start(start)!;var stdout=process.StandardOutput.ReadToEndAsync();var stderr=process.StandardError.ReadToEndAsync();

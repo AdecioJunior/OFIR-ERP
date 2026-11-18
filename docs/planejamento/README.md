@@ -2,6 +2,8 @@
 
 ## Estado consolidado — 18/11/2026
 
+Sprint 06 iniciada por autorização do usuário em 18/11. Durante a execução, ele informou que a empresa avaliará a proposta em fevereiro e delegou o fechamento técnico sem cenário de piloto definido. Foco: versão preparada para demonstração/avaliação, com pacote, recuperação, diagnóstico e ensaios sintéticos. [Estado e evidências](sprints/06-piloto.md). Metas e aceite industrial seguem posteriores à avaliação, preservando a pendência de RPO.
+
 Em 18/11, o usuário autorizou iniciar a [Sprint 05](sprints/05-resiliencia.md), agora implementada localmente e em validação. Estado e evidências estão nessa fonte. Sprints anteriores, integração e aceite humano continuam pendentes; não há liberação do piloto.
 
 Continuidade Foundry de 18/11: políticas de dados configuráveis na matriz e pesquisas paginadas de seletores/produção entregues localmente, com testes e verificação visual. Usuário assumiu provisoriamente as definições junto ao cliente; prazos/fundamentos e perda aceitável de dados permanecem pendentes. Ver [matriz Foundry](alinhamento-foundry.md). Essa adequação antecedeu a autorização funcional da Sprint 05, sem fechar seu aceite.

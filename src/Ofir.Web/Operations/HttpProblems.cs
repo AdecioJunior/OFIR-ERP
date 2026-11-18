@@ -14,6 +14,7 @@ public static class HttpProblems
 
     public static (int Status, string Code, string Detail) Classify(Exception error) => error switch
     {
+        ApplicationDrainingException => (503,"APPLICATION_DRAINING","O sistema está encerrando o atendimento. Preserve os dados e a chave para conferir o resultado ao retornar."),
         BadHttpRequestException => (400,"INPUT_INVALID","Confira o formato da solicitação e a chave da operação."),
         AccessDeniedException => (403, "ACCESS_DENIED", "Você não possui acesso a esta operação ou recurso."),
         CatalogValidationException validation => (422, "BUSINESS_VALIDATION", validation.Message),

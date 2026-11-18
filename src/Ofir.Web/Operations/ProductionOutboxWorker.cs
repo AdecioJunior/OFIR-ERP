@@ -3,7 +3,7 @@ using Ofir.Infrastructure;
 
 namespace Ofir.Web.Operations;
 
-public sealed class ProductionOutboxWorker(ProductionOutboxService outbox,IProductionEventReceiver receiver,OutboxSettings settings,ILogger<ProductionOutboxWorker> logger):BackgroundService
+public sealed class ProductionOutboxWorker(ProductionOutboxService outbox,IProductionEventReceiver receiver,OutboxSettings settings,ILogger<ProductionOutboxWorker> logger,ApplicationAvailability availability):BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -15,6 +15,7 @@ public sealed class ProductionOutboxWorker(ProductionOutboxService outbox,IProdu
             {
                 for(var count=0;count<20&&!stoppingToken.IsCancellationRequested;count++)
                 {
+                    if(availability.IsDraining)break;
                     var message=await outbox.ClaimAsync(settings,stoppingToken);if(message is null)break;
                     var watch=System.Diagnostics.Stopwatch.StartNew();var success=false;
                     try

@@ -1,5 +1,7 @@
 # Diagnóstico e contratos internos — 17/11/2026
 
+Sprint 06: prontidão verifica schema/credencial e drenagem; diagnóstico operacional agrega métricas, pool, circuitos, locks e outbox, com chave própria e acesso somente loopback (HTTPS fora de Development). Drenagem impede novos casos sem interromper os já admitidos, inclusive em circuitos existentes. Procedimento, formato, limites e alertas em [demonstração e qualificação](../operacao/demonstracao-e-qualificacao.md). As referências abaixo à ausência de exportador descrevem a etapa anterior: há snapshot local protegido, ainda sem coleta/alerta externo configurado.
+
 O startup valida formato, campos essenciais, timeouts finitos e desativação de parâmetros/detalhes sensíveis da conexão. Configuração inválida encerra com código 78 e diagnóstico `OFIR_CONFIG_INVALID`, sem reproduzir credenciais. Isso não testa a disponibilidade do banco: `/health/live` verifica processo; `/health/ready` verifica a dependência e retorna 503 se indisponível.
 
 As requisições recebem `X-Request-Id` UUID; valor recebido fora do formato é substituído. O mesmo ID segue escopo assíncrono e auditoria das transações. Não é chave de idempotência nem credencial. A chave do comando continua independente e precisa ser preservada em reenvios.

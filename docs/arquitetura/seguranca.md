@@ -1,5 +1,7 @@
 # Segurança, Empresas e Auditoria
 
+Sprint 06: diagnóstico/drenagem/stop operacional exigem chave exclusiva de máquina em header, conexão loopback e HTTPS fora de Development; não aceitam sessão do usuário ou perfil JWT como alternativa. Snapshot é agregado, sem nomes/IDs/payloads. Chave fica fora do Git e não integra o candidato; desativado por padrão. Migration 022 concede apenas SELECT no journal DbUp para prontidão de schema, sem DML/DDL. [Contrato operacional](../operacao/demonstracao-e-qualificacao.md).
+
 Integração de produção da Sprint 05: bearer RS256/OIDC separado da sessão por cookie, perfis explícitos por empresa/unidade, permissões atuais e responsabilidade da fase revalidadas antes de comando/replay. Gestão exige `integracoes.gerir`; revogação e troca de senha interrompem acessos. Configuração, modo local e limites em [integrações e recuperação](integracoes-e-resiliencia.md#api-e-identidade-de-integração).
 
 Recebimentos 1:N (17/11/2026): consulta/lista/detalhes exigem `estoque.consultar`; inclusão, manipulação da lista, conferência e confirmação exigem `estoque.movimentar` na unidade. O servidor limita a 100 itens e valida a posição completa, fornecedor e depósito padrão, inclusive antes de devolver replay. FKs compostas impedem vínculos de outra unidade/empresa. POSTs têm antiforgery; o retorno à OP aceita somente URL local. Estorno mantém `estoque.estornar` e as validações do movimento proprietário. Cabeçalho/itens são imutáveis; não há concessão de acesso ou reagrupamento de dados anteriores.

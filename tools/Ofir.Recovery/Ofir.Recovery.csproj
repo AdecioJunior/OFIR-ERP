@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup><PackageReference Include="Npgsql" /><PackageReference Include="Dapper" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../src/Ofir.Infrastructure/Ofir.Infrastructure.csproj" /></ItemGroup>
 </Project>

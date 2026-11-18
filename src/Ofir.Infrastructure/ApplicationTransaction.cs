@@ -16,7 +16,7 @@ public sealed record AuditMetadata(Guid? TargetId = null, long? Version = null, 
     Guid? ParentId = null, bool? Controlled = null, bool? GrantAccess = null, string[]? Permissions = null, bool? GrantAdministration = null,
     Guid? OperationId = null,string[]? PartnerRoles=null,string? ProductType=null,Guid? TargetBranchId=null);
 
-public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<ApplicationTransaction>? logger=null)
+public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<ApplicationTransaction>? logger=null,ApplicationAvailability? availability=null)
 {
     public async Task<OperationReceipt?> ReadConfirmedAsync(ClaimsPrincipal actor,Guid company,Guid branch,string[] permissions,string operation,Guid key,
         Func<DbSession,CancellationToken,Task> authorizeResource,Func<DbSession,Guid,CancellationToken,Task<Guid>> authorizeResult,CancellationToken ct)
@@ -57,6 +57,7 @@ public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<Appli
     private async Task<T> ExecuteCoreAsync<T>(ClaimsPrincipal actor, Guid company, Guid branch, string permission,
         string operation, Func<DbSession,CancellationToken,Task<T>> action, CancellationToken cancellationToken, AuditMetadata? auditData,IdempotentOperation? idempotency,string[]? additionalPermissions=null)
     {
+        using var admission=availability?.Enter();
         var correlation=OperationCorrelation.Current??Guid.NewGuid();
         var timer=Stopwatch.StartNew();
         var success=false;

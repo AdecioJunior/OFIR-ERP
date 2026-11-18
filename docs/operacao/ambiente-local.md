@@ -1,5 +1,7 @@
 # Executar o OFIR Localmente
 
+Sprint 06 acrescenta candidato versionado, qualificação descartável, diagnóstico e drenagem: [procedimento de demonstração](demonstracao-e-qualificacao.md). Migration 022 permite ler o journal DbUp para prontidão de versão, mantendo sua escrita proibida ao runtime. Não há nova concessão de permissão de usuário. Ensaio de recuperação passa a reconciliar físico/reservado/bloqueado, sem ajustar saldos.
+
 ## Simulador da Sprint 05
 
 `scripts/Integration-Simulator.ps1 -Action Init` cria chaves exclusivas e protegidas do simulador local, sem sobrescrever as existentes. Reiniciar carrega só a chave pública no host Development. Acessos precisam ser autorizados em Administração → Acessos de integração; o script `-Action Token -Subject <identificador técnico>` salva um token local de cinco minutos sem exibi-lo. Consultar/Apontar/Status exigem contexto explícito; Apontar usa arquivo JSON e o UUID original, sem repetição automática. [Contrato e configuração](../arquitetura/integracoes-e-resiliencia.md).

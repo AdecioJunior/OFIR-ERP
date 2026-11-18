@@ -1,5 +1,7 @@
 # Dados, Transações e Idempotência
 
+Sprint 06: casos transacionais usam admissão compartilhada de drenagem antes de iniciar; casos já admitidos preservam seu limite de vida, autorização e protocolo idempotente. Recuperação tem projeção operacional somente leitura `RecoveryReconciliation`, comparando agregados dos contratos proprietários de estoque/movimentos, reservas/empenhos e qualidade; retorna somente contagens de divergência e nunca repara dados. [Operação e limites](../operacao/demonstracao-e-qualificacao.md).
+
 A Sprint 05 adiciona leitura autorizada de comprovante da mesma chave, sem inserção de operação, e entrega por reivindicação temporária com retentativas limitadas. A API reutiliza as transações de produção, revalidando perfil e autorização antes de replay. Outbox original e eventos permanecem imutáveis; tentativas/recebimentos são separados. Contratos em [integrações e recuperação](integracoes-e-resiliencia.md).
 
 ## Recebimento 1:N — migration 018

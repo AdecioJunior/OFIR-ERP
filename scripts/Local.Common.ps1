@@ -13,6 +13,8 @@ function Set-OfirEnvironment {
     $env:OFIR_MIGRATION_CONNECTION = $prefix + 'Database=ofir_dev;Username=ofir_migrator;Password=' + $settings.MigrationPassword
     $env:OFIR_TEST_ADMIN_CONNECTION = $prefix + 'Database=postgres;Username=ofir_admin;Password=' + $settings.AdminPassword
     $env:OFIR_TEST_MIGRATION_CONNECTION = $env:OFIR_MIGRATION_CONNECTION
+    $operationsKey=Join-Path $OfirLocal 'operations.key'
+    if(Test-Path -LiteralPath $operationsKey){$env:Operations__Enabled='true';$env:Operations__Key=[IO.File]::ReadAllText($operationsKey)}
     $simulatorPublicKey=Join-Path $OfirLocal 'integration-simulator/public.pem'
     if(Test-Path -LiteralPath $simulatorPublicKey){
         $env:Integration__Enabled='true'

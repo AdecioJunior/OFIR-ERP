@@ -1,5 +1,13 @@
 # Privacidade e evolução para LGPD
 
+## Evidência técnica de demonstração — Sprint 06
+
+Pacotes contêm somente software/manifestos; segredos, proteção de sessão, certificados e dados do banco são externos. Ensaios de carga usam apenas nomes/IDs/documentos sintéticos em banco descartável; relatório público local agrega resultados, características de hardware sem nome da máquina/conta e versões técnicas. Logs e chaves ficam em .local protegida. CI, se executada, conserva somente pacote e evidência sintética por sete dias; isso não define retenção de dados pessoais ou backups do cliente.
+
+Snapshot operacional mostra totais/histogramas de processo/banco, sem SQL/parametrização/IDs de pessoa, unidade, evento ou pedido; pool tem nome constante. Métricas têm limite de séries e vida do processo, não constituem auditoria de pessoas. Alertas JSONL locais guardam instante, ID efêmero da instância, códigos e estado técnico; não enviam mensagens a terceiros, não agenda coleta nem executa expurgo. Operação protegida por chave própria, loopback e HTTPS quando não Development. [Procedimento](../operacao/demonstracao-e-qualificacao.md).
+
+O usuário informou que a empresa avaliará a proposta em fevereiro e delegou o fechamento técnico da demonstração. Base legal, políticas acordadas com cliente, ambiente real, RPO/RTO e liberação com dados pessoais continuam posteriores. Nenhuma assinatura/aceite foi produzido em nome do cliente e nenhum dado foi destinado automaticamente.
+
 ## Perfis e recebimentos de integração — 18/11/2026
 
 Perfis relacionam conta, empresa/unidade, emissor, identificador técnico `sub`, descrição operacional, permissões, validade, revogação e versão da sessão. São dados vinculáveis à pessoa responsável, sujeitos à política de identidade/auditoria acordada com o cliente. Usar identificadores técnicos sem CPF/e-mail; não copiar JWT, chave privada ou credenciais em cadastro, auditoria, movimentos, logs ou listagens. Descrição e sujeito aparecem somente na administração autorizada da unidade. Auditoria registra IDs e origem API/UI, sem token ou payload de apontamento.

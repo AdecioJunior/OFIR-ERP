@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Ofir.Infrastructure/Ofir.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Ofir.Estoque/Ofir.Estoque.csproj" />
+    <ProjectReference Include="../../src/Ofir.Producao/Ofir.Producao.csproj" />
+  </ItemGroup>
+</Project>

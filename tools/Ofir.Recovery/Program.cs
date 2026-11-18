@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Dapper;
 using Npgsql;
+using Ofir.Infrastructure;
 
 // Ensaio local: nunca restaura sobre um banco existente nem libera tráfego.
 var connection = new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("OFIR_TEST_ADMIN_CONNECTION"));
@@ -27,12 +28,15 @@ var created = false;
 try
 {
     Dictionary<string, TableEvidence> expected;
+    RecoveryReconciliation expectedReconciliation;
     var backupTimer = Stopwatch.StartNew();
     await using (var snapshot = await source.BeginTransactionAsync(IsolationLevel.RepeatableRead))
     {
         await source.ExecuteAsync("SET TRANSACTION READ ONLY", transaction: snapshot);
         var snapshotId = await source.QuerySingleAsync<string>("SELECT pg_export_snapshot()", transaction: snapshot);
         expected = await Evidence(source, snapshot);
+        expectedReconciliation=await RecoveryReconciliation.ReadAsync(source,snapshot);
+        if(!expectedReconciliation.Consistent)throw new InvalidOperationException("O snapshot tem divergências de estoque/reserva/qualidade; requer revisão, sem ajuste automático.");
         await Native("pg_dump", ["--format=custom", "--no-owner", "--snapshot=" + snapshotId, "--file=" + dump, "--dbname=ofir_dev"]);
         await snapshot.CommitAsync();
     }
@@ -46,6 +50,8 @@ try
     {
         await restored.OpenAsync();
         var actual = await Evidence(restored, null);
+        var reconciliation=await RecoveryReconciliation.ReadAsync(restored,null);
+        if(!reconciliation.Consistent||reconciliation!=expectedReconciliation)throw new InvalidOperationException("Reconciliação da restauração divergente.");
         if (expected.Count != actual.Count || expected.Any(pair => !actual.TryGetValue(pair.Key, out var value) || value != pair.Value))
             throw new InvalidOperationException("Restauração divergiu das contagens ou assinaturas do snapshot.");
     }
@@ -54,7 +60,7 @@ try
     var dumpHash = Convert.ToHexString(await SHA256.HashDataAsync(dumpStream)).ToLowerInvariant();
     var report = new
     {
-        version = 1, source = "ofir_dev", capturedAt, verifiedAt = DateTimeOffset.UtcNow,
+        version = 2, source = "ofir_dev", capturedAt, verifiedAt = DateTimeOffset.UtcNow,reconciliation=expectedReconciliation,
         backupSeconds = backupTimer.Elapsed.TotalSeconds, restoreAndVerifySeconds = recoveryTimer.Elapsed.TotalSeconds,
         totalSeconds = total.Elapsed.TotalSeconds, tableCount = expected.Count, rowCount = expected.Values.Sum(x => x.Rows),
         dumpSha256 = dumpHash,

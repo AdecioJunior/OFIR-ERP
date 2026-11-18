@@ -1,6 +1,7 @@
 using Dapper;
 using Npgsql;
 using Ofir.Migrations;
+using Ofir.Infrastructure;
 
 namespace Ofir.Tests;
 [CollectionDefinition("PostgreSQL local",DisableParallelization=true)]
@@ -21,6 +22,14 @@ public sealed class ProductionIntegrationTests
             Assert.Equal(0,MigrationRunner.Upgrade(migrationConnection.ConnectionString));await using var owner=new NpgsqlConnection(migrationConnection.ConnectionString);await owner.OpenAsync();
             var appConnection=new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("ConnectionStrings__Ofir")!){Database=database,Pooling=false};await using var source=NpgsqlDataSource.Create(appConnection.ConnectionString);
             await ProductionChecks.VerifyAsync(owner,source);
+            Assert.True((await RecoveryReconciliation.ReadAsync(owner,null)).Consistent);
+            foreach(var field in new[]{"saldo_atual","saldo_reservado","saldo_bloqueado"}){
+                await using var corruption=await owner.BeginTransactionAsync();
+                // Identifiers are a closed test-only list; mutate a disposable row and always roll back.
+                await owner.ExecuteAsync($"UPDATE est.saldos_estoque SET {field}={field}+1 WHERE ctid=(SELECT ctid FROM est.saldos_estoque WHERE saldo_atual-saldo_reservado-saldo_bloqueado>1 LIMIT 1)",transaction:corruption);
+                Assert.False((await RecoveryReconciliation.ReadAsync(owner,corruption)).Consistent);await corruption.RollbackAsync();
+            }
+            Assert.True((await RecoveryReconciliation.ReadAsync(owner,null)).Consistent);
         }finally{await admin.ExecuteAsync($"DROP DATABASE {database} WITH (FORCE)");}
     }
 }

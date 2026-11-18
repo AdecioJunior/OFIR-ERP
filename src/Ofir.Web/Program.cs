@@ -20,9 +20,11 @@ if (builder.Configuration["DataProtection:KeysPath"] is { Length: >0 } keysPath)
 NpgsqlDataSource configuredDataSource;
 IntegrationAuthentication configuredIntegration;
 OutboxSettings outboxSettings;
+OperationsSettings operationsSettings;
 try {
     configuredIntegration=new IntegrationAuthentication(builder.Configuration,builder.Environment);
     outboxSettings=builder.Configuration.GetSection("Outbox").Get<OutboxSettings>()??new();outboxSettings.Validate();
+    operationsSettings=builder.Configuration.GetSection("Operations").Get<OperationsSettings>()??new();operationsSettings.Validate();
     configuredDataSource = HostConfiguration.CreateDataSource(builder.Configuration);
 }
 catch (InvalidOperationException)
@@ -38,6 +40,12 @@ await using var dataSource = configuredDataSource;
 using var integrationAuthentication=configuredIntegration;
 builder.Services.AddSingleton(integrationAuthentication);
 builder.Services.AddSingleton(outboxSettings);
+builder.Services.AddSingleton(operationsSettings);
+builder.Services.AddSingleton<ApplicationAvailability>();
+builder.Services.AddSingleton<OperationalMetrics>();
+builder.Services.AddSingleton<CircuitMetrics>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler>(s=>s.GetRequiredService<CircuitMetrics>());
+builder.Services.Configure<HostOptions>(o=>o.ShutdownTimeout=TimeSpan.FromSeconds(operationsSettings.ShutdownSeconds));
 builder.Services.AddSingleton(dataSource);
 builder.Services.AddSingleton<DatabaseProbe>();
 builder.Services.AddSingleton<AccessService>();
@@ -112,7 +120,16 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddMudServices();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 var app = builder.Build();
+var availability=app.Services.GetRequiredService<ApplicationAvailability>();
+var operationalMetrics=app.Services.GetRequiredService<OperationalMetrics>();
+app.Lifetime.ApplicationStopping.Register(availability.BeginDrain);
 app.UseMiddleware<RequestDiagnosticsMiddleware>();
+app.Use(async(context,next)=>{
+    if(availability.IsDraining&&!context.Request.Path.StartsWithSegments("/health")&&!context.Request.Path.StartsWithSegments("/ops")){
+        context.Response.Headers.RetryAfter="5";await HttpProblems.WriteAsync(context,503,"APPLICATION_DRAINING","Atendimento em encerramento. Preserve a chave e confira o resultado ao retornar.");return;
+    }
+    await next(context);
+});
 if (!app.Environment.IsDevelopment())
 {
     app.UseWhen(context => !HttpProblems.WantsJson(context),
@@ -145,10 +162,11 @@ app.MapGet("/api/v1/openapi.json", () => Results.File(Path.Combine(app.Environme
 app.MapGet("/health/live", () => Results.Ok(new { status = "alive" }));
 app.MapGet("/health/ready", async (DatabaseProbe probe, CancellationToken cancellationToken) =>
 {
-    try { return await probe.IsReadyAsync(cancellationToken) ? Results.Ok() : Results.StatusCode(503); }
+    try { return !availability.IsDraining&&await probe.IsReadyAsync(cancellationToken) ? Results.Ok() : Results.StatusCode(503); }
     catch (NpgsqlException) { return Results.StatusCode(503); }
     catch (TimeoutException) { return Results.StatusCode(503); }
 });
+OperationalEndpoints.Map(app,operationsSettings,availability,operationalMetrics,app.Services.GetRequiredService<CircuitMetrics>());
 app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 await app.RunAsync();

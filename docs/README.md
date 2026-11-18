@@ -7,6 +7,7 @@ Consulte apenas os assuntos envolvidos na tarefa. Estoque e o primeiro fluxo de 
 | Adequação ao Foundry e decisões da stack preservada | [Adequação](planejamento/alinhamento-foundry.md) e [ADR-001](adr/ADR-001-stack-e-perfil-foundry.md) |
 | Logs, métricas, configuração e contrato HTTP interno | [Diagnóstico e contratos](arquitetura/diagnostico-e-contratos.md) |
 | Worker de eventos, resultado incerto, API bearer e simulador | [Integrações e recuperação](arquitetura/integracoes-e-resiliencia.md) e [revisão](validacao/integracoes-e-resiliencia.md) |
+| Candidato de demonstração, carga, alertas, drenagem e decisão de uso real | [Operação da demonstração](operacao/demonstracao-e-qualificacao.md) e [roteiro/decisão](validacao/demonstracao-e-piloto.md) |
 | Medida de restauração e decisões de retenção | [Ensaio](operacao/ensaio-recuperacao.md) e [quadro de privacidade](validacao/decisoes-de-privacidade.md) |
 | Prioridades, sprints, dependências e estado das entregas | [Planejamento](planejamento/README.md) |
 | Stack, host, fronteiras entre módulos, eventos e outbox | [Visão geral](arquitetura/visao-geral.md) |

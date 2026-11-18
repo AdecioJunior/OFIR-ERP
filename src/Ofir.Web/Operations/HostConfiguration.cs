@@ -26,7 +26,7 @@ public static class HostConfiguration
             settings.Timeout <= 0 || settings.CommandTimeout <= 0 || settings.IncludeErrorDetail || settings.LogParameters)
             throw new InvalidOperationException("OFIR_CONFIG_INVALID: informe host, banco, usuário e timeouts finitos; detalhes sensíveis de SQL devem permanecer desativados.");
 
-        try { return NpgsqlDataSource.Create(settings.ConnectionString); }
+        try { return new NpgsqlDataSourceBuilder(settings.ConnectionString){Name="Ofir"}.Build(); }
         catch (ArgumentException) { throw new InvalidOperationException("OFIR_CONFIG_INVALID: configuração de conexão inválida."); }
     }
 }
