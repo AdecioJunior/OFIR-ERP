@@ -1,0 +1,32 @@
+@page "/privacidade"
+@using Ofir.Infrastructure
+@model Ofir.Web.Pages.PrivacidadeModel
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]="Privacidade e retenção";}
+<div class="page-intro"><span class="eyebrow">Administração · política da empresa</span><h1>Privacidade e retenção</h1><p>Registre o que foi definido com o cliente sobre o uso, a conservação e a destinação dos dados.</p></div>
+@if(Model.Message is {} message){<p role="status">@message</p>}
+<div asp-validation-summary="All" class="validation-summary-errors"></div>
+<section class="stock-card"><h2>Como esta configuração funciona</h2><p>Você pode preparar um rascunho por categoria e confirmar depois de combinar com o cliente. Ao salvar, sua conta fica registrada como responsável pela definição.</p><p><strong>Esta tela registra a política e seu histórico. Não agenda nem executa exclusões, anonimizações ou alterações de backups.</strong> Evite CPF, telefone e outros dados pessoais nos textos.</p><p>A perda aceitável de dados em uma recuperação continua pendente de definição. Prazo de retenção do backup e perda aceitável são decisões diferentes.</p></section>
+@if(Model.Categoria is null){
+<section><h2>Definições por categoria</h2><div class="table-wrap"><table><thead><tr><th>Categoria</th><th>Situação</th><th>Prazo ou critério</th><th>Responsável</th><th>Ação</th></tr></thead><tbody>
+@foreach(var category in PrivacyPolicyService.Categories){var row=Model.Rows.SingleOrDefault(p=>p.Category==category.Code);<tr><td>@category.Name</td><td>@(row is null?"A definir":row.Validated?"Confirmada com o cliente":"Rascunho")</td><td>@(row?.Days is {} days?$"{days} dias":string.IsNullOrWhiteSpace(row?.Criterion)?"Não definido":row.Criterion)</td><td>@(row?.Responsible??"Não registrado")</td><td><a asp-page="/Privacidade" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-categoria="@category.Code">@(row is null?"Criar definição":"Editar e consultar histórico")</a></td></tr>}
+</tbody></table></div></section>
+}else{
+<section><h2>@Model.CategoryName</h2><form method="post" asp-page-handler="Save" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-categoria="@Model.Categoria">
+<input asp-for="Input.Version" type="hidden"/>
+<label asp-for="Input.Purpose">Para que estes dados são necessários?</label><textarea asp-for="Input.Purpose" maxlength="500" rows="2"></textarea>
+<label asp-for="Input.Basis">Fundamento ou obrigação avaliada com o cliente</label><textarea asp-for="Input.Basis" maxlength="500" rows="2"></textarea>
+<label asp-for="Input.StartEvent">A partir de qual evento contar?</label><input asp-for="Input.StartEvent" maxlength="300" placeholder="Ex.: encerramento do vínculo ou da operação"/>
+<label asp-for="Input.Days">Prazo de retenção em dias, se definido</label><input asp-for="Input.Days" type="number" min="1" step="1"/><p class="hint">Deixe em branco enquanto o prazo estiver pendente. Não há prazo padrão.</p>
+<label asp-for="Input.Criterion">Critério, exceções ou impedimentos de destinação</label><textarea asp-for="Input.Criterion" maxlength="500" rows="3"></textarea>
+<label asp-for="Input.Disposition">Destinação prevista ao terminar o prazo ou critério</label><select asp-for="Input.Disposition">@foreach(var item in PrivacyPolicyService.Dispositions){<option value="@item.Code">@item.Name</option>}</select>
+<label asp-for="Input.ClientReference">Referência do acordo com o cliente</label><textarea asp-for="Input.ClientReference" maxlength="300" rows="2" placeholder="Ex.: referência interna da reunião ou decisão, sem documentos pessoais"></textarea>
+<label class="check"><input asp-for="Input.Validated"/>Confirmo que esta definição foi acordada com o cliente.</label>
+<p class="hint">Para confirmar, complete finalidade, fundamento, evento inicial, prazo ou critério e referência do acordo. Sem a confirmação, será salvo como rascunho.</p>
+<button type="submit">Salvar definição</button><a asp-page="/Privacidade" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">Voltar às categorias</a>
+</form></section>
+<section><h2>Histórico da definição</h2><p>Alterações anteriores permanecem disponíveis. Horários em UTC.</p>
+@foreach(var item in Model.History){var definition=System.Text.Json.JsonSerializer.Deserialize<PrivacyPolicyInput>(item.Definition)!;<details><summary>Versão @item.Version · @item.AtUtc.ToString("dd/MM/yyyy HH:mm") · @item.Executor · @(definition.Validated?"Confirmada":"Rascunho")</summary><dl><dt>Finalidade</dt><dd>@definition.Purpose</dd><dt>Fundamento</dt><dd>@definition.Basis</dd><dt>Início</dt><dd>@definition.StartEvent</dd><dt>Prazo em dias</dt><dd>@(definition.Days?.ToString()??"Não definido")</dd><dt>Critério</dt><dd>@definition.Criterion</dd><dt>Destinação</dt><dd>@PrivacyPolicyService.Dispositions.Single(d=>d.Code==definition.Disposition).Name</dd><dt>Referência do acordo</dt><dd>@definition.ClientReference</dd></dl></details>}
+@if(Model.History.Count==0){<p>Nenhuma definição registrada nesta categoria.</p>}
+<nav aria-label="Páginas do histórico"><span>Página @Model.Pagina</span>@if(Model.Pagina>1){<a asp-page="/Privacidade" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-categoria="@Model.Categoria" asp-route-pagina="@(Model.Pagina-1)">Anterior</a>}@if(Model.MoreHistory){<a asp-page="/Privacidade" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-categoria="@Model.Categoria" asp-route-pagina="@(Model.Pagina+1)">Próxima</a>}</nav>
+</section>
+}

@@ -8,7 +8,7 @@ namespace Ofir.Infrastructure;
 public sealed record AccessScope(Guid EmpresaId, Guid EstabelecimentoId, string Empresa, string Estabelecimento, string Tipo,
     bool CanConsultCatalogs, bool CanManageOrganization, bool CanManageAccess,bool CanConsultStock,bool CanMoveStock,
     bool CanReserveStock,bool CanReverseStock,bool CanDispatchStock,bool CanReceiveStock,bool CanResolveStock,
-    bool CanConsultProduction=false,bool CanManageProduction=false,bool CanReportProduction=false,bool CanReverseProduction=false);
+    bool CanConsultProduction=false,bool CanManageProduction=false,bool CanReportProduction=false,bool CanReverseProduction=false,bool CanManagePrivacy=false);
 public sealed record LocalUser(Guid Id, string Login, string Nome, string SenhaHash, bool Ativo, bool Bloqueado, bool TrocarSenha, long VersaoSessao);
 public sealed class AccessDeniedException : Exception;
 
@@ -74,7 +74,8 @@ public sealed class AccessService(NpgsqlDataSource source)
                 'producao.consultar'=ANY(a.permissoes) AS CanConsultProduction,
                 'producao.gerir'=ANY(a.permissoes) AS CanManageProduction,
                 'producao.apontar'=ANY(a.permissoes) AS CanReportProduction,
-                'producao.estornar'=ANY(a.permissoes) AS CanReverseProduction
+                'producao.estornar'=ANY(a.permissoes) AS CanReverseProduction,
+                (s.tipo='M' AND 'privacidade.gerir'=ANY(a.permissoes)) AS CanManagePrivacy
             FROM infra.acessos a JOIN infra.usuarios u ON u.id=a.usuario_id
             JOIN infra.empresas e ON e.id=a.empresa_id
             JOIN infra.estabelecimentos s ON s.empresa_id=a.empresa_id AND s.id=a.estabelecimento_id

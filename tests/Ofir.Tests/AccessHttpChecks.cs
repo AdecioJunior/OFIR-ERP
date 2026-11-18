@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
@@ -141,6 +141,7 @@ internal static class AccessHttpChecks
             await StockHttpChecks.VerifyAsync(owner,admin,person,company,branch,alternativeBranch,id);
             await ProductionHttpChecks.VerifyAsync(owner,admin,person,company,branch,alternativeBranch);
             await OperationalHttpChecks.VerifyLoginRateLimitAsync(person);
+            await PrivacyPolicyHttpChecks.VerifyAsync(owner,admin,person,company,branch);
         }
         catch(Exception error)
         {

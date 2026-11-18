@@ -1,4 +1,4 @@
-﻿using MudBlazor.Services;
+using MudBlazor.Services;
 using Npgsql;
 using Ofir.Infrastructure;
 using Ofir.Web.Components;
@@ -42,6 +42,7 @@ builder.Services.AddSingleton<StockReversalService>();
 builder.Services.AddSingleton<StockTransferService>();
 builder.Services.AddSingleton<StockLotQualityService>();
 builder.Services.AddSingleton<PartnerService>();
+builder.Services.AddSingleton<PrivacyPolicyService>();
 builder.Services.AddSingleton<UserAdministrationService>();
 builder.Services.AddSingleton<BranchAccessService>();
 builder.Services.AddSingleton<ProductionStockService>();

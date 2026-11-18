@@ -29,7 +29,7 @@ public class DatabaseTests
             Assert.Equal(0, MigrationRunner.Upgrade(migrationBuilder.ConnectionString));
             await using var migration = new NpgsqlConnection(migrationBuilder.ConnectionString);
             await migration.OpenAsync();
-            Assert.Equal(18, await migration.QuerySingleAsync<int>("SELECT count(*)::int FROM public.schemaversions"));
+            Assert.Equal(19, await migration.QuerySingleAsync<int>("SELECT count(*)::int FROM public.schemaversions"));
             Assert.Equal(6, await migration.QuerySingleAsync<int>(
                 "SELECT count(*)::int FROM information_schema.schemata WHERE schema_name IN ('infra','prod','est','qual','compras','fin')"));
             // O banco de teste é novo: o dono revoga os privilégios públicos antes de usar a conta runtime.
@@ -47,6 +47,7 @@ public class DatabaseTests
             Assert.Equal(PostgresErrorCodes.InsufficientPrivilege,companyInsert.SqlState);
             await VerifyAccessAsync(migration, dataSource);
             await CatalogChecks.VerifyAsync(migration, dataSource);
+            await PrivacyPolicyChecks.VerifyAsync(migration,dataSource);
             await ProductTypeChecks.VerifyAsync(migration,dataSource);
             await StockMovementChecks.VerifyAsync(migration,dataSource);
             await StockReservationChecks.VerifyAsync(migration,dataSource);
