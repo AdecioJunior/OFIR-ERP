@@ -25,6 +25,8 @@ internal static class AccessHttpChecks
         var start=new ProcessStartInfo("dotnet") { WorkingDirectory=web, UseShellExecute=false, CreateNoWindow=true, RedirectStandardOutput=true, RedirectStandardError=true };
         start.ArgumentList.Add(dll); start.ArgumentList.Add("--urls"); start.ArgumentList.Add(address);
         start.Environment["ASPNETCORE_ENVIRONMENT"]="Development";
+        start.Environment["Integration__Enabled"]="false";
+        start.Environment["Outbox__Enabled"]="false";
         start.Environment["ConnectionStrings__Ofir"]=appConnection;
         // Evita persistir chaves de teste fora do workspace.
         var keys=Path.Combine(root.FullName,".local","http-test-keys");

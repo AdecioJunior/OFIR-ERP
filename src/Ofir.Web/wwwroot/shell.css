@@ -261,3 +261,4 @@ progress { display:block; width:100%; height:18px; margin:12px 0; accent-color:v
  [data-material-review-results] details .table-wrap tbody td:nth-child(5)::before { content:"Não utilizável"; }
 }
 @media(max-width:700px) { .production-grid,.production-component { grid-template-columns:minmax(0,1fr); gap:0; } .production-component { padding:16px 0; border-bottom:1px solid var(--erp-line); } }
+.operation-recovery[hidden],.operation-recovery [hidden] { display:none!important; }

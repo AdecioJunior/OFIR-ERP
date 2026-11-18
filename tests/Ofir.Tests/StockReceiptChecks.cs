@@ -28,6 +28,9 @@ internal static class StockReceiptChecks
         Assert.Equal(before,await Snapshot());Assert.Equal(0,await ReceiptCount());
         var confirmed=await Task.WhenAll(receipts.ReceiveAsync(actor,company,branch,input,ct),receipts.ReceiveAsync(actor,company,branch,input,ct));Assert.Equal(confirmed[0],confirmed[1]);
         var id=confirmed[0];var detail=(await receipts.DetailsAsync(reader,company,branch,id,ct))!;
+        var recovery=new StockOperationStatusService(tx);
+        Assert.Equal(id,(await recovery.StatusAsync(actor,company,branch,"estoque.recebimento",input.OperationId,null,ct))!.ResultId);
+        await Assert.ThrowsAsync<AccessDeniedException>(()=>recovery.StatusAsync(reader,company,branch,"estoque.recebimento",input.OperationId,null,ct));
         Assert.Equal(10,detail.Items.Count);Assert.Equal(Enumerable.Range(1,10),detail.Items.Select(i=>i.Sequencia));Assert.Equal(10,detail.Receipt.Itens);
         Assert.Equal(10,detail.Items.Select(i=>i.MovimentoId).Distinct().Count());Assert.Equal(1,await ReceiptCount());
         Assert.Equal(10,await owner.QuerySingleAsync<int>("SELECT count(*)::int FROM est.recebimento_itens i JOIN est.entrada_origens o ON o.empresa_id=i.empresa_id AND o.movimento_id=i.movimento_id WHERE i.empresa_id=@Company AND i.recebimento_id=@Id AND o.fornecedor_id=@Supplier",new {Company=company,Id=id,Supplier=supplier}));
@@ -44,6 +47,7 @@ internal static class StockReceiptChecks
             CREATE TRIGGER test_fail_receipt AFTER INSERT ON est.recebimento_itens FOR EACH ROW EXECUTE FUNCTION est.test_fail_receipt();
             """);
         await Assert.ThrowsAsync<PostgresException>(()=>receipts.ReceiveAsync(actor,company,branch,failure,ct));Assert.Equal(before,await Snapshot());Assert.Equal(1,await ReceiptCount());
+        Assert.Null(await recovery.StatusAsync(actor,company,branch,"estoque.recebimento",failure.OperationId,null,ct));
         Assert.Equal(0,await owner.QuerySingleAsync<int>("SELECT count(*)::int FROM infra.operacoes_idempotentes WHERE empresa_id=@Company AND operacao_id=@Key",new {Company=company,Key=failure.OperationId}));
         await owner.ExecuteAsync("DROP TRIGGER test_fail_receipt ON est.recebimento_itens;DROP FUNCTION est.test_fail_receipt()");
         await receipts.ReceiveAsync(actor,company,branch,failure,ct);Assert.Equal(2,await ReceiptCount());

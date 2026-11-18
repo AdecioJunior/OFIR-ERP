@@ -9,7 +9,7 @@
 @if(Model.Message is not null){<p role="status">@Model.Message</p>}
 <div asp-validation-summary="All" role="alert"></div>
 @if(Model.Novo){
-@if(Model.Uncertain){<div role="alert"><h2>Confirmação pendente</h2><p>O recebimento pode ter sido registrado. Reenvie os mesmos dados para recuperar o resultado, sem criar outra entrada.</p></div>}
+@if(Model.Uncertain){<div role="alert" data-operation-uncertain><h2>Confirmação pendente</h2><p>A operação pode ter sido confirmada. Use Conferir resultado antes de reenviar. Preserve os mesmos dados e a mesma chave; não inicie outra operação equivalente.</p></div>}
 <form method="post" asp-page-handler="@(Model.Reviewing || Model.Uncertain?"Confirm":"Review")" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-novo="true" asp-route-produto="@Model.Produto" asp-route-deposito="@Model.Deposito" asp-route-returnUrl="@Model.ReturnUrl" class="receipt-editor" id="stock-receipt">
 <input type="hidden" asp-for="Input.OperationId"/>
 <input type="hidden" asp-for="EmpresaId"/><input type="hidden" asp-for="EstabelecimentoId"/><input type="hidden" asp-for="ReturnUrl"/><input type="hidden" asp-for="Produto"/><input type="hidden" asp-for="Deposito"/><input type="hidden" name="Novo" value="true"/>

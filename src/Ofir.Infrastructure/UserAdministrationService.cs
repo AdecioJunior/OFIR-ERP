@@ -17,7 +17,7 @@ public sealed class ManagedUser
 public sealed class UserAdministrationService(NpgsqlDataSource source, AccessService access, ApplicationTransaction transactions)
 {
     public static readonly IReadOnlyList<string> Permissions = Array.AsReadOnly(new[] {
-        "cadastros.consultar", "cadastros.gerir", "organizacao.gerir", "acessos.gerir", "privacidade.gerir", "estoque.consultar", "estoque.movimentar", "estoque.reservar", "estoque.estornar",
+        "cadastros.consultar", "cadastros.gerir", "organizacao.gerir", "acessos.gerir", "privacidade.gerir", "integracoes.gerir", "estoque.consultar", "estoque.movimentar", "estoque.reservar", "estoque.estornar",
         "estoque.expedir", "estoque.receber", "estoque.destinar", "estoque.qualidade", "producao.consultar", "producao.gerir", "producao.apontar", "producao.estornar"
     });
 

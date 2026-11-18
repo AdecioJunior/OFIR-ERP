@@ -44,8 +44,13 @@ internal static class StockReservationChecks
         await Assert.ThrowsAsync<AccessDeniedException>(()=>reservations.ListAsync(a,company,otherBranch,1,ct));
         var consume=Action(reservation,4);var consumption=await reservations.ConsumeAsync(a,company,branch,consume,ct);
         Assert.Equal(consumption,await reservations.ConsumeAsync(a,company,branch,consume,ct));
+        var recovery=new StockOperationStatusService(tx);
+        var consumptionReceipt=await recovery.StatusAsync(a,company,branch,"estoque.reserva.consumir",consume.OperationId,reservation,ct);
+        Assert.NotNull(consumptionReceipt);Assert.Equal(consumption,consumptionReceipt.ResultId);Assert.Equal(reservation,consumptionReceipt.ResourceId);
+        await Assert.ThrowsAsync<AccessDeniedException>(()=>recovery.StatusAsync(b,company,branch,"estoque.reserva.consumir",consume.OperationId,reservation,ct));
         var release=Action(reservation,3);await reservations.ReleaseAsync(a,company,branch,release,ct);
         await reservations.ReleaseAsync(a,company,branch,release,ct);
+        Assert.Equal(reservation,(await recovery.StatusAsync(a,company,branch,"estoque.reserva.liberar",release.OperationId,reservation,ct))!.ResourceId);
         Assert.Equal((16m,10m,6m),((await Balance()).Fisico,(await Balance()).Reservado,(await Balance()).Disponivel));
         await Assert.ThrowsAsync<StockInsufficientException>(()=>stock.MoveAsync(a,company,branch,new(Guid.NewGuid(),StockMovementType.Saida,position,7,"Não invadir reservas"),ct));
         var undo=Reverse(consumption,2);var compensation=await reversals.ReverseAsync(a,company,branch,undo,ct);
@@ -88,7 +93,10 @@ internal static class StockReservationChecks
         {
             await owner.ExecuteAsync("SELECT 1 FROM est.reservas WHERE id=@Id FOR UPDATE",new {Id=racing},gate);
             var first=TryActionAsync(true);var second=TryActionAsync(false);
-            await StockMovementChecks.WaitForBlockedAsync(owner,gate,2);
+            var blocked=StockMovementChecks.WaitForBlockedAsync(owner,gate,2);
+            var completed=await Task.WhenAny(blocked,first,second);
+            if(completed!=blocked){await completed;throw new InvalidOperationException("A ação de reserva terminou antes de aguardar o bloqueio do cenário concorrente.");}
+            await blocked;
             await gate.CommitAsync(ct);
             Assert.Single(await Task.WhenAll(first,second),success=>success);
         }

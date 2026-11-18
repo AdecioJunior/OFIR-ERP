@@ -45,6 +45,12 @@ internal static class StockMovementChecks
         var entryId=await stock.MoveAsync(actor,company,branch,entry,ct);
         Assert.Equal(entryId,await stock.MoveAsync(actor,company,branch,entry with { Quantity=10.000000m },ct));
         Assert.Equal(10m,await Balance()); Assert.Equal(1,await AuditCount(entry.OperationId));
+        var recovery=new StockOperationStatusService(transactions);
+        Assert.Equal(entryId,(await recovery.StatusAsync(actor,company,branch,"estoque.movimento",entry.OperationId,null,ct))!.ResultId);
+        Assert.Null(await recovery.StatusAsync(actor,company,branch,"estoque.movimento",Guid.NewGuid(),null,ct));
+        await Assert.ThrowsAsync<AccessDeniedException>(()=>recovery.StatusAsync(readOnly,company,branch,"estoque.movimento",entry.OperationId,null,ct));
+        await Assert.ThrowsAsync<AccessDeniedException>(()=>recovery.StatusAsync(actor,foreignCompany,foreignBranch,"estoque.movimento",entry.OperationId,null,ct));
+        Assert.Equal(1,await AuditCount(entry.OperationId));Assert.Equal(10m,await Balance());
         await Assert.ThrowsAsync<IdempotencyConflictException>(()=>stock.MoveAsync(actor,company,branch,entry with { Quantity=11m },ct));
         await Assert.ThrowsAsync<IdempotencyConflictException>(()=>stock.MoveAsync(actor,company,branch,entry with { Type=StockMovementType.Saida },ct));
         await Assert.ThrowsAsync<AccessDeniedException>(()=>stock.MoveAsync(readOnly,company,branch,entry,ct));
@@ -59,6 +65,7 @@ internal static class StockMovementChecks
         var insufficient=Input(StockMovementType.Saida,8);
         await Assert.ThrowsAsync<StockInsufficientException>(()=>stock.MoveAsync(actor,company,branch,insufficient,ct));
         Assert.Equal(0,await KeyCount(insufficient.OperationId)); Assert.Equal(0,await AuditCount(insufficient.OperationId));
+        Assert.Null(await recovery.StatusAsync(actor,company,branch,"estoque.movimento",insufficient.OperationId,null,ct));
         await stock.MoveAsync(actor,company,branch,Input(StockMovementType.Entrada,1),ct);
         await stock.MoveAsync(actor,company,branch,insufficient,ct); // Falha revertida permite repetir a mesma chave.
         Assert.Equal(0m,await Balance());

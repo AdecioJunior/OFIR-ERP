@@ -28,11 +28,13 @@ public static class LocalBootstrap
                 WHERE id=@Branch AND codigo='MATRIZ' AND nome='Matriz local — configurar';
             INSERT INTO infra.usuarios (id,login,nome,senha_hash)
                 VALUES (@User,'OFIR.ADMIN','Administrador local',@Hash) ON CONFLICT (id) DO NOTHING;
+            UPDATE infra.acessos SET permissoes=array_append(permissoes,'integracoes.gerir'),versao=versao+1
+                WHERE usuario_id=@User AND empresa_id=@Company AND estabelecimento_id=@Branch AND NOT 'integracoes.gerir'=ANY(permissoes);
             UPDATE infra.acessos SET permissoes=array_append(permissoes,'privacidade.gerir'),versao=versao+1
                 WHERE usuario_id=@User AND empresa_id=@Company AND estabelecimento_id=@Branch
                     AND NOT 'privacidade.gerir'=ANY(permissoes);
             INSERT INTO infra.acessos (usuario_id,empresa_id,estabelecimento_id,permissoes)
-                VALUES (@User,@Company,@Branch,ARRAY['cadastros.consultar','cadastros.gerir','organizacao.gerir','acessos.gerir','privacidade.gerir']) ON CONFLICT DO NOTHING;
+                VALUES (@User,@Company,@Branch,ARRAY['cadastros.consultar','cadastros.gerir','organizacao.gerir','acessos.gerir','privacidade.gerir','integracoes.gerir']) ON CONFLICT DO NOTHING;
             UPDATE infra.acessos SET permissoes=array_append(permissoes,'acessos.gerir'),versao=versao+1
                 WHERE usuario_id=@User AND empresa_id=@Company AND estabelecimento_id=@Branch
                     AND NOT 'acessos.gerir'=ANY(permissoes);

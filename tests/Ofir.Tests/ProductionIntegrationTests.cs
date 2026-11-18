@@ -3,6 +3,10 @@ using Npgsql;
 using Ofir.Migrations;
 
 namespace Ofir.Tests;
+[CollectionDefinition("PostgreSQL local",DisableParallelization=true)]
+public sealed class LocalPostgresCollection;
+
+[Collection("PostgreSQL local")]
 public sealed class ProductionIntegrationTests
 {
     [Fact]

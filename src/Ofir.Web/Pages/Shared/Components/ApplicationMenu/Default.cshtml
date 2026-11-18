@@ -44,8 +44,9 @@
 <a class="menu-link" aria-current="@Model.Current("/ProducaoCadastros","Posto")" asp-page="/ProducaoCadastros" asp-route-tipo="Posto" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Postos de trabalho</a>
 </div></details>
 }
-@if(Model.Scope?.CanManageOrganization==true || Model.Scope?.CanManageAccess==true || Model.Scope?.CanManagePrivacy==true){
-<details class="menu-group" data-menu-group="administracao" open="@(Model.Page is "/Organizacao" or "/Usuarios" or "/Privacidade")"><summary class="menu-heading">Administração</summary><div class="menu-children">
+@if(Model.Scope?.CanManageOrganization==true || Model.Scope?.CanManageAccess==true || Model.Scope?.CanManagePrivacy==true || Model.Scope?.CanManageIntegrations==true){
+<details class="menu-group" data-menu-group="administracao" open="@(Model.Page is "/Organizacao" or "/Usuarios" or "/Privacidade" or "/Integracoes" or "/IntegracaoAcessos")"><summary class="menu-heading">Administração</summary><div class="menu-children">
+@if(Model.Scope.CanManageIntegrations){<a class="menu-link" aria-current="@Model.Current("/Integracoes")" asp-page="/Integracoes" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Entregas da produção</a><a class="menu-link" aria-current="@Model.Current("/IntegracaoAcessos")" asp-page="/IntegracaoAcessos" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Acessos de integração</a>}
 @if(Model.Scope.CanManagePrivacy){<a class="menu-link" aria-current="@Model.Current("/Privacidade")" asp-page="/Privacidade" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Privacidade e retenção</a>}
 @if(Model.Scope.CanManageOrganization){<a class="menu-link" aria-current="@Model.Current("/Organizacao")" asp-page="/Organizacao" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Empresa e filiais</a>}
 @if(Model.Scope.CanManageAccess){<a class="menu-link" aria-current="@Model.Current("/Usuarios")" asp-page="/Usuarios" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Usuários e permissões</a>}

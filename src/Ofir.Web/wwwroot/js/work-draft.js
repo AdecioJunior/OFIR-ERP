@@ -21,6 +21,7 @@
     const keys=()=>Object.keys(sessionStorage).filter(k=>k.startsWith(prefix));
     const clearAll=()=>{try{for(const k of keys())sessionStorage.removeItem(k);sessionStorage.removeItem(legacy);}catch{}};
     const discard=()=>{discarded=true;clearTimeout(timer);try{sessionStorage.removeItem(key);sessionStorage.removeItem(legacy);}catch{}};
+    document.addEventListener('ofir:operation-confirmed',e=>{if(e.detail?.operationId===form?.querySelector('[name="Input.OperationId"]')?.value){discard();show('Operação já confirmada. Abra o resultado para continuar.');}});
     const valid=p=>p&&Number.isFinite(p.saved)&&p.values&&typeof p.values==='object'&&p.actor===actor&&p.saved<=Date.now()&&Date.now()-p.saved<=lifetime;
     let pending;
     try{

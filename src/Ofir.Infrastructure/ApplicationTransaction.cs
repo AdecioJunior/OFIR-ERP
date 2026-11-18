@@ -11,12 +11,29 @@ public sealed record DbSession(NpgsqlConnection Connection, NpgsqlTransaction Tr
 public sealed class CatalogValidationException(string message) : Exception(message);
 public sealed class CatalogConflictException : Exception;
 public sealed class IdempotencyConflictException : Exception;
+public sealed record OperationReceipt(Guid ResultId,Guid ResourceId,DateTime ConfirmedUtc);
 public sealed record AuditMetadata(Guid? TargetId = null, long? Version = null, bool? Active = null,
     Guid? ParentId = null, bool? Controlled = null, bool? GrantAccess = null, string[]? Permissions = null, bool? GrantAdministration = null,
     Guid? OperationId = null,string[]? PartnerRoles=null,string? ProductType=null,Guid? TargetBranchId=null);
 
 public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<ApplicationTransaction>? logger=null)
 {
+    public async Task<OperationReceipt?> ReadConfirmedAsync(ClaimsPrincipal actor,Guid company,Guid branch,string[] permissions,string operation,Guid key,
+        Func<DbSession,CancellationToken,Task> authorizeResource,Func<DbSession,Guid,CancellationToken,Task<Guid>> authorizeResult,CancellationToken ct)
+    {
+        if(key==Guid.Empty)throw new CatalogValidationException("Identificador da operação inválido.");
+        await using var c=await source.OpenConnectionAsync(ct);await using var tx=await c.BeginTransactionAsync(ct);var s=new DbSession(c,tx);
+        await ApplicationAuthorization.RequireAsync(c,tx,actor,company,branch,permissions,ct);
+        await authorizeResource(s,ct);
+        var confirmed=await c.QuerySingleOrDefaultAsync<ReceiptRow>(new CommandDefinition("""
+            SELECT resultado_id AS ResultId,instante_utc AS ConfirmedUtc FROM infra.operacoes_idempotentes
+            WHERE empresa_id=@Company AND estabelecimento_id=@Branch AND tipo_operacao=@Operation AND operacao_id=@Key
+            """,new{Company=company,Branch=branch,Operation=operation,Key=key},tx,cancellationToken:ct));
+        OperationReceipt? result=null;
+        if(confirmed is not null)result=new(confirmed.ResultId,await authorizeResult(s,confirmed.ResultId,ct),confirmed.ConfirmedUtc);
+        await tx.CommitAsync(ct);return result;
+    }
+    private sealed record ReceiptRow(Guid ResultId,DateTime ConfirmedUtc);
     private sealed record IdempotentOperation(Guid Key,string Hash,Guid ResultId,Func<DbSession,CancellationToken,Task> AuthorizeResource);
     private sealed record ConfirmedOperation(Guid EstabelecimentoId,string HashComando,Guid ResultadoId);
 
@@ -78,17 +95,7 @@ public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<Appli
         await using var connection = await source.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         var session = new DbSession(connection, transaction);
-        // Locks de leitura preservam usuário, escopo e permissão durante a gravação.
-        var granted = await connection.QuerySingleOrDefaultAsync<Guid?>(new CommandDefinition("""
-            SELECT a.usuario_id FROM infra.acessos a JOIN infra.usuarios u ON u.id=a.usuario_id
-            JOIN infra.empresas e ON e.id=a.empresa_id
-            JOIN infra.estabelecimentos s ON s.empresa_id=a.empresa_id AND s.id=a.estabelecimento_id
-            WHERE a.usuario_id=@ActorId AND a.empresa_id=@Company AND a.estabelecimento_id=@Branch
-                AND @Permissions <@ a.permissoes AND u.ativo AND e.ativo AND s.ativo
-                AND NOT u.trocar_senha AND u.versao_sessao=@SessionVersion
-            FOR SHARE OF a,u,e,s
-            """, new { ActorId=actorId, Company=company, Branch=branch, Permissions=permissions, SessionVersion=AccessService.SessionVersion(actor) }, transaction, cancellationToken:cancellationToken));
-        if (granted is null) throw new AccessDeniedException();
+        await ApplicationAuthorization.RequireAsync(connection,transaction,actor,company,branch,permissions,cancellationToken);
         if(idempotency is not null)
         {
             // Autorização de empresa/unidade E recurso ocorre antes de recuperar qualquer resultado.
@@ -114,9 +121,9 @@ public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<Appli
         var result = await action(session, cancellationToken);
         await connection.ExecuteAsync(new CommandDefinition("""
             INSERT INTO infra.auditoria(id,empresa_id,estabelecimento_id,usuario_id,operacao,dados,origem,correlacao_id)
-            VALUES(@Id,@Company,@Branch,@ActorId,@Operation,CAST(@Data AS jsonb),'UI',@Correlation)
+            VALUES(@Id,@Company,@Branch,@ActorId,@Operation,CAST(@Data AS jsonb),@Origin,@Correlation)
             """, new { Id=Guid.NewGuid(), Company=company, Branch=branch, ActorId=actorId,
-                Operation=operation, Data=JsonSerializer.Serialize(new { TargetId = auditData?.TargetId ?? (result is Guid id ? id : (Guid?)null), Changes = auditData }), Correlation=correlation }, transaction, cancellationToken:cancellationToken));
+                Operation=operation, Origin=IntegrationAccess.IsIntegration(actor)?"API":"UI", Data=JsonSerializer.Serialize(new { TargetId = auditData?.TargetId ?? (result is Guid id ? id : (Guid?)null), Changes = auditData }), Correlation=correlation }, transaction, cancellationToken:cancellationToken));
         await transaction.CommitAsync(cancellationToken);
         return result;
     }

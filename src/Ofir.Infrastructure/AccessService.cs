@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Dapper;
 using Microsoft.AspNetCore.Identity;
 using Npgsql;
@@ -8,7 +8,7 @@ namespace Ofir.Infrastructure;
 public sealed record AccessScope(Guid EmpresaId, Guid EstabelecimentoId, string Empresa, string Estabelecimento, string Tipo,
     bool CanConsultCatalogs, bool CanManageOrganization, bool CanManageAccess,bool CanConsultStock,bool CanMoveStock,
     bool CanReserveStock,bool CanReverseStock,bool CanDispatchStock,bool CanReceiveStock,bool CanResolveStock,
-    bool CanConsultProduction=false,bool CanManageProduction=false,bool CanReportProduction=false,bool CanReverseProduction=false,bool CanManagePrivacy=false);
+    bool CanConsultProduction=false,bool CanManageProduction=false,bool CanReportProduction=false,bool CanReverseProduction=false,bool CanManagePrivacy=false,bool CanManageIntegrations=false);
 public sealed record LocalUser(Guid Id, string Login, string Nome, string SenhaHash, bool Ativo, bool Bloqueado, bool TrocarSenha, long VersaoSessao);
 public sealed class AccessDeniedException : Exception;
 
@@ -56,6 +56,7 @@ public sealed class AccessService(NpgsqlDataSource source)
 
     public async Task<IReadOnlyList<AccessScope>> ListScopesAsync(ClaimsPrincipal actor, CancellationToken cancellationToken)
     {
+        if(IntegrationAccess.IsIntegration(actor))throw new AccessDeniedException();
         var actorId = ActorId(actor);
         await using var connection = await source.OpenConnectionAsync(cancellationToken);
         return (await connection.QueryAsync<AccessScope>(new CommandDefinition("""
@@ -75,7 +76,8 @@ public sealed class AccessService(NpgsqlDataSource source)
                 'producao.gerir'=ANY(a.permissoes) AS CanManageProduction,
                 'producao.apontar'=ANY(a.permissoes) AS CanReportProduction,
                 'producao.estornar'=ANY(a.permissoes) AS CanReverseProduction,
-                (s.tipo='M' AND 'privacidade.gerir'=ANY(a.permissoes)) AS CanManagePrivacy
+                (s.tipo='M' AND 'privacidade.gerir'=ANY(a.permissoes)) AS CanManagePrivacy,
+                'integracoes.gerir'=ANY(a.permissoes) AS CanManageIntegrations
             FROM infra.acessos a JOIN infra.usuarios u ON u.id=a.usuario_id
             JOIN infra.empresas e ON e.id=a.empresa_id
             JOIN infra.estabelecimentos s ON s.empresa_id=a.empresa_id AND s.id=a.estabelecimento_id
@@ -87,18 +89,8 @@ public sealed class AccessService(NpgsqlDataSource source)
 
     public async Task RequireAsync(ClaimsPrincipal actor, Guid empresaId, Guid estabelecimentoId, string permission, CancellationToken cancellationToken)
     {
-        var actorId = ActorId(actor);
         await using var connection = await source.OpenConnectionAsync(cancellationToken);
-        var allowed = await connection.QuerySingleAsync<bool>(new CommandDefinition("""
-            SELECT EXISTS (
-                SELECT 1 FROM infra.acessos a JOIN infra.usuarios u ON u.id=a.usuario_id
-                JOIN infra.empresas e ON e.id=a.empresa_id
-                JOIN infra.estabelecimentos s ON s.empresa_id=a.empresa_id AND s.id=a.estabelecimento_id
-                WHERE a.usuario_id=@ActorId AND a.empresa_id=@EmpresaId AND a.estabelecimento_id=@EstabelecimentoId
-                  AND @Permission=ANY(a.permissoes) AND u.ativo AND e.ativo AND s.ativo
-                  AND NOT u.trocar_senha AND u.versao_sessao=@SessionVersion)
-            """, new { ActorId = actorId, EmpresaId = empresaId, EstabelecimentoId = estabelecimentoId, Permission = permission, SessionVersion = SessionVersion(actor) }, cancellationToken: cancellationToken));
-        if (!allowed) throw new AccessDeniedException();
+        await ApplicationAuthorization.RequireAsync(connection,null,actor,empresaId,estabelecimentoId,[permission],cancellationToken);
     }
 
     public static Guid ActorId(ClaimsPrincipal actor)
@@ -124,6 +116,7 @@ public sealed class AccessService(NpgsqlDataSource source)
 
     public async Task ChangePasswordAsync(ClaimsPrincipal actor, string currentPassword, string newPassword, CancellationToken ct)
     {
+        if(IntegrationAccess.IsIntegration(actor))throw new AccessDeniedException();
         var id = ActorId(actor);
         UserAdministrationService.ValidatePassword(newPassword);
         if (currentPassword == newPassword) throw new CatalogValidationException("Escolha uma senha diferente da atual.");

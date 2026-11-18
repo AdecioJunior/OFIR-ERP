@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup><PackageReference Include="MudBlazor" /></ItemGroup>
+  <ItemGroup><PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Ofir.Infrastructure/Ofir.Infrastructure.csproj" />
     <ProjectReference Include="../Ofir.Producao/Ofir.Producao.csproj" />

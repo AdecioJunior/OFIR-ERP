@@ -3,7 +3,7 @@
   "info": {
     "title": "OFIR — contrato interno",
     "version": "1.0.0",
-    "description": "Consulta interna autenticada por sessão. API externa permanece no backlog ERP-053."
+    "description": "Consultas internas autenticadas por sessão. Integração bearer de produção possui contrato separado ofir-production-v1.openapi.json."
   },
   "paths": {
     "/api/v1/selections/{kind}": {
@@ -289,6 +289,95 @@
             "$ref": "#/components/responses/Problem"
           }
         }
+      }
+    },
+    "/api/v1/operacoes/status": {
+      "get": {
+        "responses": {
+          "400": {
+            "description": "Parâmetros inválidos."
+          },
+          "403": {
+            "description": "Permissão, unidade ou recurso não autorizado."
+          },
+          "200": {
+            "description": "operationId, confirmed, receipt (resultId, resourceId, confirmedUtc) ou null, resultUrl relativo ou null."
+          },
+          "503": {
+            "description": "Dependência indisponível; preservar chave e comando."
+          },
+          "422": {
+            "description": "Tipo, chave ou recurso inválido."
+          },
+          "401": {
+            "description": "Sessão ausente ou expirada."
+          }
+        },
+        "operationId": "consultarResultadoOperacao",
+        "description": "Leitura sem efeitos com Cache-Control: no-store. Ausência significa não confirmada até a consulta. Nunca troca UUID ou reenvia automaticamente. Link relativo é produzido pelo servidor após verificar o resultado.",
+        "parameters": [
+          {
+            "required": true,
+            "name": "empresaId",
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "required": true,
+            "name": "estabelecimentoId",
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "required": true,
+            "name": "key",
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "required": true,
+            "description": "Família fechada do comando; permissões e recursos são verificados no módulo proprietário.",
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "required": false,
+            "description": "Recurso original e etapa/apontamento quando exigidos pela operação.",
+            "name": "resource",
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "required": false,
+            "description": "Recurso original e etapa/apontamento quando exigidos pela operação.",
+            "name": "related",
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     }
   },

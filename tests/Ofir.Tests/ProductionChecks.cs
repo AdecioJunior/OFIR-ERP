@@ -90,6 +90,7 @@ internal static class ProductionChecks
             CREATE TRIGGER test_fail_report BEFORE INSERT ON prod.outbox FOR EACH ROW EXECUTE FUNCTION prod.test_fail_report();
             """);
         var failure=report with {Motivo="FAIL.PROD"};await Assert.ThrowsAsync<PostgresException>(()=>production.ReportAsync(a,company,branch,failure,ct));
+        Assert.Null(await production.StatusAsync(a,company,branch,"producao.apontar",failure.OperationId,id,steps[2].Id,ct));
         Assert.Equal(30m,await Balance(raw1));Assert.Equal(30m,await Balance(raw2));Assert.Equal(0m,await Balance(product));Assert.Empty((await Detail()).Genealogy);Assert.Equal(0m,(await Detail()).Steps.Last().Apontada);
         Assert.Equal(0,await owner.QuerySingleAsync<int>("SELECT count(*)::int FROM infra.operacoes_idempotentes WHERE operacao_id=@Id",new {Id=failure.OperationId}));
         await owner.ExecuteAsync("DROP TRIGGER test_fail_report ON prod.outbox;DROP FUNCTION prod.test_fail_report()");
@@ -127,6 +128,7 @@ internal static class ProductionChecks
         Assert.Equal(2m,await Balance(raw1));
         await ProductionConsumptionChecks.VerifyAsync(owner,production,catalog,stock,a,b,company,branch,phase1,station,product,raw1,lot1,outputLot,depot,address);
         await ProductionFlowChecks.VerifyAsync(owner,production,catalog,stock,a,b,company,branch,product,raw1,lot1,outputLot,depot,address);
+        await ResilienceChecks.VerifyAsync(owner,source,production,a,company,branch,failure,confirmed);
         await owner.ExecuteAsync("UPDATE infra.acessos SET permissoes=array_remove(permissoes,'producao.apontar') WHERE usuario_id=@User",new {User=admin});
         await Assert.ThrowsAsync<AccessDeniedException>(()=>production.ReportAsync(a,company,branch,failure,ct));
         Assert.Equal(0,await owner.QuerySingleAsync<int>("SELECT count(*)::int FROM est.saldos_estoque s WHERE s.empresa_id=@Company AND s.saldo_atual<>(SELECT coalesce(sum(CASE m.tipo WHEN 'E' THEN m.quantidade ELSE -m.quantidade END),0) FROM est.movimentos m WHERE m.empresa_id=s.empresa_id AND m.deposito_id=s.deposito_id AND m.produto_id=s.produto_id AND m.lote_id=s.lote_id AND m.endereco_id=s.endereco_id)",new {Company=company}));

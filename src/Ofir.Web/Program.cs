@@ -18,7 +18,13 @@ builder.Logging.AddConsoleFormatter<OfirJsonFormatter, ConsoleFormatterOptions>(
 if (builder.Configuration["DataProtection:KeysPath"] is { Length: >0 } keysPath)
     builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath));
 NpgsqlDataSource configuredDataSource;
-try { configuredDataSource = HostConfiguration.CreateDataSource(builder.Configuration); }
+IntegrationAuthentication configuredIntegration;
+OutboxSettings outboxSettings;
+try {
+    configuredIntegration=new IntegrationAuthentication(builder.Configuration,builder.Environment);
+    outboxSettings=builder.Configuration.GetSection("Outbox").Get<OutboxSettings>()??new();outboxSettings.Validate();
+    configuredDataSource = HostConfiguration.CreateDataSource(builder.Configuration);
+}
 catch (InvalidOperationException)
 {
     using var startupLogs = LoggerFactory.Create(logging => logging
@@ -29,6 +35,9 @@ catch (InvalidOperationException)
     return;
 }
 await using var dataSource = configuredDataSource;
+using var integrationAuthentication=configuredIntegration;
+builder.Services.AddSingleton(integrationAuthentication);
+builder.Services.AddSingleton(outboxSettings);
 builder.Services.AddSingleton(dataSource);
 builder.Services.AddSingleton<DatabaseProbe>();
 builder.Services.AddSingleton<AccessService>();
@@ -46,6 +55,11 @@ builder.Services.AddSingleton<PrivacyPolicyService>();
 builder.Services.AddSingleton<UserAdministrationService>();
 builder.Services.AddSingleton<BranchAccessService>();
 builder.Services.AddSingleton<ProductionStockService>();
+builder.Services.AddSingleton<StockOperationStatusService>();
+builder.Services.AddSingleton<IntegrationIdentityService>();
+builder.Services.AddSingleton<ProductionOutboxService>();
+builder.Services.AddSingleton<IProductionEventReceiver,LocalProductionReceiver>();
+builder.Services.AddHostedService<ProductionOutboxWorker>();
 builder.Services.AddSingleton<ProductionCatalogService>();
 builder.Services.AddSingleton<ProductionOrderService>();
 builder.Services.AddRazorPages();
@@ -75,6 +89,7 @@ builder.Services.AddAuthentication("Cookies").AddCookie(options =>
     };
     options.Events.OnRedirectToAccessDenied = context => { context.Response.StatusCode = 403; return Task.CompletedTask; };
 });
+builder.Services.AddAuthentication().AddJwtBearer(IntegrationAccess.Scheme,integrationAuthentication.Configure);
 builder.Services.AddAuthorization();
 builder.Services.AddRateLimiter(options =>
 {
@@ -115,6 +130,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 app.MapRazorPages();
+ProductionIntegrationApi.Map(app);
+app.MapGet("/api/v1/operacoes/status",OperationStatusEndpoint.Read).RequireAuthorization();
 app.MapGet("/api/v1/selections/{kind}",LookupEndpoint.Read).RequireAuthorization();
 async Task<IResult> ReadScope(Guid empresaId, Guid estabelecimentoId, HttpContext context, AccessService access, CancellationToken cancellationToken)
     {

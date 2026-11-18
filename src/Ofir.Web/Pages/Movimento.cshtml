@@ -1,4 +1,4 @@
-﻿@page "/movimento"
+@page "/movimento"
 @model Ofir.Web.Pages.MovimentoModel
 @{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]=Model.Estornar?"Estornar movimentação":"Detalhes da movimentação";}
 <div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Estoque</span><h1>@ViewData["Title"]</h1></div>
@@ -6,7 +6,7 @@
 </div>
 @if(Model.Message is not null){<p role="status">@Model.Message</p>}
 <div asp-validation-summary="All" role="alert"></div>
-@if(Model.Uncertain){<div role="alert"><h2>Confirmação pendente</h2><p>Reenvie a mesma operação para recuperar o resultado ou concluir a tentativa. Nenhuma nova chave será gerada.</p></div>}
+@if(Model.Uncertain){<div role="alert" data-operation-uncertain><h2>Confirmação pendente</h2><p>A operação pode ter sido confirmada. Use Conferir resultado antes de reenviar. Preserve os mesmos dados e a mesma chave; não inicie outra operação equivalente.</p></div>}
 else{
 var row=Model.Data!.Movement;
 <div class="detail-panel"><h2>@(row.OrigemId.HasValue?"Estorno · ":"")@(row.Tipo=="E"?"Entrada":"Saída")</h2>

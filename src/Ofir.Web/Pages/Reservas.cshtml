@@ -8,7 +8,7 @@
 @if(Model.Message is not null){<p role="status">@Model.Message</p>}
 <div asp-validation-summary="All" role="alert"></div>
 @if(Model.Acao is not null){
-@if(Model.Uncertain){<div role="alert"><h2>Confirmação pendente</h2><p>O resultado pode ter sido confirmado. Reenvie a mesma operação; os dados e a chave foram preservados para evitar duplicidade.</p></div>}
+@if(Model.Uncertain){<div role="alert" data-operation-uncertain><h2>Confirmação pendente</h2><p>A operação pode ter sido confirmada. Use Conferir resultado antes de reenviar. Preserve os mesmos dados e a mesma chave; não inicie outra operação equivalente.</p></div>}
 else if(Model.Reservation is not null){<div class="detail-panel"><h2>@Model.Reservation.Referencia</h2><p>@Model.Reservation.Produto · @Model.Reservation.Deposito · Lote @Model.Reservation.Lote · Endereço @Model.Reservation.Endereco</p><p>Restante da sua reserva: <strong>@Model.Reservation.Pendente.ToString("0.######") @Model.Reservation.Unidade</strong></p></div>}
 @if(Model.Uncertain || Model.Acao=="reservar" || Model.Reservation!.Pendente>0){
 <form method="post" asp-page-handler="Confirm" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-acao="@Model.Acao" asp-route-id="@Model.Id" asp-route-pagina="@Model.Pagina" id="stock-movement" class="action-form">

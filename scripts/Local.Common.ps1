@@ -13,5 +13,12 @@ function Set-OfirEnvironment {
     $env:OFIR_MIGRATION_CONNECTION = $prefix + 'Database=ofir_dev;Username=ofir_migrator;Password=' + $settings.MigrationPassword
     $env:OFIR_TEST_ADMIN_CONNECTION = $prefix + 'Database=postgres;Username=ofir_admin;Password=' + $settings.AdminPassword
     $env:OFIR_TEST_MIGRATION_CONNECTION = $env:OFIR_MIGRATION_CONNECTION
+    $simulatorPublicKey=Join-Path $OfirLocal 'integration-simulator/public.pem'
+    if(Test-Path -LiteralPath $simulatorPublicKey){
+        $env:Integration__Enabled='true'
+        $env:Integration__Issuer='https://ofir.local/issuer'
+        $env:Integration__Audience='ofir-production'
+        $env:Integration__DevelopmentPublicKeyPem=[IO.File]::ReadAllText($simulatorPublicKey)
+    }
 }
 function Assert-NativeSuccess([string]$operation) { if ($LASTEXITCODE -ne 0) { throw "Falha: $operation (código $LASTEXITCODE)." } }
