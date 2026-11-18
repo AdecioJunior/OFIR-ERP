@@ -26,7 +26,7 @@ public sealed record StockChildOption(Guid Id,Guid ParentId,string Label,bool Pa
 public sealed record StockOptions(IReadOnlyList<StockProductOption> Products,IReadOnlyList<StockDepotOption> Depots,
     IReadOnlyList<StockChildOption> Lots,IReadOnlyList<StockChildOption> Addresses);
 
-public sealed class StockMovementService(NpgsqlDataSource source,AccessService access,ApplicationTransaction transactions)
+public sealed partial class StockMovementService(NpgsqlDataSource source,AccessService access,ApplicationTransaction transactions)
 {
     public const decimal MaxQuantity=99999999999999.999999m;
     public const int PageSize=50;
@@ -93,35 +93,36 @@ public sealed class StockMovementService(NpgsqlDataSource source,AccessService a
             },ct);
     }
 
-    public async Task<StockOptions> OptionsAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct)
+    public async Task<StockOptions> OptionsAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct,Guid[]? selected=null)
     {
         await access.RequireAsync(actor,company,branch,"estoque.consultar",ct);
-        return await ReadOptionsAsync(company,branch,ct);
+        return await ReadOptionsAsync(company,branch,selected,ct);
     }
-    public async Task<StockOptions> OptionsForProductionAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct)
+    public async Task<StockOptions> OptionsForProductionAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct,Guid[]? selected=null)
     {
         await access.RequireAsync(actor,company,branch,"producao.consultar",ct);
-        return await ReadOptionsAsync(company,branch,ct);
+        return await ReadOptionsAsync(company,branch,selected,ct);
     }
-    private async Task<StockOptions> ReadOptionsAsync(Guid company,Guid branch,CancellationToken ct)
+    private async Task<StockOptions> ReadOptionsAsync(Guid company,Guid branch,Guid[]? selected,CancellationToken ct)
     {
         await using var connection=await source.OpenConnectionAsync(ct);
+        if(selected?.Length>500)throw new CatalogValidationException("Muitos itens selecionados.");
         using var rows=await connection.QueryMultipleAsync(new CommandDefinition("""
             SELECT p.id,p.codigo||' — '||p.nome AS Label,u.codigo AS Unidade,p.controla_lote AS Controlado
             FROM est.produtos p JOIN est.unidades u ON u.empresa_id=p.empresa_id AND u.id=p.unidade_id
-            WHERE p.empresa_id=@Company AND p.ativo AND u.ativo ORDER BY p.codigo;
+            WHERE p.empresa_id=@Company AND p.ativo AND u.ativo ORDER BY (p.id=ANY(@Selected)) DESC,p.codigo,p.id LIMIT @Limit;
             SELECT id,codigo||' — '||nome AS Label,controla_endereco AS Controlado FROM est.depositos
-            WHERE empresa_id=@Company AND estabelecimento_id=@Branch AND ativo ORDER BY codigo;
+            WHERE empresa_id=@Company AND estabelecimento_id=@Branch AND ativo ORDER BY (id=ANY(@Selected)) DESC,codigo,id LIMIT @Limit;
             SELECT l.id,l.produto_id AS ParentId,l.codigo||' — '||l.nome||
                 CASE WHEN l.validade<(clock_timestamp() AT TIME ZONE 'America/Sao_Paulo')::date THEN ' · Vencido'
                   WHEN l.situacao_qualidade='Q' THEN ' · Em quarentena' WHEN l.situacao_qualidade='B' THEN ' · Bloqueado'
                   WHEN l.situacao_qualidade='R' THEN ' · Reprovado' ELSE '' END AS Label,l.padrao FROM est.lotes l
             JOIN est.produtos p ON p.empresa_id=l.empresa_id AND p.id=l.produto_id
-            WHERE l.empresa_id=@Company AND l.ativo AND p.ativo ORDER BY l.codigo;
+            WHERE l.empresa_id=@Company AND l.ativo AND p.ativo ORDER BY (l.id=ANY(@Selected)) DESC,l.codigo,l.id LIMIT @Limit;
             SELECT e.id,e.deposito_id AS ParentId,e.codigo||' — '||e.nome AS Label,e.padrao FROM est.enderecos e
             JOIN est.depositos d ON d.empresa_id=e.empresa_id AND d.id=e.deposito_id
-            WHERE e.empresa_id=@Company AND d.estabelecimento_id=@Branch AND e.ativo AND d.ativo ORDER BY e.codigo;
-            """,new { Company=company,Branch=branch },cancellationToken:ct));
+            WHERE e.empresa_id=@Company AND d.estabelecimento_id=@Branch AND e.ativo AND d.ativo ORDER BY (e.id=ANY(@Selected)) DESC,e.codigo,e.id LIMIT @Limit;
+            """,new { Company=company,Branch=branch,Selected=selected??[],Limit=50+(selected?.Length??0) },cancellationToken:ct));
         return new((await rows.ReadAsync<StockProductOption>()).AsList(),(await rows.ReadAsync<StockDepotOption>()).AsList(),
             (await rows.ReadAsync<StockChildOption>()).AsList(),(await rows.ReadAsync<StockChildOption>()).AsList());
     }

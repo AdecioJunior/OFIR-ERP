@@ -1,4 +1,4 @@
-(() => {
+(async () => {
     const prefix='ofir.work.draft.v2:',legacy='ofir.stock.pending.v1',lifetime=30*60*1000;
     const actor=document.body.dataset.stockActor;
     const fields=new Set(['OperationId','RoteiroId','Type','DepositoId','ProdutoId','LoteId','EnderecoId','Quantity','Reason','FornecedorId','Documento','Reference','DestinationBranch','DestinationDepot','DestinationAddress','ReceivingDepot','ReceivingAddress','Location','Custody','LiberarRestante','Perdas','MotivoPerda'].map(n=>'Input.'+n));
@@ -35,15 +35,19 @@
     }catch{}
     if(valid(pending)&&page&&form&&document.body.dataset.requestMethod==='GET'){
         restoring=true;
-        document.dispatchEvent(new CustomEvent('ofir:draft-prepare',{detail:{values:pending.values}}));
+        const preparation={values:pending.values,tasks:[]};form.inert=true;show('Recuperando os cadastros selecionados…');
+        document.dispatchEvent(new CustomEvent('ofir:draft-prepare',{detail:preparation}));
+        try{
+        await Promise.all(preparation.tasks);
         for(const el of form.elements){
             if(!allowed(el.name)||!Object.hasOwn(pending.values,el.name))continue;
             if(el.name==='Input.LiberarRestante'&&el.type==='hidden')continue;
             if(el.type==='checkbox')el.checked=pending.values[el.name]==='true';else el.value=pending.values[el.name];
         }
         for(const el of form.elements)if(allowed(el.name))el.dispatchEvent(new Event('change',{bubbles:true}));
-        restoring=false;show('Preenchimento recuperado nesta aba. Confira os dados antes de confirmar.');
+        restoring=false;form.inert=false;show('Preenchimento recuperado nesta aba. Confira os dados antes de confirmar.');
         requestAnimationFrame(()=>requestAnimationFrame(()=>{if(Number.isFinite(pending.scroll))window.scrollTo(0,pending.scroll);document.dispatchEvent(new Event('ofir:draft-restored'));}));
+        }catch{show('Não foi possível recuperar os cadastros do rascunho. O preenchimento salvo foi preservado. Confira sua conexão e sessão e recarregue esta página para tentar novamente.');}
     }
     const save=()=>{
         clearTimeout(timer);if(!actor||!page||!form||discarded||restoring)return true;

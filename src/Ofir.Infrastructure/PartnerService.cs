@@ -62,12 +62,22 @@ public sealed class PartnerService(NpgsqlDataSource source,AccessService access,
         await using var c=await source.OpenConnectionAsync(ct);
         return await c.QuerySingleOrDefaultAsync<PartnerRow>(new CommandDefinition("SELECT id,codigo,nome,nome_fantasia AS NomeFantasia,fornecedor,fabricante,ativo,versao,tipo_pessoa AS TipoPessoa,documento FROM infra.parceiros WHERE empresa_id=@Company AND id=@Id",new {Company=company,Id=id},cancellationToken:ct));
     }
-    public async Task<IReadOnlyList<PartnerRow>> OptionsAsync(ClaimsPrincipal actor,Guid company,Guid branch,PartnerRole role,string permission,CancellationToken ct)
+    public async Task<IReadOnlyList<PartnerRow>> OptionsAsync(ClaimsPrincipal actor,Guid company,Guid branch,PartnerRole role,string permission,CancellationToken ct,Guid[]? selected=null)
     {
         if(permission is not ("cadastros.consultar" or "estoque.consultar")) throw new ArgumentException("Escopo de consulta inválido.",nameof(permission));
         await access.RequireAsync(actor,company,branch,permission,ct);
         await using var c=await source.OpenConnectionAsync(ct);
-        return (await c.QueryAsync<PartnerRow>(new CommandDefinition(MinimalSql+" AND ((@Supplier AND fornecedor) OR (NOT @Supplier AND fabricante)) ORDER BY codigo,id",new {Company=company,Supplier=role==PartnerRole.Fornecedor},cancellationToken:ct))).AsList();
+        if(selected?.Length>500)throw new CatalogValidationException("Muitos itens selecionados.");
+        return (await c.QueryAsync<PartnerRow>(new CommandDefinition(MinimalSql+" AND ((@Supplier AND fornecedor) OR (NOT @Supplier AND fabricante)) ORDER BY (id=ANY(@Selected)) DESC,codigo,id LIMIT @Limit",new {Company=company,Supplier=role==PartnerRole.Fornecedor,Selected=selected??[],Limit=50+(selected?.Length??0)},cancellationToken:ct))).AsList();
+    }
+    public async Task<LookupPage> LookupAsync(ClaimsPrincipal actor,Guid company,Guid branch,PartnerRole role,string permission,LookupSearch search,CancellationToken ct)
+    {
+        if(permission is not ("cadastros.consultar" or "estoque.consultar"))throw new AccessDeniedException();
+        await access.RequireAsync(actor,company,branch,permission,ct);LookupRules.Validate(search);
+        await using var c=await source.OpenConnectionAsync(ct);
+        var rows=(await c.QueryAsync<PartnerRow>(new CommandDefinition(MinimalSql+" AND ((@Supplier AND fornecedor) OR (NOT @Supplier AND fabricante)) AND (NOT @ActiveOnly OR ativo) AND (@Id IS NULL OR id=@Id) AND (@Text IS NULL OR strpos(lower(codigo||' '||nome),lower(@Text))>0) ORDER BY codigo,id OFFSET @Offset LIMIT 51",
+            new{Company=company,Supplier=role==PartnerRole.Fornecedor,search.Id,search.ActiveOnly,Text=string.IsNullOrWhiteSpace(search.Text)?null:search.Text.Trim(),Offset=(search.Page-1)*50},cancellationToken:ct))).AsList();
+        return new(rows.Take(50).Select(p=>new LookupOption(p.Id,p.Label+(!p.Ativo?" (inativo)":""))).ToArray(),rows.Count>50,search.Page);
     }
     public Task<Guid> SaveAsync(ClaimsPrincipal actor,Guid company,Guid branch,PartnerInput input,CancellationToken ct)
     {

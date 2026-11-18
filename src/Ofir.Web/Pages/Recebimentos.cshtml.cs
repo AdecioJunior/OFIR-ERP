@@ -85,7 +85,7 @@ public sealed class RecebimentosModel(StockReceiptService receipts,StockMovement
     private async Task<bool> LoadAsync(CancellationToken ct)
     {
         await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.consultar",ct);Scope=(await access.ListScopesAsync(User,ct)).Single(s=>s.EmpresaId==EmpresaId && s.EstabelecimentoId==EstabelecimentoId);
-        if(Novo){Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct);Suppliers=await partners.OptionsAsync(User,EmpresaId,EstabelecimentoId,PartnerRole.Fornecedor,"estoque.consultar",ct);}
+        if(Novo){Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct,Ofir.Web.Operations.LookupState.Ids(Input.Items.SelectMany(i=>new Guid?[]{i.ProdutoId,i.DepositoId,i.LoteId,i.EnderecoId}).Append(Input.DepositoId)));Suppliers=await partners.OptionsAsync(User,EmpresaId,EstabelecimentoId,PartnerRole.Fornecedor,"estoque.consultar",ct,Ofir.Web.Operations.LookupState.Ids(Input.FornecedorId));}
         else if(Id is {} id){Detail=await receipts.DetailsAsync(User,EmpresaId,EstabelecimentoId,id,ct);if(Detail is null)return false;}
         else Rows=await receipts.ListAsync(User,EmpresaId,EstabelecimentoId,Pagina,ct);
         return true;

@@ -36,8 +36,8 @@ public sealed class StockCatalogService(NpgsqlDataSource source, AccessService a
         _ => throw new CatalogValidationException("Tipo de cadastro inválido.")
     };
 
-    public Task<IReadOnlyList<CatalogRow>> ListAsync(ClaimsPrincipal actor, Guid company, Guid branch, CatalogKind kind, CancellationToken ct)
-        => ReadAsync(actor,company,branch,kind,null,ct);
+    public Task<IReadOnlyList<CatalogRow>> ListAsync(ClaimsPrincipal actor, Guid company, Guid branch, CatalogKind kind, CancellationToken ct,Guid[]? selected=null)
+        => ReadAsync(actor,company,branch,kind,null,ct,selected);
 
     public async Task<StockPage<CatalogRow>> SearchAsync(ClaimsPrincipal actor,Guid company,Guid branch,CatalogKind kind,CatalogSearch search,CancellationToken ct)
     {
@@ -46,29 +46,30 @@ public sealed class StockCatalogService(NpgsqlDataSource source, AccessService a
         return new(rows.Take(50).ToArray(),rows.Count>50,search.Page);
     }
 
-    private async Task<IReadOnlyList<CatalogRow>> ReadAsync(ClaimsPrincipal actor, Guid company, Guid branch, CatalogKind kind,CatalogSearch? search, CancellationToken ct)
+    private async Task<IReadOnlyList<CatalogRow>> ReadAsync(ClaimsPrincipal actor, Guid company, Guid branch, CatalogKind kind,CatalogSearch? search, CancellationToken ct,Guid[]? selected=null)
     {
         await access.RequireAsync(actor, company, branch, "cadastros.consultar", ct);
         var d = Describe(kind);
+        if(selected?.Length>500)throw new CatalogValidationException("Muitos itens selecionados.");
         var filter=" AND (@Id IS NULL OR c.id=@Id) AND (@Text IS NULL OR strpos(lower(c.codigo),lower(@Text))>0 OR strpos(lower(c.nome),lower(@Text))>0)";
         if(kind==CatalogKind.Produto)filter+=" AND (@ProductType IS NULL OR (@ProductType='NI' AND c.tipo_produto IS NULL) OR c.tipo_produto=@ProductType)";
         if(kind==CatalogKind.Deposito)filter+=" AND (@Active IS NULL OR c.ativo=(@Active='A')) AND (@Addressing IS NULL OR c.controla_endereco=(@Addressing='C'))";
         if(kind==CatalogKind.Lote)filter=" AND (@Id IS NULL OR c.id=@Id) AND (@Text IS NULL OR strpos(lower(c.codigo),lower(@Text))>0 OR strpos(lower(c.nome),lower(@Text))>0 OR strpos(lower(c.lote_fabricante),lower(@Text))>0) AND (@Product IS NULL OR c.produto_id=@Product) AND (@Manufacturer IS NULL OR c.fabricante_id=@Manufacturer) AND (@Quality IS NULL OR (@Quality='V' AND c.validade < (CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo')::date) OR c.situacao_qualidade::text=@Quality)";
         var args=new {Company=company,Branch=branch,Id=search?.Id,Text=string.IsNullOrWhiteSpace(search?.Text)?null:search.Text.Trim(),ProductType=string.IsNullOrEmpty(search?.ProductType)?null:search.ProductType,
             Active=string.IsNullOrEmpty(search?.Active)?null:search.Active,Addressing=string.IsNullOrEmpty(search?.Addressing)?null:search.Addressing,Product=search?.Product,Manufacturer=search?.Manufacturer,
-            Quality=string.IsNullOrEmpty(search?.Quality)?null:search.Quality,Offset=search is null?0:(search.Page-1)*50,Limit=search is null?int.MaxValue:51};
+            Quality=string.IsNullOrEmpty(search?.Quality)?null:search.Quality,Selected=selected??[],Offset=search is null?0:(search.Page-1)*50,Limit=search is null?50+(selected?.Length??0):51};
         await using var connection = await source.OpenConnectionAsync(ct);
         if(kind==CatalogKind.Produto)
             return (await connection.QueryAsync<CatalogRow,ProductFields,CatalogRow>(new CommandDefinition($"""
                 SELECT c.id,c.codigo,c.nome,c.ativo,c.versao,c.unidade_id AS ParentId,c.controla_lote AS Controlado,false AS Padrao,
                     c.id AS ProductId,c.tipo_produto AS Tipo
-                FROM est.produtos c WHERE c.empresa_id=@Company {filter} ORDER BY c.codigo,c.id OFFSET @Offset LIMIT @Limit
+                FROM est.produtos c WHERE c.empresa_id=@Company {filter} ORDER BY (c.id=ANY(@Selected)) DESC,c.codigo,c.id OFFSET @Offset LIMIT @Limit
                 """,args,cancellationToken:ct),(row,product)=>row with {TipoProduto=product.Tipo},splitOn:"ProductId")).AsList();
         if(kind==CatalogKind.Lote) {
             var rows=(await connection.QueryAsync<CatalogRow,LotFields,CatalogRow>(new CommandDefinition($"""
                 SELECT c.id,c.codigo,c.nome,c.ativo,c.versao,c.produto_id AS ParentId,false AS Controlado,c.padrao,
                     c.id AS LotId,c.fabricacao::timestamp AS Fabricacao,c.validade::timestamp AS Validade,c.lote_fabricante AS LoteFabricante,c.fabricante,c.observacoes,c.situacao_qualidade::text AS Qualidade,c.fabricante_id AS FabricanteId
-                FROM est.lotes c WHERE c.empresa_id=@Company {filter} ORDER BY c.codigo,c.id OFFSET @Offset LIMIT @Limit
+                FROM est.lotes c WHERE c.empresa_id=@Company {filter} ORDER BY (c.id=ANY(@Selected)) DESC,c.codigo,c.id OFFSET @Offset LIMIT @Limit
                 """,args,cancellationToken:ct),(row,lot)=>row with {
                     Lote=new(lot.Fabricacao,lot.Validade,lot.LoteFabricante,lot.Fabricante,lot.Observacoes,lot.FabricanteId),Qualidade=lot.Qualidade,FabricanteLegado=lot.Fabricante
                 },splitOn:"LotId")).AsList();
@@ -77,7 +78,7 @@ public sealed class StockCatalogService(NpgsqlDataSource source, AccessService a
         }
         return (await connection.QueryAsync<CatalogRow>(new CommandDefinition($"""
             SELECT c.id,c.codigo,c.nome,c.ativo,c.versao,{d.Parent} AS ParentId,{d.Control} AS Controlado,{d.Default} AS Padrao
-            FROM {d.Table} c WHERE c.empresa_id=@Company AND {d.Scope} {filter} ORDER BY c.codigo,c.id OFFSET @Offset LIMIT @Limit
+            FROM {d.Table} c WHERE c.empresa_id=@Company AND {d.Scope} {filter} ORDER BY (c.id=ANY(@Selected)) DESC,c.codigo,c.id OFFSET @Offset LIMIT @Limit
             """, args, cancellationToken:ct))).AsList();
     }
 

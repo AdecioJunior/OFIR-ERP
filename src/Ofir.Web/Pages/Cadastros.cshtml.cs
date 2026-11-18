@@ -128,10 +128,10 @@ public sealed class CadastrosModel(StockCatalogService catalog,AccessService acc
         try {await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"cadastros.gerir",ct);CanManage=true;}catch(AccessDeniedException){CanManage=false;}
         if(HasParent) {
             var parentKind=Kind switch {CatalogKind.Produto=>CatalogKind.Unidade,CatalogKind.Endereco=>CatalogKind.Deposito,_=>CatalogKind.Produto};
-            Parents=await catalog.ListAsync(User,EmpresaId,EstabelecimentoId,parentKind,ct);
+            Parents=await catalog.ListAsync(User,EmpresaId,EstabelecimentoId,parentKind,ct,Ofir.Web.Operations.LookupState.Ids(Rows.Select(r=>r.ParentId).Append(Input.ParentId).Append(ProdutoFiltro)));
         }
         if(Kind==CatalogKind.Lote) {
-            Manufacturers=await partners.OptionsAsync(User,EmpresaId,EstabelecimentoId,PartnerRole.Fabricante,"cadastros.consultar",ct);
+            Manufacturers=await partners.OptionsAsync(User,EmpresaId,EstabelecimentoId,PartnerRole.Fabricante,"cadastros.consultar",ct,Ofir.Web.Operations.LookupState.Ids(Input.FabricanteId,FabricanteFiltro,Rows.SingleOrDefault(r=>r.Id==target)?.Lote?.FabricanteId));
             try{await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.qualidade",ct);CanManageQuality=true;}catch(AccessDeniedException){CanManageQuality=false;}
             if(QualidadeId.HasValue) {
                 QualityLot=Rows.SingleOrDefault(r=>r.Id==QualidadeId && !r.Padrao)??throw new AccessDeniedException();

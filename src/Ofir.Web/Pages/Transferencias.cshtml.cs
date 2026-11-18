@@ -73,13 +73,13 @@ public sealed class TransferenciasModel(StockTransferService transfers,StockMove
         await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.consultar",ct);
         Scope=(await access.ListScopesAsync(User,ct)).SingleOrDefault(s=>s.EmpresaId==EmpresaId&&s.EstabelecimentoId==EstabelecimentoId)??throw new AccessDeniedException();
         if(Acao=="Expedir") {
-            Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct);
-            Destinations=await transfers.DestinationsAsync(User,EmpresaId,EstabelecimentoId,ct);
+            Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct,Ofir.Web.Operations.LookupState.Ids(Input.ProdutoId,Input.DepositoId,Input.LoteId,Input.EnderecoId));
+            Destinations=await transfers.DestinationsAsync(User,EmpresaId,EstabelecimentoId,ct,Ofir.Web.Operations.LookupState.Ids(Input.DestinationBranch,Input.DestinationDepot,Input.DestinationAddress));
         } else if(Id.HasValue) {
             Detail=await transfers.DetailsAsync(User,EmpresaId,EstabelecimentoId,Id.Value,Pagina,ct);
             if(Detail is null) return false;
             if(Action is {} a && !CanAct(a)) throw new AccessDeniedException();
-            if(IsReceiving)Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct);
+            if(IsReceiving)Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct,Ofir.Web.Operations.LookupState.Ids(Input.ReceivingDepot,Input.ReceivingAddress));
         } else {
             if(Acao is not null) return false;
             Rows=await transfers.ListAsync(User,EmpresaId,EstabelecimentoId,Pagina,ct);

@@ -76,7 +76,7 @@ public sealed class ReservasModel(StockReservationService reservations,StockMove
         await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.consultar",ct);
         Scope=(await access.ListScopesAsync(User,ct)).SingleOrDefault(s=>s.EmpresaId==EmpresaId && s.EstabelecimentoId==EstabelecimentoId);
         if(Scope is null) throw new AccessDeniedException();
-        if(Acao=="reservar") Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct);
+        if(Acao=="reservar") Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct,Ofir.Web.Operations.LookupState.Ids(Input.ProdutoId,Input.DepositoId,Input.LoteId,Input.EnderecoId));
         else if(Acao is not null) {
             if(Id is null) return false;
             Reservation=await reservations.GetAsync(User,EmpresaId,EstabelecimentoId,Id.Value,ct);

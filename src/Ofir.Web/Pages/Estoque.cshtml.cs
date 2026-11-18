@@ -81,8 +81,8 @@ public sealed class EstoqueModel(StockMovementService stock,AccessService access
         await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.consultar",ct);
         Scope=(await access.ListScopesAsync(User,ct)).SingleOrDefault(s=>s.EmpresaId==EmpresaId && s.EstabelecimentoId==EstabelecimentoId);
         if(Scope is null) throw new AccessDeniedException();
-        Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct);
-        Suppliers=await partners.OptionsAsync(User,EmpresaId,EstabelecimentoId,PartnerRole.Fornecedor,"estoque.consultar",ct);
+        Options=await stock.OptionsAsync(User,EmpresaId,EstabelecimentoId,ct,Ofir.Web.Operations.LookupState.Ids(Input.ProdutoId,Input.DepositoId,Input.LoteId,Input.EnderecoId,Produto,Deposito));
+        Suppliers=await partners.OptionsAsync(User,EmpresaId,EstabelecimentoId,PartnerRole.Fornecedor,"estoque.consultar",ct,Ofir.Web.Operations.LookupState.Ids(Input.FornecedorId,Fornecedor));
         if(!Nova) {
             Positions=await stock.PositionsAsync(User,EmpresaId,EstabelecimentoId,new(Deposito,Produto,SaldoPagina),ct);
             Movements=await stock.MovementsAsync(User,EmpresaId,EstabelecimentoId,new(Deposito,Produto,ExtratoPagina,Fornecedor),ct);

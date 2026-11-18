@@ -48,6 +48,7 @@ public class DatabaseTests
             await VerifyAccessAsync(migration, dataSource);
             await CatalogChecks.VerifyAsync(migration, dataSource);
             await PrivacyPolicyChecks.VerifyAsync(migration,dataSource);
+            await LookupChecks.VerifyAsync(migration,dataSource);
             await ProductTypeChecks.VerifyAsync(migration,dataSource);
             await StockMovementChecks.VerifyAsync(migration,dataSource);
             await StockReservationChecks.VerifyAsync(migration,dataSource);

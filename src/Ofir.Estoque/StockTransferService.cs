@@ -35,7 +35,7 @@ public sealed record TransferOccurrence(Guid Id,string Tipo,decimal Quantidade,d
 public sealed record TransferEvent(Guid Id,string Tipo,decimal Quantidade,string Motivo,string Localizacao,string Custodia,DateTime InstanteUtc,string? Deposito=null,string? Endereco=null);
 public sealed record TransferDetail(StockTransferRow Transfer,IReadOnlyList<TransferOccurrence> Occurrences,StockPage<TransferEvent> Events);
 
-public sealed class StockTransferService(NpgsqlDataSource source,AccessService access,ApplicationTransaction transactions)
+public sealed partial class StockTransferService(NpgsqlDataSource source,AccessService access,ApplicationTransaction transactions)
 {
     public static string Permission(TransferAction action)=>action switch {
         TransferAction.Receber or TransferAction.Avariar or TransferAction.Recusar or TransferAction.ReceberRetorno=>"estoque.receber",
@@ -252,22 +252,23 @@ public sealed class StockTransferService(NpgsqlDataSource source,AccessService a
         await tx.CommitAsync(ct);
         return new(t,occurrences,new(events.Take(50).ToArray(),events.Count>50,page));
     }
-    public async Task<TransferDestinations> DestinationsAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct)
+    public async Task<TransferDestinations> DestinationsAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct,Guid[]? selected=null)
     {
         await access.RequireAsync(actor,company,branch,"estoque.expedir",ct);
+        if(selected?.Length>500)throw new CatalogValidationException("Muitos itens selecionados.");
         await using var c=await source.OpenConnectionAsync(ct);
         using var rows=await c.QueryMultipleAsync(new CommandDefinition("""
             SELECT s.id,s.codigo||' — '||s.nome AS Label,
                 EXISTS(SELECT 1 FROM est.depositos d WHERE d.empresa_id=s.empresa_id AND d.estabelecimento_id=s.id AND d.ativo) AS HasActiveDepot
-            FROM infra.estabelecimentos s WHERE s.empresa_id=@Company AND s.id<>@Branch AND s.ativo ORDER BY s.codigo;
+            FROM infra.estabelecimentos s WHERE s.empresa_id=@Company AND s.id<>@Branch AND s.ativo ORDER BY (s.id=ANY(@Selected)) DESC,s.codigo,s.id LIMIT @Limit;
             SELECT d.id,d.estabelecimento_id AS BranchId,s.codigo||' / '||d.codigo||' — '||d.nome AS Label,d.controla_endereco AS Controlado
             FROM est.depositos d JOIN infra.estabelecimentos s ON s.empresa_id=d.empresa_id AND s.id=d.estabelecimento_id
-            WHERE d.empresa_id=@Company AND d.estabelecimento_id<>@Branch AND d.ativo AND s.ativo ORDER BY s.codigo,d.codigo;
+            WHERE d.empresa_id=@Company AND d.estabelecimento_id<>@Branch AND d.ativo AND s.ativo ORDER BY (d.id=ANY(@Selected)) DESC,s.codigo,d.codigo,d.id LIMIT @Limit;
             SELECT e.id,e.deposito_id AS DepotId,d.codigo||' / '||e.codigo AS Label FROM est.enderecos e
             JOIN est.depositos d ON d.empresa_id=e.empresa_id AND d.id=e.deposito_id
             JOIN infra.estabelecimentos s ON s.empresa_id=d.empresa_id AND s.id=d.estabelecimento_id
-            WHERE e.empresa_id=@Company AND d.estabelecimento_id<>@Branch AND e.ativo AND d.ativo AND s.ativo ORDER BY d.codigo,e.codigo;
-            """,new {Company=company,Branch=branch},cancellationToken:ct));
+            WHERE e.empresa_id=@Company AND d.estabelecimento_id<>@Branch AND e.ativo AND d.ativo AND s.ativo ORDER BY (e.id=ANY(@Selected)) DESC,d.codigo,e.codigo,e.id LIMIT @Limit;
+            """,new {Company=company,Branch=branch,Selected=selected??[],Limit=50+(selected?.Length??0)},cancellationToken:ct));
         var branches=(await rows.ReadAsync<TransferBranch>()).AsList();
         return new((await rows.ReadAsync<TransferDestination>()).AsList(),(await rows.ReadAsync<TransferAddress>()).AsList()) {Branches=branches};
     }

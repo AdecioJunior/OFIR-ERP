@@ -17,6 +17,10 @@ public sealed class RoteirosModel(ProductionCatalogService catalog,StockMovement
     [BindProperty(SupportsGet=true)]public bool Novo{get;set;}
     [BindProperty(SupportsGet=true)]public bool Editar{get;set;}
     [BindProperty(SupportsGet=true)]public bool Copiar{get;set;}
+    [BindProperty(SupportsGet=true)]public int Pagina{get;set;}=1;
+    [BindProperty(SupportsGet=true)]public string? Busca{get;set;}
+    public bool HasMore{get;private set;}
+    public Dictionary<string,string> PageValues(int page)=>new(){["empresaId"]=EmpresaId.ToString(),["estabelecimentoId"]=EstabelecimentoId.ToString(),["pagina"]=page.ToString(),["busca"]=Busca??""};
     [BindProperty]public Entry Input{get;set;}=new();
     [TempData]public string? Message{get;set;}
     public AccessScope Scope{get;private set;}=null!;
@@ -36,7 +40,7 @@ public sealed class RoteirosModel(ProductionCatalogService catalog,StockMovement
                 if(Detail is {} d){if(Editar && d.Plan.Situacao!="D")return BadRequest();Input=new(){ProdutoId=d.Plan.ProdutoId,Descricao=d.Plan.Descricao,Versao=d.Plan.Versao,Components=d.Components.Select(c=>new ComponentEntry{ProdutoId=c.ProdutoId,PorUnidade=c.PorUnidade,Sequencia=c.Sequencia}).ToList(),Steps=d.Steps.Select(e=>new StepEntry{Sequencia=e.Sequencia,FaseId=e.FaseId,PostoId=e.PostoId,ResponsavelId=e.ResponsavelId}).ToList()};}
             }
             return Page();
-        }catch(AccessDeniedException){return Forbid();}
+        }catch(AccessDeniedException){return Forbid();}catch(CatalogValidationException){return BadRequest();}
     }
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken ct)
     {
@@ -53,8 +57,14 @@ public sealed class RoteirosModel(ProductionCatalogService catalog,StockMovement
     private async Task LoadAsync(CancellationToken ct)
     {
         await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"producao.consultar",ct);Scope=(await access.ListScopesAsync(User,ct)).Single(s=>s.EmpresaId==EmpresaId && s.EstabelecimentoId==EstabelecimentoId);
-        Rows=await catalog.PlansAsync(User,EmpresaId,EstabelecimentoId,ct);if(Id is {} id)Detail=await catalog.PlanAsync(User,EmpresaId,EstabelecimentoId,id,ct);
-        if(Editor){Options=await stock.OptionsForProductionAsync(User,EmpresaId,EstabelecimentoId,ct);Phases=await catalog.PhasesAsync(User,EmpresaId,EstabelecimentoId,ct);Stations=await catalog.StationsAsync(User,EmpresaId,EstabelecimentoId,ct);People=await catalog.PeopleAsync(User,EmpresaId,EstabelecimentoId,ct);}
+        if(Id is {} id)Detail=await catalog.PlanAsync(User,EmpresaId,EstabelecimentoId,id,ct);
+        if(!Editor && !Id.HasValue){var rows=await catalog.PlansAsync(User,EmpresaId,EstabelecimentoId,ct,new(Pagina,Busca));HasMore=rows.Count>50;Rows=rows.Take(50).ToArray();}
+        if(Editor){
+            Options=await stock.OptionsForProductionAsync(User,EmpresaId,EstabelecimentoId,ct,Ofir.Web.Operations.LookupState.Ids(Input.Components.Select(c=>(Guid?)c.ProdutoId).Concat(Detail?.Components.Select(c=>(Guid?)c.ProdutoId)??[]).Append(Input.ProdutoId).Append(Detail?.Plan.ProdutoId)));
+            Phases=await catalog.PhasesAsync(User,EmpresaId,EstabelecimentoId,ct,new(Selected:Input.Steps.Select(s=>s.FaseId).Concat(Detail?.Steps.Select(s=>s.FaseId)??[]).Distinct().ToArray()));
+            Stations=await catalog.StationsAsync(User,EmpresaId,EstabelecimentoId,ct,new(Selected:Input.Steps.Select(s=>s.PostoId).Concat(Detail?.Steps.Select(s=>s.PostoId)??[]).Distinct().ToArray()));
+            People=await catalog.PeopleAsync(User,EmpresaId,EstabelecimentoId,ct,new(Selected:Input.Steps.Select(s=>s.ResponsavelId).Concat(Detail?.Steps.Select(s=>s.ResponsavelId)??[]).Distinct().ToArray()));
+        }
     }
     public sealed class Entry{public Guid ProdutoId{get;set;}public string Descricao{get;set;}="";public long Versao{get;set;}public List<ComponentEntry> Components{get;set;}=[new()];public List<StepEntry> Steps{get;set;}=[new(){Sequencia=10}];}
     public sealed class ComponentEntry{public Guid ProdutoId{get;set;}public int Sequencia{get;set;}[ModelBinder(BinderType=typeof(InvariantQuantityBinder))]public decimal PorUnidade{get;set;}}

@@ -115,6 +115,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 app.MapRazorPages();
+app.MapGet("/api/v1/selections/{kind}",LookupEndpoint.Read).RequireAuthorization();
 async Task<IResult> ReadScope(Guid empresaId, Guid estabelecimentoId, HttpContext context, AccessService access, CancellationToken cancellationToken)
     {
         try { await access.RequireAsync(context.User, empresaId, estabelecimentoId, "cadastros.consultar", cancellationToken); }

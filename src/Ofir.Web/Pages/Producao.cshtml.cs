@@ -20,6 +20,10 @@ public sealed class ProducaoModel(ProductionOrderService orders,ProductionCatalo
     [BindProperty(SupportsGet=true)]public Guid? RoteiroId{get;set;}
     [BindProperty(SupportsGet=true)]public string? Acao{get;set;}
     [BindProperty(SupportsGet=true)]public bool Novo{get;set;}
+    [BindProperty(SupportsGet=true)]public string? BuscaRoteiro{get;set;}
+    [BindProperty(SupportsGet=true)]public int PaginaRoteiro{get;set;}=1;
+    public bool MorePlans{get;private set;}
+    public Dictionary<string,string> PlanPageValues(int page)=>new(){["empresaId"]=EmpresaId.ToString(),["estabelecimentoId"]=EstabelecimentoId.ToString(),["novo"]="true",["paginaRoteiro"]=page.ToString(),["buscaRoteiro"]=BuscaRoteiro??""};
     [BindProperty(SupportsGet=true)]public int Pagina{get;set;}=1;
     [BindProperty]public Entry Input{get;set;}=new();
     [TempData]public string? Message{get;set;}
@@ -64,6 +68,8 @@ public sealed class ProducaoModel(ProductionOrderService orders,ProductionCatalo
             }
             if(Acao=="Qualidade")Input.Quantity=Detail!.Quality?.SingleOrDefault(q=>q.ApontamentoId==ApontamentoId)?.Pendente??0;
             if(Acao=="Responsavel" && Step is not null){Input.PersonId=Step.ResponsavelId;Input.Version=Step.Versao;}
+            if(Novo && Plan is not null || Acao is "Apontar" or "Empenhar")Options=await stock.OptionsForProductionAsync(User,EmpresaId,EstabelecimentoId,ct,SelectedStock());
+            if(Acao=="Responsavel")People=await catalog.PeopleAsync(User,EmpresaId,EstabelecimentoId,ct,new(Selected:[Input.PersonId]));
             return Page();
         }catch(AccessDeniedException){return Forbid();}catch(CatalogValidationException){return BadRequest();}
     }
@@ -132,11 +138,12 @@ public sealed class ProducaoModel(ProductionOrderService orders,ProductionCatalo
         try{return await LoadAsync(ct)?Page():NotFound();}catch(AccessDeniedException){return Forbid();}catch(CatalogValidationException e){ModelState.AddModelError("Input.Quantity",e.Message);return Page();}
     }
     private Task RequireActionAsync(CancellationToken ct)=>access.RequireAsync(User,EmpresaId,EstabelecimentoId,Novo || Acao is "Responsavel" or "Empenhar" or "Liberar" or "Encerrar" or "Cancelar"?"producao.gerir":Acao=="Estornar"?"producao.estornar":Acao=="Qualidade"?"estoque.qualidade":"producao.apontar",ct);
+    private Guid[] SelectedStock()=>Ofir.Web.Operations.LookupState.Ids(Input.Materials.SelectMany(m=>new Guid?[]{m.ProdutoId,m.DepositoId,m.LoteId,m.EnderecoId}).Concat(Plan?.Components.Select(c=>(Guid?)c.ProdutoId)??[]).Append(Plan?.Plan.ProdutoId).Append(Input.DepositoId).Append(Input.LoteId).Append(Input.EnderecoId));
     private async Task<bool> LoadAsync(CancellationToken ct)
     {
         await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"producao.consultar",ct);Scope=(await access.ListScopesAsync(User,ct)).Single(s=>s.EmpresaId==EmpresaId && s.EstabelecimentoId==EstabelecimentoId);
-        if(Novo){Plans=await catalog.PlansAsync(User,EmpresaId,EstabelecimentoId,ct);var plan=RoteiroId??(Input.RoteiroId==Guid.Empty?null:(Guid?)Input.RoteiroId);if(plan is {} selected){Plan=await catalog.PlanAsync(User,EmpresaId,EstabelecimentoId,selected,ct);if(Plan is null)return false;}Options=await stock.OptionsForProductionAsync(User,EmpresaId,EstabelecimentoId,ct);if(Plan?.Plan.ModeloConsumo==3 && Input.Quantity>0 && !(ModelState["Input.Quantity"]?.Errors.Count>0))MaterialReview=await orders.ReviewMaterialsAsync(User,EmpresaId,EstabelecimentoId,Plan.Plan.Id,Input.Quantity,ct);}
-        else if(Id is {} id){Detail=await orders.DetailsAsync(User,EmpresaId,EstabelecimentoId,id,ct);if(Detail is null)return false;try{await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.qualidade",ct);CanApproveQuality=true;}catch(AccessDeniedException){}if(Acao is "Iniciar" or "Apontar" or "Responsavel" or "Empenhar" or "Liberar" && Step is null)return false;if(Acao is "Apontar" or "Empenhar")Options=await stock.OptionsForProductionAsync(User,EmpresaId,EstabelecimentoId,ct);if(Acao=="Responsavel")People=await catalog.PeopleAsync(User,EmpresaId,EstabelecimentoId,ct);}
+        if(Novo){var plan=RoteiroId??(Input.RoteiroId==Guid.Empty?null:(Guid?)Input.RoteiroId);if(plan is {} selected){Plan=await catalog.PlanAsync(User,EmpresaId,EstabelecimentoId,selected,ct);if(Plan is null)return false;}else{var plans=await catalog.PlansAsync(User,EmpresaId,EstabelecimentoId,ct,new(PaginaRoteiro,BuscaRoteiro,PublishedOnly:true));MorePlans=plans.Count>50;Plans=plans.Take(50).ToArray();}Options=await stock.OptionsForProductionAsync(User,EmpresaId,EstabelecimentoId,ct,SelectedStock());if(Plan?.Plan.ModeloConsumo==3 && Input.Quantity>0 && !(ModelState["Input.Quantity"]?.Errors.Count>0))MaterialReview=await orders.ReviewMaterialsAsync(User,EmpresaId,EstabelecimentoId,Plan.Plan.Id,Input.Quantity,ct);}
+        else if(Id is {} id){Detail=await orders.DetailsAsync(User,EmpresaId,EstabelecimentoId,id,ct);if(Detail is null)return false;try{await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.qualidade",ct);CanApproveQuality=true;}catch(AccessDeniedException){}if(Acao is "Iniciar" or "Apontar" or "Responsavel" or "Empenhar" or "Liberar" && Step is null)return false;if(Acao is "Apontar" or "Empenhar")Options=await stock.OptionsForProductionAsync(User,EmpresaId,EstabelecimentoId,ct,SelectedStock());if(Acao=="Responsavel")People=await catalog.PeopleAsync(User,EmpresaId,EstabelecimentoId,ct);}
         else Rows=await orders.ListAsync(User,EmpresaId,EstabelecimentoId,Pagina,ct);
         return true;
     }

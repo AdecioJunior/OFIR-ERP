@@ -5,12 +5,12 @@ using Ofir.Infrastructure;
 
 namespace Ofir.Producao;
 
-public sealed class ProductionCatalogService(NpgsqlDataSource source,AccessService access,ApplicationTransaction transactions)
+public sealed partial class ProductionCatalogService(NpgsqlDataSource source,AccessService access,ApplicationTransaction transactions)
 {
-    public async Task<IReadOnlyList<PhaseRow>> PhasesAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct)
+    public async Task<IReadOnlyList<PhaseRow>> PhasesAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct,ProductionSearch? search=null)
     {
         await access.RequireAsync(actor,company,branch,"producao.consultar",ct);await using var c=await source.OpenConnectionAsync(ct);
-        return (await c.QueryAsync<PhaseRow>(new CommandDefinition("SELECT id,codigo,nome,ativo,versao,configurada,exige_consumo AS ExigeConsumo,controla_quantidades AS ControlaQuantidades,gera_entrada AS GeraEntrada,exige_qualidade AS ExigeQualidade FROM prod.fases WHERE empresa_id=@Company ORDER BY codigo LIMIT 501",new {Company=company},cancellationToken:ct))).AsList();
+        return (await c.QueryAsync<PhaseRow>(new CommandDefinition("SELECT id,codigo,nome,ativo,versao,configurada,exige_consumo AS ExigeConsumo,controla_quantidades AS ControlaQuantidades,gera_entrada AS GeraEntrada,exige_qualidade AS ExigeQualidade FROM prod.fases WHERE empresa_id=@Company AND (@Id IS NULL OR id=@Id) AND (NOT @ActiveOnly OR ativo) AND (@Text IS NULL OR strpos(lower(codigo||' '||nome),lower(@Text))>0) ORDER BY (id=ANY(@Selected)) DESC,codigo,id OFFSET @Offset LIMIT @Limit",SearchArgs(company,branch,search),cancellationToken:ct))).AsList();
     }
     public Task<Guid> SavePhaseAsync(ClaimsPrincipal actor,Guid company,Guid branch,Guid? id,string code,string name,bool active,long version,CancellationToken ct,PhaseSettings? settings=null)
     {
@@ -23,10 +23,10 @@ public sealed class ProductionCatalogService(NpgsqlDataSource source,AccessServi
             if(settings is not null)await s.Connection.ExecuteAsync(new CommandDefinition("UPDATE prod.fases SET configurada=true,exige_consumo=@ExigeConsumo,controla_quantidades=@ControlaQuantidades,gera_entrada=@GeraEntrada,exige_qualidade=@ExigeQualidade WHERE empresa_id=@Company AND id=@Id",new {Company=company,Id=result,settings.ExigeConsumo,settings.ControlaQuantidades,settings.GeraEntrada,settings.ExigeQualidade},s.Transaction,cancellationToken:token));return result;
         },ct,new AuditMetadata(TargetId:id,Version:version,Active:active));
     }
-    public async Task<IReadOnlyList<StationRow>> StationsAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct)
+    public async Task<IReadOnlyList<StationRow>> StationsAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct,ProductionSearch? search=null)
     {
         await access.RequireAsync(actor,company,branch,"producao.consultar",ct);await using var c=await source.OpenConnectionAsync(ct);
-        return (await c.QueryAsync<StationRow>(new CommandDefinition("SELECT p.id,p.codigo,p.nome,p.ativo,p.versao,ARRAY(SELECT f.fase_id FROM prod.posto_fases f WHERE f.empresa_id=p.empresa_id AND f.posto_id=p.id ORDER BY f.fase_id) AS Fases FROM prod.postos p WHERE p.empresa_id=@Company AND p.estabelecimento_id=@Branch ORDER BY p.codigo LIMIT 501",new {Company=company,Branch=branch},cancellationToken:ct))).AsList();
+        return (await c.QueryAsync<StationRow>(new CommandDefinition("SELECT p.id,p.codigo,p.nome,p.ativo,p.versao,ARRAY(SELECT f.fase_id FROM prod.posto_fases f WHERE f.empresa_id=p.empresa_id AND f.posto_id=p.id ORDER BY f.fase_id) AS Fases FROM prod.postos p WHERE p.empresa_id=@Company AND p.estabelecimento_id=@Branch AND (@Id IS NULL OR p.id=@Id) AND (NOT @ActiveOnly OR p.ativo) AND (@Text IS NULL OR strpos(lower(p.codigo||' '||p.nome),lower(@Text))>0) AND (@Phase IS NULL OR EXISTS(SELECT 1 FROM prod.posto_fases allowed WHERE allowed.empresa_id=p.empresa_id AND allowed.posto_id=p.id AND allowed.fase_id=@Phase)) ORDER BY (p.id=ANY(@Selected)) DESC,p.codigo,p.id OFFSET @Offset LIMIT @Limit",SearchArgs(company,branch,search),cancellationToken:ct))).AsList();
     }
     public Task<Guid> SaveStationAsync(ClaimsPrincipal actor,Guid company,Guid branch,Guid? id,string code,string name,bool active,long version,Guid[] phases,CancellationToken ct)
     {
@@ -41,15 +41,22 @@ public sealed class ProductionCatalogService(NpgsqlDataSource source,AccessServi
             await s.Connection.ExecuteAsync(new CommandDefinition("DELETE FROM prod.posto_fases WHERE empresa_id=@Company AND posto_id=@Id AND NOT(fase_id=ANY(@Phases)); INSERT INTO prod.posto_fases(empresa_id,posto_id,fase_id) SELECT @Company,@Id,unnest(@Phases::uuid[]) ON CONFLICT DO NOTHING",args,s.Transaction,cancellationToken:token));return result;
         },ct,new AuditMetadata(TargetId:id,Version:version,Active:active));
     }
-    public async Task<IReadOnlyList<ProductionOption>> PeopleAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct)
+    public async Task<IReadOnlyList<ProductionOption>> PeopleAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct,ProductionSearch? search=null)
     {
         await access.RequireAsync(actor,company,branch,"producao.consultar",ct);await using var c=await source.OpenConnectionAsync(ct);
-        return (await c.QueryAsync<ProductionOption>(new CommandDefinition("SELECT u.id,u.nome AS Label FROM infra.usuarios u JOIN infra.acessos a ON a.usuario_id=u.id WHERE a.empresa_id=@Company AND a.estabelecimento_id=@Branch AND u.ativo AND NOT u.trocar_senha AND 'producao.apontar'=ANY(a.permissoes) ORDER BY u.nome LIMIT 501",new {Company=company,Branch=branch},cancellationToken:ct))).AsList();
+        return (await c.QueryAsync<ProductionOption>(new CommandDefinition("SELECT u.id,u.nome AS Label FROM infra.usuarios u JOIN infra.acessos a ON a.usuario_id=u.id WHERE a.empresa_id=@Company AND a.estabelecimento_id=@Branch AND u.ativo AND NOT u.trocar_senha AND 'producao.apontar'=ANY(a.permissoes) AND (@Id IS NULL OR u.id=@Id) AND (@Text IS NULL OR strpos(lower(u.nome),lower(@Text))>0) ORDER BY (u.id=ANY(@Selected)) DESC,u.nome,u.id OFFSET @Offset LIMIT @Limit",SearchArgs(company,branch,search),cancellationToken:ct))).AsList();
     }
-    public async Task<IReadOnlyList<PlanRow>> PlansAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct)
+    public async Task<IReadOnlyList<PlanRow>> PlansAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct,ProductionSearch? search=null)
     {
         await access.RequireAsync(actor,company,branch,"producao.consultar",ct);await using var c=await source.OpenConnectionAsync(ct);
-        return (await c.QueryAsync<PlanRow>(new CommandDefinition(PlanSql+" ORDER BY p.codigo,r.numero DESC LIMIT 501",new {Company=company,Branch=branch},cancellationToken:ct))).AsList();
+        return (await c.QueryAsync<PlanRow>(new CommandDefinition(PlanSql+" AND (@Id IS NULL OR r.id=@Id) AND (NOT @PublishedOnly OR r.situacao='L') AND (@Text IS NULL OR strpos(lower(p.codigo||' '||p.nome||' '||r.descricao),lower(@Text))>0) ORDER BY (r.id=ANY(@Selected)) DESC,p.codigo,r.numero DESC,r.id OFFSET @Offset LIMIT @Limit",SearchArgs(company,branch,search),cancellationToken:ct))).AsList();
+    }
+    private static object SearchArgs(Guid company,Guid branch,ProductionSearch? search)
+    {
+        if(search is not null && (search.Page is <1 or >1000000 || search.Text?.Length>150 || search.Selected?.Length>500))throw new CatalogValidationException("Confira página e texto da busca.");
+        var selected=search?.Selected?.Where(id=>id!=Guid.Empty).Distinct().ToArray()??[];
+        return new{Company=company,Branch=branch,Id=search?.Id,Text=string.IsNullOrWhiteSpace(search?.Text)?null:search.Text.Trim(),
+            ActiveOnly=search?.ActiveOnly??false,PublishedOnly=search?.PublishedOnly??false,Phase=search?.Phase,Selected=selected,Offset=search is null?0:(search.Page-1)*50,Limit=search is null || search.Selected is not null?50+selected.Length:51};
     }
     private const string PlanSql="SELECT r.id,r.produto_id AS ProdutoId,r.numero,r.descricao,p.codigo||' — '||p.nome AS Produto,r.situacao::text AS Situacao,r.versao,u.codigo AS Unidade,r.modelo_consumo AS ModeloConsumo FROM prod.roteiros r JOIN est.produtos p ON p.empresa_id=r.empresa_id AND p.id=r.produto_id JOIN est.unidades u ON u.empresa_id=r.empresa_id AND u.id=r.unidade_produto_id WHERE r.empresa_id=@Company AND r.estabelecimento_id=@Branch";
     public async Task<PlanDetail?> PlanAsync(ClaimsPrincipal actor,Guid company,Guid branch,Guid id,CancellationToken ct)

@@ -142,6 +142,7 @@ internal static class AccessHttpChecks
             await ProductionHttpChecks.VerifyAsync(owner,admin,person,company,branch,alternativeBranch);
             await OperationalHttpChecks.VerifyLoginRateLimitAsync(person);
             await PrivacyPolicyHttpChecks.VerifyAsync(owner,admin,person,company,branch);
+            await LookupHttpChecks.VerifyAsync(admin,person,company,branch);
         }
         catch(Exception error)
         {
