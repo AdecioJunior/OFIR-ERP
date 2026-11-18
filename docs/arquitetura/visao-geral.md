@@ -1,6 +1,8 @@
 ﻿# Arquitetura e Stack Técnica — ERP Industrial
 
 **Estilo Arquitetural:** Monólito Modular (Implantação Única em Host ASP.NET Core)
+
+Perfil Foundry vigente: [ADR-001](../adr/ADR-001-stack-e-perfil-foundry.md). Detalhes implementados e limites em [diagnóstico e contratos](diagnostico-e-contratos.md), incluindo primeira extração de regras puras em `Ofir.Domain`.
 **Domínio:** Gestão Industrial (PCP, Chão de Fábrica, Estoque, Qualidade, Suprimentos, Financeiro)
 **Paradigma de Dados:** SQL Puro Parametrizado e Controle Transacional Explícito
 **Revisão:** 13/11/2026 — Referência para implementação

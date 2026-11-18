@@ -185,6 +185,8 @@ Nenhum Gap normativo foi aberto. As questões observadas são cobertas pelos Sta
 
 ## Próximos passos propostos
 
+Tratamento posterior autorizado pelo usuário: [matriz de adequação e evidências](../planejamento/alinhamento-foundry.md). Os achados deste relatório preservam a fotografia da auditoria; não representam automaticamente o estado após as alterações.
+
 | Momento | Ação | Achados |
 | --- | --- | --- |
 | Antes da Sprint 05 | Preservar/consolidar a base em commits revisáveis e definir controles de PR/CI; registrar ADRs e baseline de aderência; atualizar o resumo do estado | ACH-001/002/010 |

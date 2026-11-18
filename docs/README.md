@@ -1,9 +1,12 @@
 ﻿# Documentação do OFIR ERP
 
-Consulte apenas os assuntos envolvidos na tarefa. Esta documentação define a arquitetura e o estado do primeiro incremento. A fundação executável existe; os módulos de negócio e a homologação seguem o backlog.
+Consulte apenas os assuntos envolvidos na tarefa. Estoque e o primeiro fluxo de produção estão implementados localmente, com homologação humana pendente. O estado consolidado e as evidências estão no planejamento; não presumir conclusão pelo código existente.
 
 | Quando consultar | Fonte principal |
 | --- | --- |
+| Adequação ao Foundry e decisões da stack preservada | [Adequação](planejamento/alinhamento-foundry.md) e [ADR-001](adr/ADR-001-stack-e-perfil-foundry.md) |
+| Logs, métricas, configuração e contrato HTTP interno | [Diagnóstico e contratos](arquitetura/diagnostico-e-contratos.md) |
+| Medida de restauração e decisões de retenção | [Ensaio](operacao/ensaio-recuperacao.md) e [quadro de privacidade](validacao/decisoes-de-privacidade.md) |
 | Prioridades, sprints, dependências e estado das entregas | [Planejamento](planejamento/README.md) |
 | Stack, host, fronteiras entre módulos, eventos e outbox | [Visão geral](arquitetura/visao-geral.md) |
 | Conexões, SQL, transações, concorrência técnica e reenvios | [Dados e transações](arquitetura/dados-e-transacoes.md) |

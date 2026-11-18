@@ -6,6 +6,8 @@ O rascunho temporário permite também `Input.Items[n]` com IDs de material/dep�
 
 ## Decisão e alcance
 
+Para escolher responsáveis e prazos sem termos abstratos, preencher o [quadro de decisões do piloto](../validacao/decisoes-de-privacidade.md). Responsável e prazos ainda não foram definidos; nenhuma eliminação automática foi autorizada.
+
 Decisão de 15/11/2026: preparar a estrutura do OFIR para atender necessidades da LGPD ao crescer, sem antecipar um módulo completo de privacidade ou decidir hospedagem. As regras abaixo orientam novos cadastros, contratos e integrações, tanto no ambiente local quanto em nuvem. São requisitos de arquitetura, não declaração de conformidade jurídica ou de funcionalidades implementadas.
 
 ## Regras desde a modelagem

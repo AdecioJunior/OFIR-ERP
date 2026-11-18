@@ -1,5 +1,11 @@
 ﻿# Backlog e Sprints — OFIR ERP
 
+## Estado consolidado — 17/11/2026
+
+Sprints 02/03 com entregas locais e aceites humanos pendentes. Sprint 04 em validação: fluxo por fase configurada, processadas/aprovadas/perdas, empenho, consumo real parcial, entrada parcial, bloqueio/aprovação quantitativa, conciliação de sobras e estornos. Recebimento de estoque 1:N também implementado localmente. Ver fontes das sprints e domínio para o alcance exato; os trechos datados abaixo preservam a evolução histórica.
+
+Antes da próxima sprint, o usuário autorizou a [adequação ao Foundry](alinhamento-foundry.md), preservando .NET/Blazor/Dapper. Base consolidada em branch `codex/foundry-alignment`, sem merge ou aceite presumido. A Sprint 05 funcional e a liberação do piloto continuam pendentes.
+
 ## Objetivo e Premissas
 
 Entregar um piloto de apontamento industrial com estoque e rastreabilidade, seguindo os [critérios do primeiro incremento](../validacao/primeiro-incremento.md). Este é o primeiro marco do ERP, não a conclusão de todos os módulos.

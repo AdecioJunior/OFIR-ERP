@@ -20,6 +20,8 @@ Conclusão de fase sem controles (17/11/2026): comando sem quantidade, com assin
 
 ## Estratégia de Dados, Conexões e Governança
 
+Identificação de requisição compartilhada com auditoria, jitter e erros na fronteira: [diagnóstico e contratos](diagnostico-e-contratos.md). Autorização e efeitos continuam no caso de uso transacional; a correlação não substitui a chave idempotente.
+
 Modelagem de dados pessoais, payloads de auditoria/idempotência e conservação de referências seguem [Privacidade e LGPD](privacidade.md). A retenção da proteção contra reenvios não justifica manter cópias pessoais desnecessárias.
 
 * **SQL Puro e Parametrizado (Obrigatório):** Toda instrução SQL é escrita explicitamente pelo desenvolvedor e executada obrigatoriamente com parâmetros tipados (`@Parametro`), protegendo os valores contra *SQL Injection*. Nomes de tabelas, colunas, operadores e ordenações dinâmicas exigem listas permitidas definidas no código. A reutilização de planos depende da preparação de comandos; parametrização isolada não a garante. O uso do Dapper oferece controle total sobre a query escrita, sendo o plano de execução e o desempenho final determinados pelo desenho da consulta, índices, estatísticas atualizadas e volume de dados.

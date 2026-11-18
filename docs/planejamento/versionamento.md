@@ -1,37 +1,23 @@
-# Versionamento por Sprint
+# Versionamento e revisão
 
-## Branches
+## Fluxo vigente — 17/11/2026
 
-* `main`: base consolidada do projeto. Recebe sprints revisadas por pull request.
-* `sprint/01-fundacao`: primeira sprint; as seguintes usam `sprint/02-acesso-e-cadastros`, `sprint/03-estoque`, `sprint/04-producao`, `sprint/05-resiliencia` e `sprint/06-piloto`.
-* Criar a branch de cada sprint a partir da `main` atualizada ao iniciar o trabalho. A branch da Sprint 01 pode existir antes da implementação, sem significar que o trabalho foi iniciado ou concluído.
-* Se houver trabalho simultâneo, usar branches de história como `feat/ERP-011-base-executavel`, integradas à sprint correspondente.
+Usar branches curtas por mudança a partir da base atualizada, com prefixo `codex/` para este agente e `feat/` ou `fix/` para outras contribuições. Integrar por PR para `main`, com CI aprovada, revisão humana e pendências explícitas. Sprint é organização do backlog; não exige manter código acumulado por várias sprints numa branch longa.
+
+A base local acumulada das Sprints 02/03/04 foi preservada em `codex/foundry-alignment`, commit de transição `d4b7abf`. Foi uma exceção de saneamento para não perder trabalho existente. Os próximos commits devem separar assuntos. Esse snapshot não conclui histórias, não aprova homologação e não foi integrado à main.
 
 ## Commits
 
-Formato: `tipo(sprint-NN): ERP-NNN descrição objetiva`.
+Usar `tipo(escopo): descrição objetiva`, com ID ERP quando houver história específica. Tipos: feat, fix, docs, test, refactor, chore e ci. Selecionar arquivos explicitamente, sem segredos ou artefatos. Descrições de PR explicam problema, comportamento final, verificação, migrations e riscos pertinentes. Template em `.github/pull_request_template.md`.
 
-Exemplos:
+## Integração e versões
 
-```text
-feat(sprint-01): ERP-011 cria host modular e banco de desenvolvimento
-fix(sprint-03): ERP-032 corrige disputa de baixa concorrente
-test(sprint-04): ERP-042 verifica rollback do apontamento
-```
+CI compila com dependências fixadas, consulta vulnerabilidades transitivas e executa testes em PostgreSQL nativo isolado. Inclui ensaio de recuperação. A configuração no arquivo não comprova execução nem proteção remota: exigência de status/revisor e bloqueio de push direto ainda precisam ser configurados/verificados no GitHub. Não aprovar a própria revisão nem presumir esses controles.
 
-Tipos usuais: `feat`, `fix`, `docs`, `test`, `refactor`, `chore` e `ci`. Selecionar arquivos explicitamente e manter cada commit focado. Não incluir segredos, artefatos de build ou alterações de outra tarefa.
+Versões publicadas seguem SemVer `vMAJOR.MINOR.PATCH`: incompatibilidade de contrato, funcionalidade compatível e correção compatível. Antes de 1.0, documentar explicitamente alterações de contrato. Criar tag anotada somente para versão efetivamente revisada/integrada e com evidências; não criar release ou tag pela simples presença de arquivos. Tags históricas de sprint podem permanecer, sem substituir a versão do produto.
 
-O commit inicial usa `docs(sprint-00): registra arquitetura e backlog inicial`. Sprint 00 identifica apenas a preparação documental; não adiciona uma sprint de implementação ao planejamento.
+Atualizar as histórias na fonte principal antes de integrar. Merge não substitui aceite industrial, implantação nem liberação do piloto. Essas decisões permanecem no planejamento e no procedimento operacional.
 
-## Integração e Fechamento
+## Histórico preservado
 
-1. Atualizar o estado das histórias no arquivo da sprint e vincular evidências.
-2. Abrir PR da sprint para `main`, com IDs atendidos, mudanças, validação e pendências.
-3. Preservar commits individuais na integração para manter o vínculo com histórias; usar merge commit quando disponível. Proteção de branch e verificações obrigatórias ainda não estão configuradas.
-4. Criar tag anotada `sprint-01-concluida` (e equivalentes) somente quando os critérios forem atendidos e a sprint estiver integrada à `main`.
-5. Criar a próxima branch a partir da `main` resultante. Não criar antecipadamente tags de conclusão ou marcar histórias como concluídas pelo simples envio dos arquivos.
-
-Push e PR registram evolução de código; implantação em produção continua seguindo o aceite operacional previsto no planejamento.
-## Base da Sprint 02
-
-Entrega técnica da Sprint 01 integrada pelo PR 1 a pedido do usuário para prosseguir. A branch sprint/02-acesso-e-cadastros parte dessa main. As pendências da ERP-012/ERP-013 permanecem registradas; a integração não recebeu tag de conclusão nem significa aceite industrial.
+O fluxo anterior organizava branches `sprint/01-fundacao`, `sprint/02-acesso-e-cadastros` e futuras por sprint, com commits `tipo(sprint-NN): ERP-NNN descrição`. A entrega técnica da Sprint 01 foi integrada pelo PR 1 a pedido do usuário; pendências ERP-012/013 continuaram registradas, sem tag de conclusão industrial. Branches e commits históricos não serão reescritos por esta adequação.

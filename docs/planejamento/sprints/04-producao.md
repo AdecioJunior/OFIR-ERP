@@ -4,6 +4,8 @@
 
 **Objetivo:** completar um fluxo de produção do piloto através dos contratos dos módulos.
 
+**Resumo vigente em 17/11/2026:** fluxo configurado local com empenho na liberação, consumo real por fase, parciais, processadas/aprovadas/perdas com motivo, entrada conforme a fase e aprovação quantitativa quando exigida. Fases sem controles concluem sem exigir quantidade. Conciliação de sobras, genealogia e estornos preservados. Ordens anteriores mantêm o modelo original. Paralelismo, retrabalho e terceirização não estão implementados; ERP-041 a ERP-044 e o aceite humano permanecem em validação. Regras em [produção](../../dominio/producao.md). Os textos datados abaixo registram o histórico, não substituem esse estado.
+
 **Consultar:** [validação](../../validacao/primeiro-incremento.md), [visão geral](../../arquitetura/visao-geral.md), [estoque](../../dominio/estoque.md), [transações](../../arquitetura/dados-e-transacoes.md) e [segurança](../../arquitetura/seguranca.md).
 
 | ID / estado | Entrega | Dependência | Critério de aceite |
