@@ -13,7 +13,7 @@
         status.textContent='Consultando estoque…';positions.replaceChildren();positions.setAttribute('aria-busy','true');
         prev.hidden=true;next.hidden=true;full.hidden=true;entry.hidden=true;
         try{
-            const response=await fetch(target,{credentials:'same-origin',signal:active.signal});
+            const response=await fetch(target,{credentials:'same-origin',signal:active.signal,headers:{'Accept':'application/json'}});
             if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('Não foi possível consultar o estoque. Confira sua sessão e as permissões da unidade.');
             const data=await response.json();if(active.signal.aborted)return;
             title.textContent=data.product;full.href=data.stockUrl;full.hidden=false;

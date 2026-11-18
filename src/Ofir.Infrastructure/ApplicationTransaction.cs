@@ -3,6 +3,7 @@ using System.Text.Json;
 using Dapper;
 using Npgsql;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 namespace Ofir.Infrastructure;
 
@@ -39,26 +40,35 @@ public sealed class ApplicationTransaction(NpgsqlDataSource source,ILogger<Appli
     private async Task<T> ExecuteCoreAsync<T>(ClaimsPrincipal actor, Guid company, Guid branch, string permission,
         string operation, Func<DbSession,CancellationToken,Task<T>> action, CancellationToken cancellationToken, AuditMetadata? auditData,IdempotentOperation? idempotency,string[]? additionalPermissions=null)
     {
-        var correlation=Guid.NewGuid();
+        var correlation=OperationCorrelation.Current??Guid.NewGuid();
+        var timer=Stopwatch.StartNew();
+        var success=false;
+        try
+        {
         for(var attempt=0;;attempt++)
         {
             try {
                 var permissions=new[]{permission}.Concat(additionalPermissions??[]).Distinct(StringComparer.Ordinal).ToArray();
                 var result=await ExecuteOnceAsync(actor,company,branch,permissions,operation,action,cancellationToken,auditData,correlation,idempotency);
                 logger?.LogInformation("Operação {Operation} confirmada. Empresa {Company} unidade {Branch} correlação {Correlation}",operation,company,branch,correlation);
+                success=true;
                 return result;
             }
             catch(PostgresException e) when(attempt<2 && e.SqlState is PostgresErrorCodes.DeadlockDetected or PostgresErrorCodes.SerializationFailure)
             {
                 logger?.LogWarning("Retentativa de {Operation}. SQLSTATE {SqlState} correlação {Correlation}",operation,e.SqlState,correlation);
-                await Task.Delay(TimeSpan.FromMilliseconds(50*(attempt+1)+Random.Shared.Next(50)),cancellationToken);
+                await Task.Delay(TimeSpan.FromMilliseconds(50*(1<<attempt)+Random.Shared.Next(25)),cancellationToken);
             }
             catch(Exception e) {
                 // Não registrar SQL, parâmetros, payloads ou mensagens de exceção que possam conter dados.
-                logger?.LogWarning("Operação {Operation} não confirmada. Tipo {ErrorType} correlação {Correlation}",operation,e.GetType().Name,correlation);
+                if(e is CatalogValidationException or CatalogConflictException or IdempotencyConflictException or AccessDeniedException)
+                    logger?.LogWarning("Operação {Operation} não confirmada. Tipo {ErrorType} correlação {Correlation}",operation,e.GetType().Name,correlation);
+                else logger?.LogError(e,"Operação {Operation} falhou. Tipo {ErrorType} correlação {Correlation}",operation,e.GetType().Name,correlation);
                 throw;
             }
         }
+        }
+        finally { OfirMetrics.RecordOperation(operation,success,timer.Elapsed); }
     }
 
     private async Task<T> ExecuteOnceAsync<T>(ClaimsPrincipal actor, Guid company, Guid branch, string[] permissions,

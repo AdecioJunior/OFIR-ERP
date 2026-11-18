@@ -131,6 +131,7 @@ internal static class AccessHttpChecks
             using(var denied=await person.GetAsync(path)) Assert.Equal(HttpStatusCode.Forbidden,denied.StatusCode);
             var api=$"/api/acesso/empresas/{company}/estabelecimentos/{branch}";
             using(var allowed=await person.GetAsync(api)) Assert.Equal(HttpStatusCode.OK,allowed.StatusCode);
+            await OperationalHttpChecks.VerifyAsync(person,company,branch);
             token=await TokenAsync(admin,path+"&editId="+id);
             using(var revoked=await admin.PostAsync(path+"&handler=Permissions",Form(("__RequestVerificationToken",token),("id",id.ToString()),("version","1"))))
                 Assert.Equal(HttpStatusCode.Redirect,revoked.StatusCode);
@@ -139,6 +140,7 @@ internal static class AccessHttpChecks
             Assert.Empty(await owner.QueryAsync<string>("SELECT unnest(permissoes) FROM infra.acessos WHERE usuario_id=@Id",new {Id=id}));
             await StockHttpChecks.VerifyAsync(owner,admin,person,company,branch,alternativeBranch,id);
             await ProductionHttpChecks.VerifyAsync(owner,admin,person,company,branch,alternativeBranch);
+            await OperationalHttpChecks.VerifyLoginRateLimitAsync(person);
         }
         catch(Exception error)
         {

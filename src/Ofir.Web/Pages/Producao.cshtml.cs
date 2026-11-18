@@ -95,12 +95,12 @@ public sealed class ProducaoModel(ProductionOrderService orders,ProductionCatalo
             if(Input.Quantity<=0 && (ModelState["Input.Quantity"]?.Errors.Count??0)==0)ModelState.AddModelError("Input.Quantity","Informe a quantidade que pretende produzir para conferir os materiais.");
             if(!await LoadAsync(ct))return NotFound();
             if(Request.Headers["X-Requested-With"]=="XMLHttpRequest") {
-                if(MaterialReview is null)return BadRequest(new {error="Informe uma quantidade válida para conferir os materiais."});
+                if(MaterialReview is null)return Ofir.Web.Operations.HttpProblems.InvalidInput(HttpContext,"Informe uma quantidade válida para conferir os materiais.");
                 Response.Headers.CacheControl="no-store";
                 return Partial("_ProductionMaterialReview",this);
             }
             return Page();
-        }catch(AccessDeniedException){return Forbid();}catch(CatalogValidationException e){if(Request.Headers["X-Requested-With"]=="XMLHttpRequest")return BadRequest(new {error=e.Message});ModelState.AddModelError("Input.Quantity",e.Message);return Page();}
+        }catch(AccessDeniedException){return Forbid();}catch(CatalogValidationException e){if(Request.Headers["X-Requested-With"]=="XMLHttpRequest")return Ofir.Web.Operations.HttpProblems.InvalidInput(HttpContext,e.Message);ModelState.AddModelError("Input.Quantity",e.Message);return Page();}
     }
     public async Task<IActionResult> OnPostConfirmAsync(CancellationToken ct)
     {
