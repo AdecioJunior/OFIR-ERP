@@ -15,6 +15,9 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.0"
         }
       },
+      "ofir.domain": {
+        "type": "Project"
+      },
       "ofir.estoque": {
         "type": "Project",
         "dependencies": {

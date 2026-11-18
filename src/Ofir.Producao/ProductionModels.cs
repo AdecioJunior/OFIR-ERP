@@ -36,9 +36,9 @@ public sealed record CloseOrderInput(Guid OperationId,Guid OrdemId,bool Cancelar
 public sealed record ReverseProductionInput(Guid OperationId,Guid OrdemId,Guid ApontamentoId,string Motivo);
 internal static class ProductionRules
 {
-    internal const decimal Max=99999999999999.999999m;
+    internal const decimal Max=Ofir.Domain.ProductionQuantities.Maximum;
     internal static string Observations(string? value) {var text=value?.Trim()??"";if(text.Length>300)throw new CatalogValidationException("Informe observações com até 300 caracteres.");return text;}
-    internal static decimal Quantity(decimal q) {if(q<=0 || q>Max || decimal.Round(q,6)!=q)throw new CatalogValidationException("Informe quantidade positiva com até seis casas decimais, dentro do limite permitido.");return decimal.Parse(q.ToString("0.######",System.Globalization.CultureInfo.InvariantCulture),System.Globalization.CultureInfo.InvariantCulture);}
+    internal static decimal Quantity(decimal q) {var result=Ofir.Domain.ProductionQuantities.Positive(q);if(result.Error is {} error)throw new CatalogValidationException(error.Message);return result.Value;}
     internal static string Text(string value,int max,string field) {var text=value?.Trim()??"";if(text.Length<1 || text.Length>max)throw new CatalogValidationException($"Informe {field} com até {max} caracteres.");return text;}
     internal static string Hash(object value)=>Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(value)));
 }

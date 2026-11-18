@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <ProjectReference Include="../Ofir.Domain/Ofir.Domain.csproj" />
     <ProjectReference Include="../Ofir.Infrastructure/Ofir.Infrastructure.csproj" />
     <ProjectReference Include="../Ofir.Estoque/Ofir.Estoque.csproj" />
   </ItemGroup>

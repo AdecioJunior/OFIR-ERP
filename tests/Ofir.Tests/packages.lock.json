@@ -108,6 +108,9 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "ofir.domain": {
+        "type": "Project"
+      },
       "ofir.estoque": {
         "type": "Project",
         "dependencies": {
@@ -132,6 +135,7 @@
       "ofir.producao": {
         "type": "Project",
         "dependencies": {
+          "Ofir.Domain": "[1.0.0, )",
           "Ofir.Estoque": "[1.0.0, )",
           "Ofir.Infrastructure": "[1.0.0, )"
         }

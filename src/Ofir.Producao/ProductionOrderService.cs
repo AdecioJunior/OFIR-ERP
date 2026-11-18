@@ -109,7 +109,7 @@ public sealed partial class ProductionOrderService(NpgsqlDataSource source,Acces
     {
         var quantity=completeBasic?0:ProductionRules.Quantity(input.Quantidade);var reason=ProductionRules.Observations(input.Motivo);
         var loss=input.Perdas==0?0:ProductionRules.Quantity(input.Perdas);var lossReason=ProductionRules.Observations(input.MotivoPerda);
-        if(loss>quantity || loss>0 && lossReason.Length==0)throw new CatalogValidationException("Informe perdas até a quantidade processada e o motivo da perda/refugo.");
+        if(Ofir.Domain.ProductionQuantities.Approved(quantity,loss,lossReason).Error is {} lossError)throw new CatalogValidationException(lossError.Message);
         var stockReason=reason.Length==0?"Apontamento de produção":reason;
         if(input.Materials.Count>100 || input.Materials.Select(m=>m.ProdutoId).Distinct().Count()!=input.Materials.Count)throw new CatalogValidationException("Informe uma posição por componente, sem duplicidade.");
         var materials=input.Materials.Select(m=>m with {Quantidade=m.Quantidade is null?null:m.Quantidade==0?0:ProductionRules.Quantity(m.Quantidade.Value)}).OrderBy(m=>m.ProdutoId).ToArray();
