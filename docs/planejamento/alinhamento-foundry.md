@@ -13,7 +13,7 @@ Estado: em andamento, antes da próxima sprint. Responsável pela implementaçã
 
 ## Decisões do usuário
 
-Stack e perfil: [ADR-001](../adr/ADR-001-stack-e-perfil-foundry.md). Para backups, medir a recuperação antes de definir a perda máxima aceitável (RPO); não presumir meta ou frequência. O responsável e os prazos de retenção/destinação de dados pessoais serão avaliados com exemplos claros; não há aprovação automática ou prazo universal.
+Stack e perfil: [ADR-001](../adr/ADR-001-stack-e-perfil-foundry.md). Para backups, a perda máxima aceitável (RPO) continua pendente mesmo após a medição; não presumir meta ou frequência. Na continuidade, o usuário assumiu provisoriamente as definições de dados pessoais e combinará prazos/critérios com o cliente. A política pode ser registrada na matriz em Administração → Privacidade e retenção. Não há aprovação automática, prazo universal ou eliminação de dados pela configuração.
 
 ## Limites de aceite
 
@@ -28,9 +28,9 @@ Cada adequação precisa de evidência. Proteção remota, revisão por outra pe
 | ACH-003 | `Ofir.Domain` sem dependências, regras de quantidade/perda extraídas e testadas; grafo de dependências verificado | Primeira extração entregue; demais regras continuam nos módulos atuais |
 | ACH-004 | Logs JSON por lista permitida, correlação HTTP/transação/auditoria, contadores e histogramas | Instrumentação local; exportação, rotação, painéis e alertas pendentes do deploy |
 | ACH-005 | OpenAPI 3.1, versão interna v1 e ProblemDetails com código/referência | Contrato interno entregue; API externa continua ERP-053 |
-| ACH-006 | Busca/filtros/paginação SQL em unidades, produtos, depósitos, endereços e lotes; detalhe por ID | Consulta principal entregue; seletores e listas de produção ainda exigem evolução |
+| ACH-006 | Busca/filtros/paginação SQL, incluindo fases/postos/roteiros; seletores contextuais por módulo, até 50 opções e preservação de IDs | Entregue localmente; inclui destinos de transferência e retomada de seleção fora da primeira página. Validação humana pendente |
 | ACH-007 | Script nativo de dump/snapshot/restauração isolada, contagens e hashes por tabela | Ensaio local aprovado: 45 tabelas, 285 registros, 1,93 s na restauração/conferência. Destino externo, frequência e metas ainda pendentes |
-| ACH-008 | Quadro concreto de categorias, responsáveis e decisões de privacidade | Responsável, bases e prazos a validar; sem eliminação automática |
+| ACH-008 | Responsável provisório definido pelo usuário; tela por categoria com rascunho/confirmação, histórico e permissão própria na matriz | Configuração entregue; fundamentos, prazos e critérios serão acordados com o cliente. Sem eliminação automática |
 | ACH-009 | Falhas JSON tipadas, página segura de erro, correlação e jitter; consulta auxiliar solicita JSON | Convenção aplicada às fronteiras atuais; auditoria exaustiva de todos os clientes/integrações não presumida |
 | ACH-010 | Resumo atual em planejamento/Sprint 04/AGENTS, preservando histórico datado | Atualizado sem concluir sprint ou aceite |
 | ACH-011 | Validação antecipada de configuração e saída 78 sem credenciais | Regressões de vazio/opção inválida/detalhes sensíveis aprovadas |
@@ -47,4 +47,16 @@ Encerramento técnico: host atualizado e reiniciado, prontidão HTTP 200; trecho
 
 ## Continuidade técnica já identificada
 
-Evoluir seletores para busca paginada preservando IDs escolhidos, sem truncar opções; estender o padrão às consultas de produção. Extrair as próximas regras puras quando os respectivos casos de uso forem alterados, preservando contratos e assinaturas legadas. Completar observabilidade operacional e políticas de recuperação/privacidade antes do piloto. Estes itens continuam abertos: esta execução não representa aderência integral nem fechamento da Sprint 05.
+Seletores e consultas de produção foram evoluídos na continuidade abaixo. Extrair as próximas regras puras quando os respectivos casos de uso forem alterados, preservando contratos e assinaturas legadas. Completar coleta/rotação/painéis/alertas no ambiente de implantação e políticas de recuperação antes do piloto. Revisão e proteção remota não estão presumidas. As decisões de retenção/fundamentos continuam com o usuário junto ao cliente, e RPO/RTO, destino externo e frequência de cópias continuam abertos. Esta execução não representa aderência integral nem fechamento da Sprint 05.
+
+## Continuidade autorizada — 18/11/2026
+
+Implementados: política de dados por categoria (`privacidade.gerir`, matriz), migration 019, versões/histórico transacionais e bootstrap apenas do administrador local; pesquisas de opções pelos módulos proprietários; paginação de fases/postos/roteiros e da seleção de versões liberadas da OP; limites nas leituras iniciais, preservação de IDs atuais e resolução assíncrona do rascunho. OpenAPI atualizado para o contrato de pesquisas.
+
+Verificação: build Release sem avisos/erros; 25 testes reportados aprovados, com cenários adicionais agregados para política/permissão/matriz, histórico imutável, conflito de versão, dados não copiados em auditoria, buscas com 60 registros, vínculo de filhos e isolamento por empresa/unidade. Chrome conferiu desktop/celular, pesquisa na segunda página e retomada com chave original. Respostas de consulta dessa conferência visual usaram dados sintéticos; nenhum formulário de negócio foi confirmado. Fonte técnica e critérios em [interface](../arquitetura/interface.md) e [privacidade](../arquitetura/privacidade.md).
+
+**Pendência mantida por instrução do usuário: perda aceitável de dados (RPO), a definir depois.** Prazo de retenção da categoria Backups não determina frequência de cópia nem RPO. As medições anteriores continuam como evidência local, sem meta operacional aprovada.
+
+Recuperação revalidada após a migration 019: 47 tabelas/286 registros, contagens e assinaturas iguais, restauração/conferência em 2,05 s e banco temporário removido. A conferência visual foi de consulta/preenchimento, sem gravar política, pedido ou movimento. A aplicação local recebeu a migration aditiva e somente a permissão do administrador local foi atualizada.
+
+Encerramento desta etapa: prontidão HTTP 200; 25/25 testes reportados aprovados em aproximadamente 2 min 40 s, incluindo os cenários novos agregados. Links locais de 10 documentos conferidos; contrato OpenAPI lido como JSON. Chrome sem exceções JavaScript, desktop/celular e retomada aprovados; perfis temporários removidos. Commits `e921a83` (políticas) e `e09aa7a` (pesquisas) na branch de adequação, sem push/merge/aceite presumidos. Pendências operacionais e metas continuam explicitadas acima.

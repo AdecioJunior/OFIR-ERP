@@ -6,7 +6,17 @@ O rascunho temporário permite também `Input.Items[n]` com IDs de material/dep�
 
 ## Decisão e alcance
 
-Para escolher responsáveis e prazos sem termos abstratos, preencher o [quadro de decisões do piloto](../validacao/decisoes-de-privacidade.md). Responsável e prazos ainda não foram definidos; nenhuma eliminação automática foi autorizada.
+O usuário assumiu provisoriamente as definições e combinará prazos/critérios com o cliente. Preencher o [quadro de decisões do piloto](../validacao/decisoes-de-privacidade.md) e registrar em **Administração → Privacidade e retenção**. Prazos ainda não foram definidos; nenhuma eliminação automática foi autorizada. Perda aceitável de dados (RPO) continua uma pendência separada.
+
+## Configuração da política — 18/11/2026
+
+Proprietário: serviços compartilhados de administração. `/privacidade` abre a consulta de seis categorias da empresa; a edição e o histórico exigem `privacidade.gerir` na matriz ativa, também no serviço de aplicação. Migration 019 não concede permissões; o bootstrap local concede somente ao administrador local conhecido da matriz. Outros acessos exigem concessão explícita por administrador habilitado.
+
+Dados: categoria, finalidade/fundamento (até 500 caracteres cada), evento inicial (300), prazo opcional positivo em dias, critério/exceções (500), destinação prevista, referência operacional do acordo (300), confirmação, versão, instante e responsável por UUID. Finalidade do registro: documentar o acordo com o cliente e permitir revisão. A confirmação exige finalidade, fundamento, evento, prazo ou critério e referência; não preenche prazo legal por padrão. Usar referências de reunião/decisão sem CPF, contatos ou conteúdo pessoal desnecessário.
+
+`infra.politicas_privacidade` guarda o estado atual e `infra.politicas_privacidade_historico` as versões, com executor por UUID. A UI projeta nome do responsável/autor só no contexto administrativo autorizado; não copia nome/documento na política. Alteração, versão histórica e auditoria mínima confirmam na mesma transação. Controle otimista impede sobrescrever edição concorrente. Histórico não admite UPDATE/DELETE/TRUNCATE ao runtime; política não admite DELETE/TRUNCATE. Auditoria geral recebe somente IDs/versão, sem textos da definição. Histórico é paginado em 20 versões.
+
+Esse novo histórico também precisa de retenção/destinação a combinar com o cliente; sua imutabilidade ao runtime não autoriza conservação indefinida. Não há integração externa, exportação nova, expurgo automático nem modificação dos backups. A configuração não substitui execução futura de destinação pelo proprietário de cada dado. RPO/RTO, destino externo de cópias e procedimento de reaplicação de restrições permanecem separados e pendentes.
 
 Decisão de 15/11/2026: preparar a estrutura do OFIR para atender necessidades da LGPD ao crescer, sem antecipar um módulo completo de privacidade ou decidir hospedagem. As regras abaixo orientam novos cadastros, contratos e integrações, tanto no ambiente local quanto em nuvem. São requisitos de arquitetura, não declaração de conformidade jurídica ou de funcionalidades implementadas.
 

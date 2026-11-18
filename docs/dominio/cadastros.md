@@ -2,6 +2,8 @@
 
 ## Uso
 
+Evolução de 18/11/2026: listas de fases, postos e versões de roteiro também têm busca/paginação SQL, 50 registros. A preparação da OP pesquisa somente versões liberadas antes de paginar. Seletores de produtos, unidades, depósitos, lotes, endereços, parceiros e recursos de produção mostram uma lista inicial limitada mais os IDs já escolhidos. **Pesquisar** abre consulta paginada sem navegar nem perder preenchimento. Lotes/endereços/postos usam o produto/depósito/fase selecionado. Destinos de transferência seguem seu contrato de expedição. Inclusões/edições e confirmações continuam revalidando todos os vínculos no servidor.
+
 Entre em `/conta/entrar` e abra **Minhas unidades** (`/acesso`). Cada unidade autorizada oferece **Abrir cadastros**. Na matriz, **Empresa, matriz e filiais** abre a gestão da organização para quem possui `organizacao.gerir`.
 
 As telas gravam no PostgreSQL local. Não usam o catálogo fictício do protótipo de apontamento, que permanece separado até o apontamento funcional da Sprint 04.

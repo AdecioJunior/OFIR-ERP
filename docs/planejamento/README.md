@@ -2,6 +2,8 @@
 
 ## Estado consolidado — 17/11/2026
 
+Continuidade de 18/11: políticas de dados configuráveis na matriz e pesquisas paginadas de seletores/produção entregues localmente, com testes e verificação visual. Usuário assumiu provisoriamente as definições junto ao cliente; prazos/fundamentos e perda aceitável de dados permanecem pendentes. Ver [matriz Foundry](alinhamento-foundry.md). Não representa início funcional ou conclusão da Sprint 05.
+
 Sprints 02/03 com entregas locais e aceites humanos pendentes. Sprint 04 em validação: fluxo por fase configurada, processadas/aprovadas/perdas, empenho, consumo real parcial, entrada parcial, bloqueio/aprovação quantitativa, conciliação de sobras e estornos. Recebimento de estoque 1:N também implementado localmente. Ver fontes das sprints e domínio para o alcance exato; os trechos datados abaixo preservam a evolução histórica.
 
 Antes da próxima sprint, o usuário autorizou a [adequação ao Foundry](alinhamento-foundry.md), preservando .NET/Blazor/Dapper. Base consolidada em branch `codex/foundry-alignment`, sem merge ou aceite presumido. A Sprint 05 funcional e a liberação do piloto continuam pendentes.

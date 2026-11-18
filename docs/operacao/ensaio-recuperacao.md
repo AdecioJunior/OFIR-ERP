@@ -10,6 +10,8 @@ Resultado: 45 tabelas, 285 registros; contagens e assinaturas iguais ao snapshot
 
 Segundo ensaio após ajuste de leitura da cópia em fluxo: mesmas 45 tabelas/285 registros, **2,07 s**, assinaturas iguais e destino temporário removido. Relatório privado: `.local/backups/ofir_dev_af46f0ba1ff146acb7923e1c0b31425e.json`. As duas medidas são referências locais, não metas operacionais aprovadas.
 
+Continuidade de 18/11/2026, após migration 019: **47 tabelas/286 registros**, **2,05 s** para restaurar/conferir. Assinaturas/contagens iguais, banco temporário removido. Relatório privado: `.local/backups/ofir_dev_482ac08d0a14447da1f9c761d3ce8afa.json`. A diferença é das duas tabelas novas de política e da migration no histórico; nenhuma política ou entrada de estoque foi confirmada pela conferência visual. O RPO permanece pendente por instrução do usuário.
+
 A medida inclui restauração e leitura para conferência; não inclui provisionamento de máquina, instalação da aplicação, recuperação de chaves, transporte da cópia nem reaplicação de restrições de privacidade. Este volume pequeno não representa carga futura. Repetir com volume representativo e registrar a medida antes de definir RTO (tempo aceitável para voltar) e RPO (quanto de trabalho pode ser perdido), conforme escolha do usuário. A idade do snapshot não é uma meta de RPO.
 
 ## Antes do piloto

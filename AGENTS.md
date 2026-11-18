@@ -61,6 +61,8 @@ Mudanças em casos de uso e acesso a dados também exigem consultar segurança p
 
 ## Parceiros e rastreabilidade
 
+Continuidade Foundry em 18/11/2026: `/privacidade` configura políticas por categoria, com rascunho/confirmação e histórico, exigindo `privacidade.gerir` na matriz; migration 019 aditiva, sem promoção de contas. Bootstrap concede somente ao administrador local conhecido. O usuário assumiu provisoriamente as definições junto ao cliente; prazos/fundamentos e RPO/RTO continuam pendentes. Configurar não executa destinação. Consulte [privacidade](docs/arquitetura/privacidade.md) antes de alterar esse fluxo. Buscas contextuais e listas de produção agora são paginadas, mantendo IDs escolhidos e retomada; [interface](docs/arquitetura/interface.md) e [contratos](docs/arquitetura/diagnostico-e-contratos.md).
+
 Cadastro comum em `PartnerService`/`infra.parceiros`, consultado pelo Estoque via `PartnerDirectory`. Fabricante pertence ao lote; fornecedor e referência documental pertencem à entrada. Consulte [parceiros](docs/dominio/parceiros.md) ao alterar esses vínculos. Preservar texto legado sem associação automática; validação humana pendente.
 
 PF/PJ e CPF/CNPJ opcional estão na evolução 010. Documento integral exige manutenção cadastral e não deve ser projetado em listagens/seletores ou copiado em movimentos/auditoria. Preservar classificação nula dos cadastros anteriores até conferência; aceitar CNPJ numérico e alfanumérico.
