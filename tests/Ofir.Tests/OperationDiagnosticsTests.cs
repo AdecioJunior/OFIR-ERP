@@ -22,13 +22,13 @@ public sealed class OperationDiagnosticsTests
     [Fact]
     public void MetricsRecordOutcomesWithoutPersonalOrRequestIdentifiers()
     {
-        var measurements = new List<KeyValuePair<string,object?>[]>();
+        var measurements = new System.Collections.Concurrent.ConcurrentQueue<KeyValuePair<string,object?>[]>();
         using var listener = new MeterListener();
-        listener.InstrumentPublished = (instrument, current) => { if(instrument.Meter.Name == "Ofir.Application") current.EnableMeasurementEvents(instrument); };
-        listener.SetMeasurementEventCallback<long>((_,_,tags,_) => measurements.Add(tags.ToArray()));
+        listener.InstrumentPublished = (instrument, current) => { if(instrument.Meter.Name == "Ofir.Application" && instrument.Name == "ofir.operations") current.EnableMeasurementEvents(instrument); };
+        listener.SetMeasurementEventCallback<long>((_,_,tags,_) => measurements.Enqueue(tags.ToArray()));
         listener.Start();
         OfirMetrics.RecordOperation("test.operation",false,TimeSpan.FromMilliseconds(2));
-        Assert.Contains(measurements,tags => tags.Any(pair => pair.Key == "outcome" && Equals(pair.Value,"failure")));
+        Assert.Contains(measurements,tags => tags.Any(pair => pair.Key == "operation" && Equals(pair.Value,"test.operation")) && tags.Any(pair => pair.Key == "outcome" && Equals(pair.Value,"failure")));
         Assert.All(measurements,tags => Assert.All(tags,pair => Assert.Contains(pair.Key,new[]{"operation","outcome"})));
     }
 }
