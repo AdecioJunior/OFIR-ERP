@@ -80,6 +80,7 @@ internal static class CatalogChecks
         Assert.Equal(50,first.Rows.Count);Assert.True(first.HasMore);
         Assert.Equal(2,second.Rows.Count);Assert.False(second.HasMore);
         Assert.Empty(first.Rows.Select(r=>r.Id).Intersect(second.Rows.Select(r=>r.Id)));
+        await OrganizationDocumentChecks.VerifyAsync(owner,source,actor,company,matrix,branch);
         var detail=await catalog.SearchAsync(actor,company,matrix,CatalogKind.Unidade,new(Id:second.Rows[0].Id),ct);
         Assert.Equal(second.Rows[0].Id,Assert.Single(detail.Rows).Id);
         Assert.Empty((await catalog.SearchAsync(actor,company,matrix,CatalogKind.Unidade,new(Text:"%' OR true --"),ct)).Rows);

@@ -1,5 +1,15 @@
 # Compras e suprimentos — ERP-103
 
+## Documento do pedido aprovado — 27/11/2026
+
+Usuário autorizou prévia, impressão pelo navegador, download direto de PDF e evolução do cadastro do emitente. Documento disponível somente quando existe aprovação registrada, mediante `compras.consultar` na unidade, inclusive no download e após revogação. Pedidos anteriores ao fluxo não ganham aprovação/documento retroativos. Cancelados com aprovação continuam consultáveis como documento histórico, destacados **CANCELADO**, preservando as quantidades e valores originalmente aprovados; o aviso explica o encerramento do saldo restante.
+
+Fornecedor, referência, previsão, materiais, unidades, quantidades, preços e versão vêm exclusivamente do documento comercial imutável da aprovação. Total usa os mesmos subtotais por item arredondados a centavos; preço unitário e quantidade preservam seis casas. Não incorpora alterações cadastrais posteriores de fornecedor/material, dados integrais de parceiros, motivos internos, recebimentos ou contatos pessoais dos executores.
+
+Razão social/nome fantasia da empresa e identificação/endereço/contato institucional da unidade são projeção autorizada do proprietário Organização, conforme o **cadastro atual no momento da geração**, sem alterar a aprovação. Prévia/PDF identificam essa origem, versões cadastrais e instante de geração. Atualizar o emitente pode alterar esse bloco em uma nova geração; não se afirma que a aprovação anterior preservava dados que não possuía. Dados incompletos são sinalizados, sem preenchimento fictício. Contrato do cadastro em [empresas e filiais](empresas-e-filiais.md#identificação-do-emitente--27112026).
+
+Prévia e PDF compartilham a mesma projeção e regra decimal, com leitura em snapshot único. Geração é somente leitura: não movimenta estoque, aprova, registra envio, confirma aceite do fornecedor ou cria arquivo persistente no servidor. PDF retornado como anexo autenticado, sem cache compartilhado; impressão usa o navegador. A4, cabeçalhos da tabela repetidos e paginação no PDF. Envio externo, despesas comerciais, condições estruturadas, fiscal e financeiro permanecem posteriores. Implementação e revisão funcional têm seus estados na [ERP-103](../planejamento/erp-103-compras.md).
+
 ## Aprovação do pedido — refinamento de 24/11/2026
 
 Decisões confirmadas pelo usuário para a evolução cuja implementação foi autorizada na sequência:

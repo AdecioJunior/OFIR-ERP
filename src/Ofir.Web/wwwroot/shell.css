@@ -533,3 +533,7 @@ summary.disclosure-action { box-sizing:border-box; width:fit-content; max-width:
 summary.disclosure-action:hover { background:#f6f1e6; }
 summary.disclosure-action:focus-visible { outline:3px solid var(--erp-accent); outline-offset:3px; }
 @container quotation-offer (min-width:640px) { .quotation-offer-layout { grid-template-columns:minmax(0,1fr) 180px; } }
+
+.organization-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.organization-fields>div{min-width:0}.organization-field-wide{grid-column:1/-1}.organization-fields small{display:block;margin-top:-12px;margin-bottom:16px;color:var(--erp-muted);font-size:12px}.organization-editor .purchase-summary h2{font-size:18px}@media(max-width:600px){.organization-fields{grid-template-columns:minmax(0,1fr)}}
+
+.organization-editor .purchase-workspace-main{display:grid;gap:24px;align-content:start}

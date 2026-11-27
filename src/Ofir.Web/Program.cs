@@ -123,6 +123,7 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddMudServices();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 var app = builder.Build();
+Ofir.Web.Documents.PurchasePdf.ConfigureFonts(app.Environment.WebRootPath);
 var availability=app.Services.GetRequiredService<ApplicationAvailability>();
 var operationalMetrics=app.Services.GetRequiredService<OperationalMetrics>();
 app.Lifetime.ApplicationStopping.Register(availability.BeginDrain);

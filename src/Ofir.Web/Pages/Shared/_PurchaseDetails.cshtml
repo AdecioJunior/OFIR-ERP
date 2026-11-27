@@ -28,6 +28,7 @@
         <dl class="purchase-summary-lines"><div><dt>Situação</dt><dd>@detail.Situacao</dd></div><div><dt>Aprovação</dt><dd>@detail.Pedido.EstadoAprovacao</dd></div></dl>
         <div class="purchase-total-block"><span>Total comercial</span><output>R$ @detail.Total.ToString("N2")</output><span>Sem frete e tributos</span></div>
         <div class="purchase-summary-actions">
+            @if(detail.Aprovacao is not null){<a class="secondary-action" asp-page="/CompraDocumento" asp-all-route-data="Model.Routes" asp-route-id="@detail.Pedido.Id">Documento do pedido</a>}
             @if(detail.Pedido.PodeReceber&&detail.Itens.Any(x=>x.Pendente>0)&&Model.Scope?.CanReceivePurchases==true&&Model.Scope?.CanMoveStock==true&&Model.Scope?.CanConsultStock==true){<a class="primary-action" asp-page="/Recebimentos" asp-all-route-data="Model.Routes" asp-route-novo="true" asp-route-pedidoCompraId="@detail.Pedido.Id">Receber materiais deste pedido</a>}
             @if(!detail.Pedido.Cancelado&&detail.Pedido.Aprovacao is "R" or "N"&&Model.Scope?.CanManagePurchases==true){<a class="primary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Enviar"))">Enviar para aprovação</a>}
             @if(!detail.Pedido.Cancelado&&detail.Pedido.Aprovacao=="P"&&Model.Scope?.CanApprovePurchases==true){<a class="primary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Aprovar"))">Aprovar pedido</a><a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Reprovar"))">Reprovar pedido</a>}

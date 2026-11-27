@@ -10,6 +10,16 @@ Detalhes de recebimentos (24/11/2026): histórico operacional projeta apenas eve
 
 Compras (23/11/2026): pedido referencia parceiro existente por UUID, sem copiar CPF/CNPJ/documento integral. Referência operacional, documento de origem e motivo não devem conter dados pessoais; revisões imutáveis conservam ator técnico, instante e composição comercial para rastreabilidade. Lookups/listas não projetam documentos. Rascunho usa a política local existente e acrescenta somente IDs de linha/material, quantidade, preço e previsão, sem respostas de pesquisa. Categoria comercial e histórico exigem política acordada com cliente; não há prazo inventado ou rotina de descarte nesta entrega. [Escopo](../dominio/compras.md).
 
+## Cadastro do emitente e documento comercial — 27/11/2026
+
+Finalidade autorizada: identificar a empresa/unidade compradora no documento comercial entregue ao fornecedor. Nome fantasia pertence à empresa; CNPJ, inscrição estadual, endereço e contato **institucional** pertencem à unidade. Não cadastrar pessoas de contato nesta evolução. CNPJ pode identificar empresário individual e endereço/contato podem ser vinculáveis a pessoa; os campos continuam sujeitos às políticas acordadas com o cliente. Não copiar documentos integrais de parceiros/fornecedores para a aprovação, prévia ou PDF.
+
+Manutenção exige administração de Organização na matriz; campos opcionais e nulos nos cadastros anteriores, sem associação automática. Listas não exibem CNPJ ou contatos. Auditoria geral conserva somente os metadados técnicos já existentes, sem nomes/endereço/documentos/e-mail/telefone.
+
+Prévia e download exigem consulta de Compras na unidade. Exportação autorizada contém a identificação institucional do emitente e composição comercial aprovada; não inclui CPF/CNPJ integral do fornecedor, nome do aprovador, motivos internos ou histórico operacional. Respostas `no-store, private`; PDF montado em memória e devolvido como anexo, sem cópia persistente ou URL pública no servidor. Arquivo baixado e impressão ficam sob controle do usuário. Não marcar o documento como enviado nem transmitir a terceiros automaticamente. Bloco do emitente corresponde ao cadastro no instante de geração, explicitado no documento; não é novo snapshot de pessoa na aprovação.
+
+Fundamentos, prazos e destinação continuam a combinar com o cliente, sem inventar prazo legal ou expurgo automático. Os ensaios de PDF/HTTP usam dados sintéticos em banco descartável e evidências locais fora do Git.
+
 ## Evidência técnica de demonstração — Sprint 06
 
 Pacotes contêm somente software/manifestos; segredos, proteção de sessão, certificados e dados do banco são externos. Ensaios de carga usam apenas nomes/IDs/documentos sintéticos em banco descartável; relatório público local agrega resultados, características de hardware sem nome da máquina/conta e versões técnicas. Logs e chaves ficam em .local protegida. CI, se executada, conserva somente pacote e evidência sintética por sete dias; isso não define retenção de dados pessoais ou backups do cliente.

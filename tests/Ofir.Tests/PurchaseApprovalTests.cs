@@ -22,7 +22,7 @@ public sealed class PurchaseApprovalTests
         var database="ofir_test_"+Guid.NewGuid().ToString("N");await using var admin=new NpgsqlConnection(adminString);await admin.OpenAsync();await admin.ExecuteAsync($"CREATE DATABASE {database} OWNER ofir_migrator");
         try{
             var migration=new NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("OFIR_TEST_MIGRATION_CONNECTION")!){Database=database,Pooling=false};
-            var initial=DeployChanges.To.PostgresqlDatabase(migration.ConnectionString).WithScriptsEmbeddedInAssembly(typeof(MigrationRunner).Assembly,name=>!name.EndsWith("027_aprovacao_pedidos.sql",StringComparison.Ordinal)).WithTransaction().Build().PerformUpgrade();Assert.True(initial.Successful,initial.Error?.Message);
+            var initial=DeployChanges.To.PostgresqlDatabase(migration.ConnectionString).WithScriptsEmbeddedInAssembly(typeof(MigrationRunner).Assembly,name=>!name.EndsWith("027_aprovacao_pedidos.sql",StringComparison.Ordinal)&&!name.EndsWith("028_identificacao_emitente.sql",StringComparison.Ordinal)).WithTransaction().Build().PerformUpgrade();Assert.True(initial.Successful,initial.Error?.Message);
             await using var owner=new NpgsqlConnection(migration.ConnectionString);await owner.OpenAsync();
             var company=Guid.NewGuid();var branch=Guid.NewGuid();var other=Guid.NewGuid();var manager=Guid.NewGuid();var approver=Guid.NewGuid();var reader=Guid.NewGuid();var unit=Guid.NewGuid();var product=Guid.NewGuid();var supplier=Guid.NewGuid();var depot=Guid.NewGuid();var legacy=Guid.NewGuid();
             const string password="Approval-synthetic-123!";var hash=new PasswordHasher<string>().HashPassword("APPROVAL.MANAGER",password);

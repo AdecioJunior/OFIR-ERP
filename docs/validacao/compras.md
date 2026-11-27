@@ -4,6 +4,18 @@ Primeira fatia autorizada em 23/11/2026. **Aceite humano registrado em 24/11/202
 
 ## Como usar
 
+### Documento do pedido aprovado — 27/11/2026
+
+Evolução autorizada: prévia, impressão no navegador, download direto de PDF e dados do emitente. Revisão funcional desta nova fatia pendente; aceites anteriores preservados.
+
+1. Em **Administração → Empresa e filiais**, use **Configurar empresa** para razão social/nome fantasia. Edite a matriz ou filial para CNPJ, inscrição estadual, endereço e contato institucional. Dados são próprios da unidade; não repita o CNPJ da matriz nas filiais. Campos adicionais são opcionais, mas o documento sinaliza emitente incompleto. Erro de validação mantém os valores digitados.
+2. Abra os detalhes de um pedido com aprovação registrada e use **Documento do pedido**. Confira emitente, fornecedor, previsão, itens, preços de seis casas e total. O comercial vem da aprovação; o bloco do emitente vem do cadastro atual, identificado com versões e data de geração.
+3. Use **Imprimir** para abrir a impressão do navegador ou **Baixar PDF** para obter o arquivo diretamente. **Voltar ao pedido** retorna aos detalhes. Download exige a mesma consulta de Compras na unidade, inclusive após revogação; não exige gestão de Organização.
+4. Documento de pedido cancelado recebe destaque **CANCELADO** e explica que preserva o pedido originalmente aprovado e que o saldo restante foi encerrado. Não usar como nova compra. Pedidos sem aprovação registrada, inclusive anteriores ao fluxo, não oferecem este documento; não criar aprovação retroativa.
+5. Gerar, baixar ou imprimir não altera estoque, registra envio ou cria aceite do fornecedor. O emitente pode mudar em nova geração após atualização cadastral; itens/preços/fornecedor aprovados permanecem os mesmos. O PDF não representa nota fiscal nem assinatura digital certificada.
+
+Revisão sugerida (sem execução humana presumida): preencher empresa/matriz, conferir uma filial distinta, testar CNPJ/CEP/e-mail inválidos sem perder campos, comparar prévia/PDF com o pedido aprovado e nomes cadastrais alterados, imprimir pedido com várias páginas, conferir cancelamento e perfil somente consulta. [Regras](../dominio/compras.md#documento-do-pedido-aprovado--27112026).
+
 ### Aprovação e cópia de pedidos — evolução de 24/11/2026
 
 Implementadas localmente e aprovadas funcionalmente pelo usuário em 27/11/2026, após informar as validações manuais e confirmar “Item 1 considere aprovado”. Inclui os últimos ajustes visuais de Compras. O aceite substitui a pendência desta evolução; não discrimina a execução individual dos cenários abaixo nem representa aceite formal da empresa piloto. [Registro](../planejamento/erp-103-compras.md#aceite-e-direção-de-fechamento--27112026) e [contrato e compatibilidade](../dominio/compras.md#contrato-da-implementação--24112026).

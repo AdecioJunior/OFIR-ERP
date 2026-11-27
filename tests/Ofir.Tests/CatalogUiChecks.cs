@@ -23,14 +23,14 @@ internal static class CatalogUiChecks
         Assert.DoesNotContain("name=\"login\"",await Get(admin,users));Assert.Contains("name=\"login\"",await Get(admin,users+"&novo=true"));
         await owner.ExecuteAsync("UPDATE infra.acessos SET permissoes=ARRAY(SELECT DISTINCT unnest(permissoes||ARRAY['organizacao.gerir'])) WHERE usuario_id=(SELECT id FROM infra.usuarios WHERE login='ADMIN.TEST') AND estabelecimento_id=@Matrix",new {Matrix=matrix});
         var organization="/organizacao?"+context;var html=await Get(admin,organization);
-        Assert.Contains("Nova filial",html);Assert.Contains("Configurar empresa",html);Assert.DoesNotContain("name=\"code\"",html);
+        Assert.Contains("Nova filial",html);Assert.Contains("Configurar empresa",html);Assert.DoesNotContain("name=\"Code\"",html);
         var before=await owner.QuerySingleAsync<int>("SELECT count(*)::int FROM infra.empresas");
         var creation=new Dictionary<string,string>{["__RequestVerificationToken"]=Field(await Get(admin,organization+"&novaFilial=true"),"__RequestVerificationToken"),["code"]="UI-FILIAL",["name"]="Filial de depósitos UI",["active"]="true",["grantMyAccess"]="true",["tipo"]="M"};
         using(var saved=await admin.PostAsync(organization+"&handler=Branch",new FormUrlEncodedContent(creation)))Assert.Equal(HttpStatusCode.Redirect,saved.StatusCode);
         var branch=await owner.QuerySingleAsync<Guid>("SELECT id FROM infra.estabelecimentos WHERE empresa_id=@Company AND codigo='UI-FILIAL' AND tipo='F' AND matriz_id=@Matrix",new {Company=company,Matrix=matrix});
         Assert.Equal(before,await owner.QuerySingleAsync<int>("SELECT count(*)::int FROM infra.empresas"));
-        Assert.Contains("name=\"code\"",await Get(admin,organization+"&configurarEmpresa=true"));
-        Assert.Contains("Editar filial",await Get(admin,organization+"&editId="+branch));
+        Assert.Contains("name=\"Code\"",await Get(admin,organization+"&configurarEmpresa=true"));
+        Assert.Contains("Identificação da filial",await Get(admin,organization+"&editId="+branch));
         var depots=$"/cadastros?empresaId={company}&estabelecimentoId={branch}&kind=Deposito";
         html=await Get(admin,depots+"&novo=true");Assert.Contains("Unidade do depósito",html);Assert.Contains("Filial de depósitos UI",html);
         var data=new Dictionary<string,string>{["__RequestVerificationToken"]=Field(html,"__RequestVerificationToken"),["Input.Codigo"]="UI.D",["Input.Nome"]="Depósito da filial UI",["Input.Controlado"]="false",["Input.EstabelecimentoId"]=matrix.ToString()};

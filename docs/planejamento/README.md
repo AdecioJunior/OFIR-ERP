@@ -2,6 +2,8 @@
 
 ## Direção vigente — 27/11/2026
 
+Usuário selecionou o documento do pedido aprovado e autorizou prévia, impressão pelo navegador, download direto de PDF e evolução do cadastro da empresa/unidades. Implementação local e verificação técnica concluídas, com revisão funcional desta nova fatia pendente. [Escopo e evidências](erp-103-compras.md#documento-do-pedido-e-cadastro-do-emitente--27112026). Cadastro do emitente não altera o comercial já aprovado; envio ao fornecedor continua posterior.
+
 Usuário confirmou aprovação da entrega atual, incluindo aprovação/cópia de pedidos e últimos ajustes visuais de Compras, após informar validações manuais. Autorizou organizar e realizar os commits locais e escolheu continuar em **Compras**, levantando lacunas para fechamento. [Aceite, pendências e sequência proposta](erp-103-compras.md#aceite-e-direção-de-fechamento--27112026). Não presumir execução individual dos cenários. Pedidos de venda/PCP permanecem adiados; Financeiro não foi selecionado como próxima frente.
 
 A empresa piloto ainda não deu aceite formal. Seguir desenvolvendo para entregar algo funcional quando houver esse aceite; não exigir agora um cenário industrial ainda inexistente. Homologação, infraestrutura/metas e autorização de uso real mantêm os marcos da [Sprint 06](sprints/06-piloto.md), sem impedir o desenvolvimento local.

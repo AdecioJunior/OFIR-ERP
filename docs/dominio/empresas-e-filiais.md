@@ -4,6 +4,16 @@
 
 O usuário informou que o cliente tem quatro filiais. Incluir cadastro de filiais e controle de acesso por unidade. Regra confirmada pelo usuário: filial sempre é extensão da empresa matriz, não outra empresa. Cada empresa tem um estabelecimento matriz e pode ter várias filiais. Não fixar o número de unidades no código. A estrutura de dados foi criada na migration 002; a gestão cadastral básica em tela foi implementada na ERP-022. Consultar [cadastros persistentes](cadastros.md).
 
+## Identificação do emitente — 27/11/2026
+
+Evolução autorizada junto ao documento do pedido aprovado. Código e IDs da empresa/unidades são preservados. O campo de nome da empresa passa a ser apresentado como **Razão social / nome da empresa**, com nome fantasia opcional compartilhado. Cada estabelecimento, matriz ou filial, possui CNPJ opcional, inscrição estadual, endereço (logradouro, número, complemento, bairro, município, UF, CEP) e e-mail/telefone comerciais próprios. O endereço identifica a unidade emitente; não presumir que seja o endereço específico de entrega de cada compra.
+
+Configuração permanece restrita a `organizacao.gerir` na matriz, com versão otimista e auditoria mínima na mesma transação. Consulta inicial separa Configurar empresa e Editar matriz/filial; formulário usa cartões e resumo/ações lateral, abaixo no celular, preservando preenchimento em erro de validação. Não promover contas, criar outra empresa ou herdar permissões de filial.
+
+Migration 028 aditiva deixa os novos campos nulos nos registros existentes, sem inferir CNPJ/endereço. CNPJ numérico e alfanumérico reutiliza a validação já existente; unicidade entre unidades da mesma empresa inclui inativas. CEP tem oito dígitos, UF brasileira e e-mail comercial são validados; inscrição estadual permanece texto, admitindo ISENTO sem alegar validação fiscal. Campos adicionais opcionais permitem completar o cadastro gradualmente. Não copiar CNPJ da matriz automaticamente para filiais. Listagem mostra apenas situação de preenchimento, sem documento integral ou contatos.
+
+O contrato de consulta de Organização fornece identificação do emitente para o documento de Compras, somente após autorização comercial na unidade. Não concede administração cadastral a compradores nem consulta a outras unidades. Dados do emitente são atuais e sua origem/versões ficam explícitas no documento; dados comerciais da aprovação permanecem imutáveis. Novos campos não são copiados à auditoria geral. Política e exportação em [privacidade](../arquitetura/privacidade.md#cadastro-do-emitente-e-documento-comercial--27112026).
+
 ## Estrutura Definida
 
 Empresa → estabelecimento (matriz ou filial) → depósitos e postos de trabalho.

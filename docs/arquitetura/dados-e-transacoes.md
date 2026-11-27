@@ -1,5 +1,11 @@
 # Dados, Transações e Idempotência
 
+## Emitente e documento de compra — migration 028
+
+Organização mantém nome fantasia na empresa e dados institucionais por estabelecimento (CNPJ, IE, endereço, contato), com atualização otimista na transação e auditoria técnica existentes. Campos opcionais/aditivos, preservando registros e acessos; índice único de CNPJ normalizado por empresa inclui inativos. Chamadas de serviço anteriores sem DTO documental preservam os novos campos. Não escrever em Compras a partir de Organização.
+
+`PurchaseOrderService.DocumentAsync` autoriza `compras.consultar`, resolve pedido/aprovação no escopo e consulta `OrganizationDocumentDirectory.ForPurchaseAsync` dentro do mesmo `REPEATABLE READ`. A projeção do proprietário revalida a autorização comercial e expõe somente emitente da unidade corrente. Comercial vem do JSON imutável da aprovação, sem reconstruir nomes/preços pelos cadastros. A projeção `PurchasePrintable` é comum à prévia e ao PDF; cada requisição obtém seu próprio snapshot atual, sem transação no circuito nem escritas novas. Respostas não são cacheáveis. [Semântica das duas origens](../dominio/compras.md#documento-do-pedido-aprovado--27112026).
+
 ## Aprovação de pedidos — migration 027
 
 `compras.pedido.enviar/aprovar/reprovar/copiar` usam a transação idempotente existente, autorização prévia e lock do cabeçalho. Versão serializa decisão contra edição/cancelamento; cadastros comerciais são estabilizados antes de compor o documento. Aprovação grava JSON comercial tipado e SHA-256, ator/UTC, estado, evento, revisão, auditoria e resultado atomicamente. Detalhes/lista usam os nomes preservados do documento aprovado. Cópia reutiliza `SaveInSessionAsync` e grava vínculo/versão da fonte na mesma sessão; qualquer falha reverte a criação inteira. Não escreve no Estoque nem cria movimento.

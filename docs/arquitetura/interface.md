@@ -1,5 +1,13 @@
 # Interface Web e Terminais
 
+## Documento de compra e identificação do emitente — 27/11/2026
+
+Detalhes de pedido com aprovação registrada oferecem **Documento do pedido**. Prévia dedicada na mesma aba, com Imprimir, Baixar PDF e Voltar ao pedido como botões de pelo menos 48 px. Prévia em A4 limpa, sem menu na impressão; tabela repete cabeçalho ao paginar. Em celular, ações quebram em linhas e somente a tabela possui rolagem horizontal. PDF possui cabeçalho do pedido, cabeçalho dos itens repetido e rodapé com página/total. Cancelado tem destaque no cabeçalho e explicação de documento histórico; pedidos sem aprovação não oferecem a ação.
+
+Documento apresenta emitente, fornecedor, referência/previsão, aprovação, itens e total comercial, com quantidade/preço até seis casas e valores pt-BR. Emitente incompleto recebe aviso. Origem atual do cadastro e versão aprovada ficam distintas, conforme o [contrato](../dominio/compras.md#documento-do-pedido-aprovado--27112026). Sem frete/tributos/condições inventados ou alegação de assinatura digital certificada.
+
+Organização mantém consulta antes de edição. Dados gerais compartilhados da empresa em Configurar empresa; CNPJ, endereço e contato na edição da matriz/filial. Formulários usam o padrão de cartões à esquerda e resumo/ações à direita, abaixo no celular. Erro de validação preserva os valores digitados. Consulta identifica somente se os dados do emitente estão completos; documento integral e contato ficam no contexto de manutenção autorizado.
+
 ## Botões e detalhes para toque — 24/11/2026
 
 Por solicitação do usuário, ações operacionais e navegação entre documentos usam aparência de botão, com alvo de toque de pelo menos 48 px de altura, espaçamento, foco visível e quebra de texto. Ação principal em dourado; ações secundárias contornadas, inclusive copiar, cancelar, voltar, consultar origem e paginação. Manter esse padrão nas novas telas e adequações, considerando uso em tablets; não apresentar ações operacionais como links de texto soltos.

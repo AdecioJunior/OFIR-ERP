@@ -10,6 +10,12 @@ ERP-103 (23/11/2026) acrescenta migration 024 aditiva. Antes de aplicar em base 
 
 Sprint 06 acrescenta candidato versionado, qualificação descartável, diagnóstico e drenagem: [procedimento de demonstração](demonstracao-e-qualificacao.md). Migration 022 permite ler o journal DbUp para prontidão de versão, mantendo sua escrita proibida ao runtime. Não há nova concessão de permissão de usuário. Ensaio de recuperação passa a reconciliar físico/reservado/bloqueado, sem ajustar saldos.
 
+## Documento de compra e emitente — 27/11/2026
+
+Migration **028** aditiva, sem dados reais ou concessões de acesso. Compilar e testar em PostgreSQL descartável; aplicar com host parado após backup/restauração isolada conferidos. Prontidão exige 028. Configurar empresa (razão social/nome fantasia) e editar matriz/filial (CNPJ/endereço/contato) em Organização. Documento do pedido está nos detalhes de compras com aprovação registrada; prévia, impressão e PDF exigem consulta na unidade.
+
+Fontes Bitstream Vera e avisos de licença seguem no pacote, sem depender de fontes do Windows ou serviço externo para gerar PDF. PDFsharp/MigraDoc fixado em 6.2.4 (MIT), com `System.Security.Cryptography.Pkcs` 10.0.15 explícito para substituir a versão transitiva vulnerável; manter locks e auditoria de dependências. Licença da biblioteca em `wwwroot/licenses/PDFsharp-6.2.4.txt`, fontes em `wwwroot/fonts/documents/`. [Contrato](../dominio/compras.md#documento-do-pedido-aprovado--27112026).
+
 ## Simulador da Sprint 05
 
 `scripts/Integration-Simulator.ps1 -Action Init` cria chaves exclusivas e protegidas do simulador local, sem sobrescrever as existentes. Reiniciar carrega só a chave pública no host Development. Acessos precisam ser autorizados em Administração → Acessos de integração; o script `-Action Token -Subject <identificador técnico>` salva um token local de cinco minutos sem exibi-lo. Consultar/Apontar/Status exigem contexto explícito; Apontar usa arquivo JSON e o UUID original, sem repetição automática. [Contrato e configuração](../arquitetura/integracoes-e-resiliencia.md).
