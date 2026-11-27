@@ -66,6 +66,15 @@ internal static class LookupChecks
         var station=await production.LookupAsync(actor,company,branch,"station",new(Parent:phases.Last().Id),ct);
         Assert.Single(station.Rows);Assert.Contains(phases.Last().Id,station.Rows[0].Phases!);
         Assert.Equal(10,(await production.PlansAsync(actor,company,branch,ct,new(Page:2))).Count);
+        await owner.ExecuteAsync("UPDATE prod.roteiros SET situacao='L',modelo_consumo=3 WHERE empresa_id=@Company;UPDATE prod.roteiros SET situacao='D' WHERE empresa_id=@Company AND produto_id=(SELECT id FROM est.produtos WHERE empresa_id=@Company AND codigo='P001');UPDATE prod.roteiros SET modelo_consumo=2 WHERE empresa_id=@Company AND produto_id=(SELECT id FROM est.produtos WHERE empresa_id=@Company AND codigo='P002')",new{Company=company});
+        var plans=await production.LookupAsync(actor,company,branch,"plan",new(),ct);Assert.Equal(50,plans.Rows.Count);Assert.True(plans.HasMore);
+        var nextPlans=await production.LookupAsync(actor,company,branch,"plan",new(Page:2),ct);Assert.Equal(9,nextPlans.Rows.Count);Assert.Empty(plans.Rows.Select(x=>x.Id).Intersect(nextPlans.Rows.Select(x=>x.Id)));
+        var matching=await production.LookupAsync(actor,company,branch,"pcp-plan",new(Parent:last),ct);var selectedPlan=Assert.Single(matching.Rows);Assert.Equal(last,selectedPlan.ParentId);
+        Assert.Equal(selectedPlan.Id,Assert.Single((await production.LookupAsync(actor,company,branch,"pcp-plan",new(Parent:last,Id:selectedPlan.Id),ct)).Rows).Id);
+        Assert.Empty((await production.LookupAsync(actor,company,branch,"pcp-plan",new(Parent:Guid.NewGuid(),Id:selectedPlan.Id),ct)).Rows);
+        Assert.Empty((await production.LookupAsync(actor,company,branch,"plan",new(Text:"%' OR true --"),ct)).Rows);
+        await Assert.ThrowsAsync<CatalogValidationException>(()=>production.LookupAsync(actor,company,branch,"pcp-plan",new(),ct));
+        await Assert.ThrowsAsync<AccessDeniedException>(()=>production.LookupAsync(actor,company,target,"plan",new(),ct));
         var destinations=await transfers.LookupDestinationAsync(actor,company,branch,"target-depot",new(Page:2,Parent:target),ct);
         Assert.Equal(10,destinations.Rows.Count);Assert.All(destinations.Rows,d=>Assert.Equal(target,d.ParentId));
         Assert.Contains((await transfers.DestinationsAsync(actor,company,branch,ct,[destinations.Rows.Last().Id])).Depots,d=>d.Id==destinations.Rows.Last().Id);

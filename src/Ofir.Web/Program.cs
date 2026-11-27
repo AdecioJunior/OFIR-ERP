@@ -70,6 +70,7 @@ builder.Services.AddSingleton<IProductionEventReceiver,LocalProductionReceiver>(
 builder.Services.AddHostedService<ProductionOutboxWorker>();
 builder.Services.AddSingleton<ProductionCatalogService>();
 builder.Services.AddSingleton<ProductionOrderService>();
+builder.Services.AddSingleton<PcpService>();
 builder.Services.AddRazorPages();
 builder.Services.AddAuthentication("Cookies").AddCookie(options =>
 {

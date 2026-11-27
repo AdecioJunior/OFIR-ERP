@@ -2,13 +2,15 @@
     const query=new URLSearchParams(location.search),param=name=>[...query].find(([k])=>k.toLowerCase()===name.toLowerCase())?.[1];
     const company=param('empresaId'),branch=param('estabelecimentoId');if(!company||!branch)return;
     const scope=location.pathname.toLowerCase().startsWith('/producao')?'production':location.pathname.toLowerCase()==='/cadastros'?'catalog':'stock';
-    const titles={product:'produto',depot:'depósito',lot:'lote',address:'endereço',unit:'unidade de medida',supplier:'fornecedor',manufacturer:'fabricante',phase:'fase',station:'posto',person:'responsável','target-branch':'unidade de destino','target-depot':'depósito de destino','target-address':'endereço de destino'};
+    const titles={plan:'roteiro','pcp-plan':'roteiro do produto',product:'produto',depot:'depósito',lot:'lote',address:'endereço',unit:'unidade de medida',supplier:'fornecedor',manufacturer:'fabricante',phase:'fase',station:'posto',person:'responsável','target-branch':'unidade de destino','target-depot':'depósito de destino','target-address':'endereço de destino'};
     const guid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const bound=new WeakSet(),inflight=new Map();let active;
     function kindOf(el){
+        if(el.dataset.lookupSkip==='true')return;
         if(el.dataset.lookupKind)return el.dataset.lookupKind;
         if(el.dataset.lookupChecks)return el.dataset.lookupChecks;
         const n=el.name||'';
+        if(/RoteiroId$/.test(n))return 'plan';
         if(n==='Input.DestinationBranch')return 'target-branch';if(n==='Input.DestinationDepot')return 'target-depot';if(n==='Input.DestinationAddress')return 'target-address';
         if(n==='Input.ParentId')return {produto:'unit',endereco:'depot',lote:'product'}[param('kind')?.toLowerCase()];
         if(/(?:ProdutoId|Produto|ProdutoFiltro)$/.test(n))return 'product';
@@ -24,6 +26,7 @@
         const value=input=>input?(values?.[input.name]??input.value):'';
         const group=el.closest('[data-production-position],[data-receipt-item],[data-production-row]'),form=el.form;
         const kind=kindOf(el);
+        if(kind==='plan'||kind==='pcp-plan')return el.dataset.lookupParent||'';
         if(kind==='target-depot')return value(form?.elements.namedItem('Input.DestinationBranch'));
         if(kind==='target-address')return value(form?.elements.namedItem('Input.DestinationDepot'));
         if(kind==='station')return value(group?.querySelector('[data-step-phase]'));
@@ -72,6 +75,7 @@
     function setStatus(c,text){c.status.textContent=text;c.status.hidden=!text;position(c);}
     function parentMessage(select){
         const kind=kindOf(select);if(parentOf(select))return '';
+        if(kind==='station'&&!select.closest('[data-production-row]')?.querySelector('[data-step-phase]'))return '';
         return kind==='lot'?'Selecione primeiro o produto':kind==='station'?'Selecione primeiro a fase':kind==='target-depot'?'Selecione primeiro a unidade de destino':['address','target-address'].includes(kind)?'Selecione primeiro o depósito':'';
     }
     function sync(c){
@@ -129,7 +133,7 @@
         c.loading=true;c.loadedParent=parent;c.moreButton.disabled=true;c.input.setAttribute('aria-busy','true');
         if(page===1){if(text||!c.rows.length)render(c,[],false,1);setStatus(c,'Buscando…');c.loading=true;}
         else c.moreButton.textContent='Carregando…';
-        if(['lot','address','station','target-depot','target-address'].includes(kind)&&!parent){
+        if(['lot','address','station','target-depot','target-address'].includes(kind)&&!parent&&(kind!=='station'||c.select.closest('[data-production-row]')?.querySelector('[data-step-phase]'))){
             setStatus(c,kind==='lot'?'Selecione primeiro o produto.':kind==='station'?'Selecione primeiro a fase.':kind==='target-depot'?'Selecione primeiro a unidade de destino.':'Selecione primeiro o depósito.');c.loading=false;c.input.removeAttribute('aria-busy');return;
         }
         try{

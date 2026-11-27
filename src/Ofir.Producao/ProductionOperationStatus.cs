@@ -8,6 +8,7 @@ public sealed partial class ProductionOrderService
 {
     public Task<OperationReceipt?> StatusAsync(ClaimsPrincipal actor,Guid company,Guid branch,string kind,Guid key,Guid? order,Guid? related,CancellationToken ct)
     {
+        if(kind=="producao.demanda.liberar")return DemandStatusAsync(actor,company,branch,key,order,ct);
         var (permission,types)=kind switch
         {
             "producao.ordem.liberar"=>("producao.gerir",new[]{"OrdemLiberada"}),
@@ -45,4 +46,10 @@ public sealed partial class ProductionOrderService
             return resource??throw new AccessDeniedException();
         },ct);
     }
+    private Task<OperationReceipt?> DemandStatusAsync(ClaimsPrincipal actor,Guid company,Guid branch,Guid key,Guid? demand,CancellationToken ct)
+        =>transactions.ReadConfirmedAsync(actor,company,branch,["producao.gerir"],"producao.demanda.liberar",key,
+            async(s,t)=>{if(demand is not {} id)throw new CatalogValidationException("Informe a demanda.");await PcpService.DemandAsync(s,company,branch,id,false,t);},
+            async(s,result,t)=>{
+                if(!await s.Connection.QuerySingleAsync<bool>(new CommandDefinition("SELECT EXISTS(SELECT 1 FROM prod.demandas WHERE empresa_id=@Company AND estabelecimento_id=@Branch AND id=@Demand AND ordem_id=@Result)",new{Company=company,Branch=branch,Demand=demand,Result=result},s.Transaction,cancellationToken:t)))throw new AccessDeniedException();return result;
+            },ct);
 }

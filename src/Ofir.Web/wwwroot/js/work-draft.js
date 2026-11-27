@@ -1,8 +1,8 @@
 (async () => {
     const prefix='ofir.work.draft.v2:',legacy='ofir.stock.pending.v1',lifetime=30*60*1000;
     const actor=document.body.dataset.stockActor;
-    const fields=new Set(['OperationId','RoteiroId','Type','DepositoId','ProdutoId','LoteId','EnderecoId','Quantity','Reason','FornecedorId','Documento','Reference','DestinationBranch','DestinationDepot','DestinationAddress','ReceivingDepot','ReceivingAddress','Location','Custody','LiberarRestante','Perdas','MotivoPerda'].map(n=>'Input.'+n));
-    const allowed=n=>fields.has(n)||/^Input\.Materials\[\d{1,3}\]\.(ProdutoId|DepositoId|LoteId|EnderecoId|Quantidade)$/.test(n)||/^Input\.Items\[\d{1,3}\]\.(ProdutoId|DepositoId|LoteId|EnderecoId|Quantity)$/.test(n);
+    const fields=new Set(['Desejada','Priority','Version','ScheduleVersion','ScheduleId','OperationId','RoteiroId','Type','DepositoId','ProdutoId','LoteId','EnderecoId','Quantity','Reason','FornecedorId','Documento','Reference','DestinationBranch','DestinationDepot','DestinationAddress','ReceivingDepot','ReceivingAddress','Location','Custody','LiberarRestante','Perdas','MotivoPerda'].map(n=>'Input.'+n));
+    const allowed=n=>fields.has(n)||/^Input\.Stages\[\d{1,3}\]\.(Sequence|Day)$/.test(n)||/^Input\.Materials\[\d{1,3}\]\.(ProdutoId|DepositoId|LoteId|EnderecoId|Quantidade)$/.test(n)||/^Input\.Items\[\d{1,3}\]\.(ProdutoId|DepositoId|LoteId|EnderecoId|Quantity)$/.test(n);
     const canonical=value=>{
         const u=new URL(value,location.href);u.hash='';
         if(u.pathname.toLowerCase()==='/estoque'&&u.searchParams.get('handler')?.toLowerCase()==='move')u.searchParams.set('nova','true');
@@ -10,7 +10,7 @@
         u.search=new URLSearchParams(entries.sort(([a],[b])=>a.localeCompare(b))).toString();return u.pathname.toLowerCase()+u.search;
     };
     const form=[...document.forms].find(f=>f.method.toLowerCase()==='post'&&f.querySelector('[name="Input.OperationId"]'));
-    const page=/^\/(estoque(?:\/recebimentos)?|reservas|transferencias|movimento|producao)$/i.test(location.pathname);
+    const page=/^\/(estoque(?:\/recebimentos)?|reservas|transferencias|movimento|producao(?:\/demandas)?)$/i.test(location.pathname);
     const url=canonical(location.href),key=prefix+actor+':'+url;
     let timer,discarded=false,restoring=false,status;
     const show=text=>{
@@ -19,7 +19,7 @@
         status.textContent=text;
     };
     const keys=()=>Object.keys(sessionStorage).filter(k=>k.startsWith(prefix));
-    const clearAll=()=>{try{for(const k of keys())sessionStorage.removeItem(k);sessionStorage.removeItem(legacy);}catch{}};
+    const clearAll=()=>{try{for(const k of Object.keys(sessionStorage).filter(k=>k.startsWith(prefix)||k.startsWith('ofir.pcp.draft:')))sessionStorage.removeItem(k);sessionStorage.removeItem(legacy);}catch{}};
     const discard=()=>{discarded=true;clearTimeout(timer);try{sessionStorage.removeItem(key);sessionStorage.removeItem(legacy);}catch{}};
     document.addEventListener('ofir:operation-confirmed',e=>{if(e.detail?.operationId===form?.querySelector('[name="Input.OperationId"]')?.value){discard();show('Operação já confirmada. Abra o resultado para continuar.');}});
     const valid=p=>p&&Number.isFinite(p.saved)&&p.values&&typeof p.values==='object'&&p.actor===actor&&p.saved<=Date.now()&&Date.now()-p.saved<=lifetime;

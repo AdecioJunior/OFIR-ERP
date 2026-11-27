@@ -2,6 +2,17 @@ namespace Ofir.Web.Models;
 
 public static class ProductionFieldHelp
 {
+    public static FieldHelpContent DemandReference { get; } = new(
+        "production-demand-reference", "Referência operacional da demanda",
+        "É uma identificação que você escolhe para reconhecer esta necessidade de produção na carteira.",
+        "Use uma referência curta que a equipe consiga localizar nas consultas e relacionar ao planejamento.",
+        [new("DEM-2026-001", "Numeração interna da demanda."),
+         new("Reposição semanal — produto A", "Descrição da necessidade de reposição.")],
+        ["Informe até 80 caracteres. Não é necessário ter pedido de venda para cadastrar a demanda.",
+         "Produto, quantidade e data desejada são informados nos campos próprios abaixo.",
+         "Ao liberar a demanda, confira a referência da OP: ela identifica a ordem criada e pode ser ajustada nessa confirmação.",
+         "Evite nomes de pessoas, CPF, telefone ou outros dados pessoais nesta referência."]);
+
     public static FieldHelpContent Phase { get; } = new(
         "production-phase", "Fase de produção",
         "É uma operação realizada durante a fabricação. A mesma fase pode participar de vários roteiros.",

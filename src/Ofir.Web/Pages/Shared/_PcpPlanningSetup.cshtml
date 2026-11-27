@@ -1,0 +1,12 @@
+@model Ofir.Web.Pages.PcpModel
+@{var pending=Model.PlanningSetup.Count==0 || Model.PlanningSetup.Any(x=>x.Pendente);}
+<section class="planning-setup" data-planning-setup data-refresh-url="@Url.Page("/Pcp","PlanningSetup",new{Model.EmpresaId,Model.EstabelecimentoId,Model.Id,Acao="Planejar",RoteiroId=Model.Plan!.Plan.Id})" aria-labelledby="planning-setup-title">
+<h2 id="planning-setup-title" tabindex="-1">Configurações para o planejamento</h2>
+<p role="status" data-setup-status>@(Model.PlanningSetup.Count==0?"Selecione uma versão liberada do modelo 3 com etapas para conferir as configurações.":pending?"Configure os calendários e tempos indicados abaixo antes de salvar o planejamento. Os dias preenchidos permanecem no formulário.":"Calendários e tempos configurados. Simule novamente para conferir a carga antes de salvar o planejamento.")</p>
+<div class="table-wrap"><table><thead><tr><th>Etapa / posto</th><th>Calendário do posto</th><th>Tempo previsto da etapa</th></tr></thead><tbody>
+@foreach(var row in Model.PlanningSetup){
+<tr><td><strong>@row.Sequencia · @row.Fase</strong><br/>@row.Posto@if(!row.Ativo){<p class="validation-summary-errors">Fase ou posto inativo. Reative o cadastro para planejar.</p>}</td>
+<td><span>@row.Calendario</span><br/><a asp-page="/PcpConfiguracao" asp-all-route-data="Model.Routes" asp-route-apoio="true" asp-route-postoId="@row.PostoId" asp-route-editar="true" asp-fragment="calendario-posto" data-support-panel data-support-title="Calendário do posto" data-setup-action="@($"calendar-{row.Sequencia}")">@(row.CalendarioConfigurado?"Revisar calendário":"Configurar calendário")</a></td>
+<td><span>@(row.TempoConfigurado?"Configurado":"Não configurado")</span><br/><a asp-page="/PcpConfiguracao" asp-all-route-data="Model.Routes" asp-route-apoio="true" asp-route-roteiroId="@Model.Plan.Plan.Id" asp-route-ocorrencia="@row.Sequencia" asp-route-editar="true" asp-fragment="@($"tempo-{row.Sequencia}")" data-support-panel data-support-title="Tempo previsto da etapa" data-setup-action="@($"time-{row.Sequencia}")">@(row.TempoConfigurado?"Revisar tempo":"Configurar tempo")</a></td></tr>
+}
+</tbody></table></div></section>

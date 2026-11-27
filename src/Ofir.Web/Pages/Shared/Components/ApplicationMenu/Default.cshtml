@@ -37,7 +37,7 @@
 <a class="menu-link" aria-current="@Model.Current("/Transferencias")" asp-page="/Transferencias" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Transferências entre unidades</a></div></details>
 }
 @if(Model.Scope?.CanConsultProduction==true){
-<details class="menu-group" data-menu-group="producao" open="@(Model.Page is "/Producao" or "/ProducaoCadastros" or "/Roteiros")"><summary class="menu-heading">Produção</summary><div class="menu-children">
+<details class="menu-group" data-menu-group="producao" open="@(Model.Page is "/Producao" or "/ProducaoCadastros" or "/Roteiros" or "/Pcp" or "/PcpConfiguracao")"><summary class="menu-heading">Produção</summary><div class="menu-children">
 <a class="menu-link" aria-current="@Model.Current("/Producao")" asp-page="/Producao" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Ordens e apontamentos</a>
 <a class="menu-link" aria-current="@Model.Current("/Roteiros")" asp-page="/Roteiros" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Composição e roteiros</a>
 <a class="menu-link" aria-current="@Model.Current("/ProducaoCadastros","Fase")" asp-page="/ProducaoCadastros" asp-route-tipo="Fase" asp-route-empresaId="@Model.Scope.EmpresaId" asp-route-estabelecimentoId="@Model.Scope.EstabelecimentoId">Fases de produção</a>

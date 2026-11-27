@@ -7,7 +7,8 @@
     if(path==='/producao'){
         kind=get('novo')==='True'||get('novo')==='true'?'producao.ordem.liberar':({Iniciar:'producao.etapa.iniciar',Apontar:'producao.apontar',Empenhar:'producao.empenhar',Liberar:'producao.empenho.liberar',Estornar:'producao.estornar',Qualidade:'producao.qualidade.aprovar',Encerrar:'producao.ordem.encerrar',Cancelar:'producao.ordem.encerrar'})[action];
         related=get('etapaid')||get('apontamentoid');
-    }else if(path==='/estoque')kind='estoque.movimento';
+    }else if(path==='/producao/demandas'&&action==='Liberar')kind='producao.demanda.liberar';
+    else if(path==='/estoque')kind='estoque.movimento';
     else if(path==='/estoque/recebimentos')kind='estoque.recebimento';
     else if(path==='/movimento')kind='estoque.estornar';
     else if(path==='/reservas')kind=action==='reservar'?'estoque.reservar':action==='consumir'?'estoque.reserva.consumir':action==='liberar'?'estoque.reserva.liberar':null;

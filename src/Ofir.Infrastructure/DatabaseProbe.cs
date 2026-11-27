@@ -11,7 +11,7 @@ public sealed class DatabaseProbe(NpgsqlDataSource dataSource)
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         var result = await connection.QuerySingleAsync<int>(
             new CommandDefinition("""
-                SELECT CASE WHEN EXISTS(SELECT 1 FROM public.schemaversions WHERE scriptname='Ofir.Migrations.Scripts.022_leitura_versao_schema.sql')
+                SELECT CASE WHEN EXISTS(SELECT 1 FROM public.schemaversions WHERE scriptname='Ofir.Migrations.Scripts.023_pcp.sql')
                     AND NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND (rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls))
                     AND NOT EXISTS(SELECT 1 FROM pg_namespace WHERE nspname IN('infra','prod','est','qual','compras','fin','public') AND has_schema_privilege(current_user,oid,'CREATE'))
                     AND NOT has_table_privilege(current_user,'infra.auditoria','UPDATE')

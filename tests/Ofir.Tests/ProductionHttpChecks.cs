@@ -139,5 +139,6 @@ internal static class ProductionHttpChecks
         await Post(cancelUrl+"&handler=Confirm",new(){["__RequestVerificationToken"]=Field(page,"__RequestVerificationToken"),["Input.OperationId"]=Field(page,"Input.OperationId"),["Input.Reason"]="Cancelamento de teste HTTP"});
         Assert.Contains("Cancelada",WebUtility.HtmlDecode(await Get(admin,orderUrl)));
         Assert.Equal(0m,await owner.QuerySingleAsync<decimal>("SELECT sum(aberta) FROM est.empenhos_producao WHERE empresa_id=@Company AND ordem_id=@Order",new {Company=company,Order=id}));
+        await PcpHttpChecks.VerifyAsync(owner,admin,reader,company,branch,other,product,plan,station,depot);
     }
 }

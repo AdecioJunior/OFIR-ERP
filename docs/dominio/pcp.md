@@ -1,6 +1,20 @@
-# PCP ampliado — escopo inicial planejado
+# PCP básico — carteira e capacidade nominal
 
-**Estado:** desenho de domínio para implementação futura, organizado em 18/11/2026; sem homologação industrial. O usuário selecionou o ERP-101 e autorizou organizar a Sprint 07. Histórias/aceites estão na [Sprint 07](../planejamento/sprints/07-pcp-basico.md), fonte do estado da entrega. A execução atual permanece regida por [produção](producao.md); estas regras não descrevem funcionalidades já disponíveis.
+**Estado vigente — 23/11/2026:** adoção do PCP adiada por decisão do usuário. O fluxo operacional é a OP direta e sua execução manual, conforme [produção](producao.md). Necessidades de produção serão refinadas na futura evolução dos pedidos de venda, sem implementação de pedidos agora; não implementar geração automática ou exigir calendários/carga agora. A base implementada em 18/11, seus dados e referências ficam preservados, sem aceite humano presumido. [Decisão e histórico da Sprint 07](../planejamento/sprints/07-pcp-basico.md).
+
+As seções abaixo descrevem a base técnica preservada para eventual retomada; não constituem requisitos atuais para criar ou executar uma OP direta.
+
+## Implementação local — 18/11/2026
+
+`PcpService` é proprietário de demandas, revisões de calendário/tempo e preparação diária, todos no schema Produção. Migration 023 é aditiva: nenhuma OP anterior recebe calendário/tempo retroativo e nenhuma permissão é concedida. Prioridade explícita usa escala 1 (maior) a 5 (menor); a data desejada pode estar vencida. Carteira tem 50 registros por página, ordenação prioridade/prazo/criação/ID e versão otimista. Alterar demanda torna sua preparação anterior desatualizada e exige revisão explícita antes da liberação.
+
+Calendário é revisado integralmente por posto. Dias da semana usam intervalos locais; fim até 48:00 representa transbordo à data seguinte. Exceção datada substitui a jornada inteira da data, inclusive transbordo anterior; para parada parcial, a revisão informa a jornada daquele dia e os intervalos de parada. União/subtração conta cada minuto local uma vez, sem transformar capacidade nominal em duração real medida em mudanças de horário legal. O fuso é explícito. Histórico é somente inclusão/leitura para runtime.
+
+Tempos são independentes por versão liberada e sequência da ocorrência, com o posto preservado pelo roteiro. A preparação salva preserva IDs das revisões e memória decimal, incluindo teto para minutos. Salvar outra revisão não altera os controles das fases ou os cálculos salvos. O painel atual usa o calendário vigente; divergência do calendário do plano fica explícita. Nova simulação usa tempos atuais para as demandas selecionadas e conserva a carga originalmente salva das demais origens.
+
+A preparação salva não é reserva de capacidade. Revisões anteriores permanecem consultáveis nos detalhes; somente a última entra na carga. Demanda convertida continua representada uma vez, pela mesma origem. OPs abertas sem preparação aparecem em contagem de carga desconhecida e impedem análise completa. OP concluída/encerrada/cancelada deixa de comprometer carga nominal futura nesta primeira visão; não há apuração de tempo realizado.
+
+Conferência consolida materiais de até 100 demandas com a mesma fotografia de leitura e usa o contrato `ProductionStockService.AvailabilityAsync`. A conversão integral exige preparação atual da demanda e roteiro liberado do modelo 3. `ReleaseDemandAsync` compartilha o núcleo de criação da OP na mesma conexão/transação; lock da demanda coordena chaves diferentes. OP, empenhos, vínculo, histórico, outbox, auditoria e chave confirmam juntos. Cancelamento/encerramento/estorno da OP preserva a origem vinculada. Chave confirmada tem consulta autorizada pelo endpoint interno de status antes de qualquer reenvio.
 
 ## Fronteiras e conceitos
 
@@ -60,7 +74,7 @@ Proposta inicial utiliza `producao.consultar` para leitura e `producao.gerir` pa
 
 Gravações são transacionais e auditadas com IDs/revisões, preservando histórico e controle otimista. Consultas/simulações usam conexões curtas e paginação, nunca sessão de banco de circuito. Planejamento de unidade não usa capacidade/saldo de outra filial implicitamente. Mudanças de calendário, tempo ou demanda não reescrevem roteiros/ordens liberados.
 
-Migração futura é aditiva, sem atribuir prazos, tempos, calendários ou cargas a ordens antigas. OP sem esses dados permanece operacional e aparece como não programada/carga desconhecida. Preservar modelos 1/2/3, execução sequencial, empenho na liberação, consumo real parcial, perdas, entrada/qualidade, conciliação e estornos. Auditoria/rascunhos não passam a copiar nomes ou dados pessoais desnecessários. Retenção e RPO/RTO continuam nas decisões existentes; nenhuma política é executada por organizar PCP.
+A migration 023 é aditiva, sem atribuir prazos, tempos, calendários ou cargas a ordens antigas. OP sem esses dados permanece operacional e aparece como não programada/carga desconhecida. Preservar modelos 1/2/3, execução sequencial, empenho na liberação, consumo real parcial, perdas, entrada/qualidade, conciliação e estornos. Auditoria/rascunhos não passam a copiar nomes ou dados pessoais desnecessários. Retenção e RPO/RTO continuam nas decisões existentes; nenhuma política é executada por organizar PCP.
 
 ## Evolução posterior do ERP-101
 

@@ -49,14 +49,14 @@ public sealed partial class ProductionCatalogService(NpgsqlDataSource source,Acc
     public async Task<IReadOnlyList<PlanRow>> PlansAsync(ClaimsPrincipal actor,Guid company,Guid branch,CancellationToken ct,ProductionSearch? search=null)
     {
         await access.RequireAsync(actor,company,branch,"producao.consultar",ct);await using var c=await source.OpenConnectionAsync(ct);
-        return (await c.QueryAsync<PlanRow>(new CommandDefinition(PlanSql+" AND (@Id IS NULL OR r.id=@Id) AND (NOT @PublishedOnly OR r.situacao='L') AND (@Text IS NULL OR strpos(lower(p.codigo||' '||p.nome||' '||r.descricao),lower(@Text))>0) ORDER BY (r.id=ANY(@Selected)) DESC,p.codigo,r.numero DESC,r.id OFFSET @Offset LIMIT @Limit",SearchArgs(company,branch,search),cancellationToken:ct))).AsList();
+        return (await c.QueryAsync<PlanRow>(new CommandDefinition(PlanSql+" AND (@Id IS NULL OR r.id=@Id) AND (NOT @PublishedOnly OR r.situacao='L') AND (CAST(@Product AS uuid) IS NULL OR r.produto_id=@Product) AND (NOT @ConfiguredOnly OR r.modelo_consumo=3) AND (@Text IS NULL OR strpos(lower(p.codigo||' '||p.nome||' '||r.descricao),lower(@Text))>0) ORDER BY (r.id=ANY(@Selected)) DESC,p.codigo,r.numero DESC,r.id OFFSET @Offset LIMIT @Limit",SearchArgs(company,branch,search),cancellationToken:ct))).AsList();
     }
     private static object SearchArgs(Guid company,Guid branch,ProductionSearch? search)
     {
         if(search is not null && (search.Page is <1 or >1000000 || search.Text?.Length>150 || search.Selected?.Length>500))throw new CatalogValidationException("Confira página e texto da busca.");
         var selected=search?.Selected?.Where(id=>id!=Guid.Empty).Distinct().ToArray()??[];
         return new{Company=company,Branch=branch,Id=search?.Id,Text=string.IsNullOrWhiteSpace(search?.Text)?null:search.Text.Trim(),
-            ActiveOnly=search?.ActiveOnly??false,PublishedOnly=search?.PublishedOnly??false,Phase=search?.Phase,Selected=selected,Offset=search is null?0:(search.Page-1)*50,Limit=search is null || search.Selected is not null?50+selected.Length:51};
+            ActiveOnly=search?.ActiveOnly??false,PublishedOnly=search?.PublishedOnly??false,Phase=search?.Phase,Product=search?.Product,ConfiguredOnly=search?.ConfiguredOnly??false,Selected=selected,Offset=search is null?0:(search.Page-1)*50,Limit=search is null || search.Selected is not null?50+selected.Length:51};
     }
     private const string PlanSql="SELECT r.id,r.produto_id AS ProdutoId,r.numero,r.descricao,p.codigo||' — '||p.nome AS Produto,r.situacao::text AS Situacao,r.versao,u.codigo AS Unidade,r.modelo_consumo AS ModeloConsumo FROM prod.roteiros r JOIN est.produtos p ON p.empresa_id=r.empresa_id AND p.id=r.produto_id JOIN est.unidades u ON u.empresa_id=r.empresa_id AND u.id=r.unidade_produto_id WHERE r.empresa_id=@Company AND r.estabelecimento_id=@Branch";
     public async Task<PlanDetail?> PlanAsync(ClaimsPrincipal actor,Guid company,Guid branch,Guid id,CancellationToken ct)

@@ -18,7 +18,7 @@ public static class LookupEndpoint
             if(scope!="stock")throw new AccessDeniedException();
             result=await transfers.LookupDestinationAsync(context.User,empresaId,estabelecimentoId,kind,search,ct);
         }
-        else if(kind is "phase" or "station" or "person")
+        else if(kind is "phase" or "station" or "person" or "plan" or "pcp-plan")
         {
             if(scope!="production")throw new AccessDeniedException();
             result=await production.LookupAsync(context.User,empresaId,estabelecimentoId,kind,search,ct);

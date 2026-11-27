@@ -17,6 +17,12 @@ public sealed partial class ProductionOrderService(NpgsqlDataSource source,Acces
             async(s,token)=>{
                 if(!await s.Connection.QuerySingleAsync<bool>(new CommandDefinition("SELECT EXISTS(SELECT 1 FROM prod.roteiros WHERE empresa_id=@Company AND estabelecimento_id=@Branch AND id=@Id)",new {Company=company,Branch=branch,Id=input.RoteiroId},s.Transaction,cancellationToken:token)))throw new AccessDeniedException();
             },async(s,id,token)=>{
+                await CreateInSessionAsync(s,actor,company,branch,input,quantity,reference,id,token);
+            },ct);
+    }
+    // O chamador possui a transação; ambos os fluxos usam este núcleo.
+    internal async Task CreateInSessionAsync(DbSession s,ClaimsPrincipal actor,Guid company,Guid branch,OrderInput input,decimal quantity,string reference,Guid id,CancellationToken token)
+    {
                 var plan=await s.Connection.QuerySingleOrDefaultAsync<PlanForOrder>(new CommandDefinition("SELECT produto_id AS Product,unidade_produto_id AS Unit,numero,descricao,modelo_consumo AS ModeloConsumo FROM prod.roteiros WHERE empresa_id=@Company AND estabelecimento_id=@Branch AND id=@Id AND situacao='L' FOR SHARE",new {Company=company,Branch=branch,Id=input.RoteiroId},s.Transaction,cancellationToken:token));
                 if(plan is null)throw new CatalogValidationException("Selecione uma versão liberada do roteiro desta unidade.");
                 var output=await stock.ResolveAsync(s,company,branch,new(input.DepositoId,plan.Product,input.LoteId,input.EnderecoId),token);if(output.UnidadeId!=plan.Unit)throw new CatalogValidationException("A unidade base mudou depois da liberação do roteiro. Prepare uma nova versão.");if(!output.Active)throw new CatalogValidationException("A posição de entrada do produto deve estar ativa.");
@@ -40,7 +46,6 @@ public sealed partial class ProductionOrderService(NpgsqlDataSource source,Acces
                     await stock.AllocateOrderAsync(s,actor,company,branch,id,components.Select(c=>new ProductionMaterialRequirement(orderSteps.Single(e=>e.Sequencia==c.Sequencia).Id,c.Product,c.Unit,Multiply(c.Factor,quantity))).ToArray(),token);
                 }
                 await OutboxAsync(s,company,branch,id,"OrdemLiberada",id,token);
-            },ct);
     }
     private sealed record StepAllocation(Guid Id,int Sequencia);
     private sealed record PlanForOrder(Guid Product,Guid Unit,int Numero,string Descricao,int ModeloConsumo);

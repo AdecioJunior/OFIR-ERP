@@ -1,6 +1,10 @@
 # Produção — Fases, Roteiros e Postos
 
-Evolução planejada em 18/11/2026: primeira fatia do ERP-101 organizada na [Sprint 07](../planejamento/sprints/07-pcp-basico.md), com [desenho de PCP](pcp.md). Carteira, calendário, tempos e carga diária ainda não estão implementados e não mudam as regras de execução vigentes abaixo.
+## Operação atual — decisão de 23/11/2026
+
+Produção é comandada por OP criada diretamente: selecionar roteiro liberado, informar referência, quantidade e destino, conferir materiais/liberar e acompanhar as fases. A escolha do que produzir é manual neste momento. Carteira, calendários, tempos e simulação do PCP não são pré-requisitos desse fluxo. Empenho de materiais, consumo, perdas, qualidade, sequência e estornos continuam nas regras abaixo.
+
+A base de PCP implementada localmente em 18/11 foi preservada, mas sua adoção foi adiada pelo usuário. Necessidades de produção serão refinadas quando os pedidos forem incorporados ao fluxo. [Decisão e histórico](../planejamento/sprints/07-pcp-basico.md#decisão-vigente--23112026).
 
 ## Fluxo vigente autorizado — 17/11/2026
 

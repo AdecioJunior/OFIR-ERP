@@ -5,7 +5,7 @@ using Ofir.Infrastructure;
 namespace Ofir.Producao;
 
 public sealed record ProductionOption(Guid Id,string Label);
-public sealed record ProductionSearch(int Page=1,string? Text=null,Guid? Id=null,bool ActiveOnly=false,bool PublishedOnly=false,Guid? Phase=null,Guid[]? Selected=null);
+public sealed record ProductionSearch(int Page=1,string? Text=null,Guid? Id=null,bool ActiveOnly=false,bool PublishedOnly=false,Guid? Phase=null,Guid[]? Selected=null,Guid? Product=null,bool ConfiguredOnly=false);
 public sealed record PhaseSettings(bool ExigeConsumo,bool ControlaQuantidades,bool GeraEntrada,bool ExigeQualidade);
 public sealed record PhaseRow(Guid Id,string Codigo,string Nome,bool Ativo,long Versao,bool Configurada,bool ExigeConsumo,bool ControlaQuantidades,bool GeraEntrada,bool ExigeQualidade);
 public sealed class StationRow {public Guid Id{get;init;}public string Codigo{get;init;}="";public string Nome{get;init;}="";public bool Ativo{get;init;}public long Versao{get;init;}public Guid[] Fases{get;init;}=[];}

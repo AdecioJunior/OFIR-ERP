@@ -14,7 +14,7 @@
 <partial name="_ProductionDashboard" model="@(new Ofir.Web.Models.ProductionDashboardContent(Model.MyPhases,Model.Scope,Model.ActorId))"/>
 </section>}
 <div data-dashboard-panel="shortcuts"><h2>Áreas do sistema</h2><div class="area-grid">
-@if(Model.Scope.CanConsultProduction){<a class="area-card" asp-page="/Producao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId"><span class="area-symbol" aria-hidden="true">P</span><h2>Produção</h2><p>Planeje ordens e acompanhe fases, responsáveis, consumo e produto produzido.</p><span class="area-action">Abrir produção <span aria-hidden="true">→</span></span></a>}
+@if(Model.Scope.CanConsultProduction){<a class="area-card" asp-page="/Producao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId"><span class="area-symbol" aria-hidden="true">P</span><h2>Produção</h2><p>Crie ordens de produção e acompanhe fases, responsáveis, consumo e produto produzido.</p><span class="area-action">Abrir produção <span aria-hidden="true">→</span></span></a>}
 @if(Model.Scope.CanConsultStock){
 <a class="area-card" asp-page="/Estoque" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
 <span class="area-symbol" aria-hidden="true">E</span><h2>Estoque</h2><p>Consulte saldos e extrato e registre entradas e saídas.</p><span class="area-action">Abrir estoque <span aria-hidden="true">→</span></span></a>
