@@ -1,19 +1,23 @@
 # Sprint 04 — Apontamento de Produção
 
-**Estado:** Em validação do primeiro fluxo interno, com início autorizado em 16/11/2026 · **Duração proposta:** hipótese inicial de 2 semanas, sem prazo comprometido · **Implementação:** Codex · **Revisão/aceite:** usuário, pendente · **Término:** não estimado.
+**Estado:** Fluxo interno atual validado funcionalmente pelo usuário em 23/11/2026; integração/fechamento em seus marcos próprios · **Duração proposta:** hipótese inicial de 2 semanas, sem prazo comprometido · **Implementação:** Codex · **Revisão/aceite funcional:** usuário, recebido em 23/11/2026 · **Término:** não estimado.
+
+## Validação funcional recebida — 23/11/2026
+
+O usuário declarou validado o item 1 da revisão de evolução: fluxos atuais de cadastros, acessos, estoque e produção por OP direta, incluindo materiais, apontamentos, perdas, qualidade e estornos implementados. Este é o aceite funcional do usuário para a base existente; não foi gerada uma nova execução de roteiro/testes por essa declaração. Substitui a pendência de validação funcional desses fluxos nos registros anteriores. Integração/revisão de código e a decisão de uso industrial continuam nos seus marcos próprios; funcionalidades futuras não estão incluídas.
 
 **Objetivo:** completar um fluxo de produção do piloto através dos contratos dos módulos.
 
-**Resumo vigente em 17/11/2026:** fluxo configurado local com empenho na liberação, consumo real por fase, parciais, processadas/aprovadas/perdas com motivo, entrada conforme a fase e aprovação quantitativa quando exigida. Fases sem controles concluem sem exigir quantidade. Conciliação de sobras, genealogia e estornos preservados. Ordens anteriores mantêm o modelo original. Paralelismo, retrabalho e terceirização não estão implementados; ERP-041 a ERP-044 e o aceite humano permanecem em validação. Regras em [produção](../../dominio/producao.md). Os textos datados abaixo registram o histórico, não substituem esse estado.
+**Resumo histórico de 17/11/2026 (aceite funcional atualizado acima):** fluxo configurado local com empenho na liberação, consumo real por fase, parciais, processadas/aprovadas/perdas com motivo, entrada conforme a fase e aprovação quantitativa quando exigida. Fases sem controles concluem sem exigir quantidade. Conciliação de sobras, genealogia e estornos preservados. Ordens anteriores mantêm o modelo original. Paralelismo, retrabalho e terceirização não estão implementados; ERP-041 a ERP-044 e o aceite humano permanecem em validação. Regras em [produção](../../dominio/producao.md). Os textos datados abaixo registram o histórico, não substituem esse estado.
 
 **Consultar:** [validação](../../validacao/primeiro-incremento.md), [visão geral](../../arquitetura/visao-geral.md), [estoque](../../dominio/estoque.md), [transações](../../arquitetura/dados-e-transacoes.md) e [segurança](../../arquitetura/seguranca.md).
 
 | ID / estado | Entrega | Dependência | Critério de aceite |
 | --- | --- | --- | --- |
-| ERP-041 · Em validação | Ordem mínima, insumos e comando de apontamento | ERP-013, ERP-031 a ERP-034 | Tela permite preparar/liberar ordem conforme regras refinadas e apontar quantidade; aplicação valida empresa/permissão e usa contratos internos; comando persiste mensagem outbox atomicamente, ainda sem exigir envio. |
-| ERP-042 · Em validação | Consumo, produto acabado e genealogia atômicos | ERP-041 | Apontamento confirma consumo, entrada, vínculos de lotes, auditoria e outbox na mesma transação; falha após consumo parcial deixa todos os módulos sem efeitos parciais. |
-| ERP-043 · Em validação | Consulta e estorno de apontamento | ERP-042 | Operador consulta a origem/destino dos lotes; estorno compensatório respeita limites e disponibilidade, preserva o original e não duplica em reenvio. |
-| ERP-044 · Em validação | Interdição/liberação mínima e validação de lote | ERP-013, ERP-042 | Lote bloqueado ou vencido não é consumido; corrida entre interdição e consumo segue protocolo de locks; tela mostra impedimento. Escopo restrito ao piloto, sem módulo completo de inspeções. |
+| ERP-041 · Validado funcionalmente em 23/11/2026 | Ordem mínima, insumos e comando de apontamento | ERP-013, ERP-031 a ERP-034 | Tela permite preparar/liberar ordem conforme regras refinadas e apontar quantidade; aplicação valida empresa/permissão e usa contratos internos; comando persiste mensagem outbox atomicamente, ainda sem exigir envio. |
+| ERP-042 · Validado funcionalmente em 23/11/2026 | Consumo, produto acabado e genealogia atômicos | ERP-041 | Apontamento confirma consumo, entrada, vínculos de lotes, auditoria e outbox na mesma transação; falha após consumo parcial deixa todos os módulos sem efeitos parciais. |
+| ERP-043 · Validado funcionalmente em 23/11/2026 | Consulta e estorno de apontamento | ERP-042 | Operador consulta a origem/destino dos lotes; estorno compensatório respeita limites e disponibilidade, preserva o original e não duplica em reenvio. |
+| ERP-044 · Validado funcionalmente em 23/11/2026 | Interdição/liberação mínima e validação de lote | ERP-013, ERP-042 | Lote bloqueado ou vencido não é consumido; corrida entre interdição e consumo segue protocolo de locks; tela mostra impedimento. Escopo restrito ao piloto, sem módulo completo de inspeções. |
 
 **Saída:** demonstração do apontamento completo e estorno, com rastreabilidade e falha induzida. Registrar regras de produção em documento de domínio próprio conforme forem refinadas, sem embuti-las no backlog.
 

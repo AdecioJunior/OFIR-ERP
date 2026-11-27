@@ -1,6 +1,6 @@
-﻿# Documentação do OFIR ERP
+# Documentação do OFIR ERP
 
-Consulte apenas os assuntos envolvidos na tarefa. Estoque e o primeiro fluxo de produção estão implementados localmente, com homologação humana pendente. O estado consolidado e as evidências estão no planejamento; não presumir conclusão pelo código existente.
+Consulte apenas os assuntos envolvidos na tarefa. Cadastros, estoque e produção por OP direta tiveram aceite funcional em 23/11/2026; pedido de compra e recebimento foram declarados fechados pelo usuário em 24/11/2026. O estado consolidado e as evidências estão no planejamento; não presumir conclusão pelo código existente.
 
 | Quando consultar | Fonte principal |
 | --- | --- |
@@ -15,16 +15,17 @@ Consulte apenas os assuntos envolvidos na tarefa. Estoque e o primeiro fluxo de 
 | Telas, Blazor, MudBlazor e terminais da fábrica | [Interface](arquitetura/interface.md) |
 | Organização de empresas, matriz, filiais e unidades | [Empresas e filiais — levantamento](dominio/empresas-e-filiais.md) |
 | Fases, roteiros, postos e terceirização na produção | [Produção — definições e pendências](dominio/producao.md) |
-| Demandas, calendários, tempos e capacidade prevista do PCP | [PCP — desenho planejado](dominio/pcp.md) e [Sprint 07](planejamento/sprints/07-pcp-basico.md) |
+| Demandas, calendários, tempos e capacidade prevista do PCP | [PCP — uso adiado, base preservada](dominio/pcp.md) e [Sprint 07](planejamento/sprints/07-pcp-basico.md) |
 | Manter empresa/filiais, unidades, produtos, depósitos, endereços e lotes | [Cadastros persistentes](dominio/cadastros.md) |
 | Saldos, reservas, baixas, estornos e genealogia | [Estoque](dominio/estoque.md) |
+| Requisições internas, cotações/propostas, pedidos de compra, recebimentos vinculados e saldo do fornecedor | [Compras](dominio/compras.md), [ERP-103](planejamento/erp-103-compras.md) e [manual/revisão](validacao/compras.md) |
 | Autenticação, permissões, empresas e auditoria | [Segurança](arquitetura/seguranca.md) |
 | Dados pessoais, LGPD, retenção e evolução dos cadastros | [Privacidade e LGPD](arquitetura/privacidade.md) |
 | Setup, execução e testes no computador local | [Ambiente local](operacao/ambiente-local.md) |
 | Deploy, migrations, backups, saúde e monitoramento | [Implantação e recuperação](operacao/implantacao-e-recuperacao.md) |
 | Escopo e evidências para aceitar o primeiro fluxo completo | [Primeiro incremento](validacao/primeiro-incremento.md) |
-| Aceite humano de login, permissões e cadastros locais | [Acesso e cadastros — pendente](validacao/acesso-e-cadastros.md) |
-| Aceite humano de entradas, reservas, estornos e consultas de estoque | [Estoque — pendente](validacao/estoque.md) |
+| Aceite humano de login, permissões e cadastros locais | [Acesso e cadastros](validacao/acesso-e-cadastros.md) |
+| Aceite humano de entradas, reservas, estornos e consultas de estoque | [Estoque](validacao/estoque.md) |
 | Uso e treinamento: conceitos, procedimentos e conferência de cadastros/estoque | [Manual operacional](validacao/reuniao-inicial.md) |
 
 ## Manutenção e Contexto

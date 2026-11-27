@@ -4,6 +4,8 @@
 
 **Objetivo:** comprovar recuperação, capacidade e operação antes de liberar uso controlado.
 
+**Direção reafirmada em 27/11/2026:** a empresa piloto ainda não deu aceite formal. O usuário orientou continuar o desenvolvimento funcional, atualmente em Compras, para dispor de uma entrega quando houver esse aceite. Não tratar sua ausência como bloqueio do desenvolvimento local nem converter o aceite funcional do usuário em homologação industrial. Permanecem os marcos de avaliação, metas e autorização operacional abaixo.
+
 **Consultar:** [operação](../../operacao/implantacao-e-recuperacao.md), [critérios de validação](../../validacao/primeiro-incremento.md), [segurança](../../arquitetura/seguranca.md).
 
 | ID / estado | Entrega | Dependência | Critério de aceite |

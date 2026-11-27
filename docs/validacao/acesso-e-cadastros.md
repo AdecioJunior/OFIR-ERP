@@ -1,4 +1,6 @@
-﻿# Validação humana de acesso e cadastros
+# Validação humana de acesso e cadastros
+
+**Aceite funcional — 23/11/2026:** usuário declarou validados os fluxos atuais de cadastros, acessos, estoque e produção por OP direta (item 1 da revisão de evolução). A pendência funcional anterior desses fluxos está substituída por este aceite. O roteiro e as evidências anteriores ficam preservados; esta declaração não registra nova execução de cada cenário nem amplia a decisão de uso industrial. Fonte de estado nas Sprints 02/03/04 e em [planejamento](../planejamento/README.md).
 
 **Estado em 15/11/2026: pendente.** O usuário autorizou continuar o desenvolvimento antes desta validação. Os testes automatizados não representam aceite humano da ERP-021, dos fluxos cadastrais ou da fábrica.
 

@@ -8,6 +8,8 @@ A base local acumulada das Sprints 02/03/04 foi preservada em `codex/foundry-ali
 
 ## Commits
 
+Consolidação autorizada em 27/11/2026: alterações locais acumuladas organizadas em `codex/consolidacao-compras`, separando correção de testes, base preservada de PCP com adoção adiada, entrega ERP-103 e documentação/aceites. A branch parte da base local existente e preserva seu histórico; não representa merge à main ou revisão remota. [Commits, validação e direção de continuidade](erp-103-compras.md#aceite-e-direção-de-fechamento--27112026).
+
 Usar `tipo(escopo): descrição objetiva`, com ID ERP quando houver história específica. Tipos: feat, fix, docs, test, refactor, chore e ci. Selecionar arquivos explicitamente, sem segredos ou artefatos. Descrições de PR explicam problema, comportamento final, verificação, migrations e riscos pertinentes. Template em `.github/pull_request_template.md`.
 
 ## Integração e versões

@@ -1,6 +1,10 @@
 # Sprint 03 — Estoque Confiável
 
-**Estado:** Em validação — escopo funcional implementado localmente · **Duração proposta:** 2 semanas (hipótese) · **Execução técnica:** Codex com o usuário · **Início:** 15/11/2026 · **Término técnico:** 15/11/2026 · **Fechamento formal:** pendente de aceite e integração.
+**Estado:** Base atual validada funcionalmente pelo usuário em 23/11/2026 · **Duração proposta:** 2 semanas (hipótese) · **Execução técnica:** Codex com o usuário · **Início:** 15/11/2026 · **Término técnico:** 15/11/2026 · **Fechamento formal:** pendente de integração/revisão; aceite funcional recebido em 23/11/2026.
+
+## Validação funcional recebida — 23/11/2026
+
+O usuário declarou validado o item 1 da revisão de evolução: fluxos atuais de cadastros, acessos, estoque e produção por OP direta, incluindo materiais, apontamentos, perdas, qualidade e estornos implementados. Este é o aceite funcional do usuário para a base existente; não foi gerada uma nova execução de roteiro/testes por essa declaração. Substitui a pendência de validação funcional desses fluxos nos registros anteriores. Integração/revisão de código e a decisão de uso industrial continuam nos seus marcos próprios; funcionalidades futuras não estão incluídas.
 
 **Objetivo:** movimentar e reservar estoque com integridade sob concorrência.
 
@@ -12,11 +16,11 @@
 
 | ID / estado | Entrega | Dependência | Critério de aceite |
 | --- | --- | --- | --- |
-| ERP-031 · Em validação | Entrada, saída e consulta de posição/extrato | ERP-022, ERP-023; ERP-034 para aceite final | Movimentos e saldos confirmam juntos; chave completa identifica uma posição; falha intermediária reverte todas as alterações; telas exibem posição e histórico. Transferências passam à ERP-035. |
-| ERP-032 · Em validação | Baixa concorrente e proteção de saldo | ERP-031 | PostgreSQL real demonstra duas baixas disputando saldo, sem negativo; atualização afeta exatamente uma linha; ordem de locks e retentativas seguem o contrato; sem conexão paralela compartilhada. |
-| ERP-033 · Em validação | Reservas e estorno de movimentação | ERP-031, ERP-032 | Reservar/liberar altera disponibilidade; consumo valida titularidade da reserva; estorno vincula origem e motivo; repetição ou estorno excessivo não duplica efeitos nem invade reserva alheia. |
-| ERP-034 · Em validação | Idempotência compartilhada dos comandos críticos | ERP-023 | Reenvios sequenciais e simultâneos têm um efeito; hash divergente é rejeitado; rollback permite repetir a chave; resultado só é devolvido após verificar acesso; aplicar aos comandos desta sprint. |
-| ERP-035 · Em validação | Transferência entre unidades com expedição, trânsito e recebimento | ERP-031, ERP-032, ERP-034; ERP-033 para compensações | Demonstrar origem → trânsito → destino em confirmações separadas, com autorização por unidade e atomicidade/idempotência em cada etapa; trânsito indisponível para consumo; quantidade conservada e rastreável sem duplicação; recebimento excessivo e reenvios concorrentes rejeitados ou deduplicados; demonstrar recebimentos parciais, avaria segregada e recusa total/parcial, sem disponibilização indevida nem encerramento com pendência; procedimentos de destinação/retorno refinados antes de implementar esses caminhos. |
+| ERP-031 · Validado funcionalmente em 23/11/2026 | Entrada, saída e consulta de posição/extrato | ERP-022, ERP-023; ERP-034 para aceite final | Movimentos e saldos confirmam juntos; chave completa identifica uma posição; falha intermediária reverte todas as alterações; telas exibem posição e histórico. Transferências passam à ERP-035. |
+| ERP-032 · Validado funcionalmente em 23/11/2026 | Baixa concorrente e proteção de saldo | ERP-031 | PostgreSQL real demonstra duas baixas disputando saldo, sem negativo; atualização afeta exatamente uma linha; ordem de locks e retentativas seguem o contrato; sem conexão paralela compartilhada. |
+| ERP-033 · Validado funcionalmente em 23/11/2026 | Reservas e estorno de movimentação | ERP-031, ERP-032 | Reservar/liberar altera disponibilidade; consumo valida titularidade da reserva; estorno vincula origem e motivo; repetição ou estorno excessivo não duplica efeitos nem invade reserva alheia. |
+| ERP-034 · Validado funcionalmente em 23/11/2026 | Idempotência compartilhada dos comandos críticos | ERP-023 | Reenvios sequenciais e simultâneos têm um efeito; hash divergente é rejeitado; rollback permite repetir a chave; resultado só é devolvido após verificar acesso; aplicar aos comandos desta sprint. |
+| ERP-035 · Validado funcionalmente em 23/11/2026 | Transferência entre unidades com expedição, trânsito e recebimento | ERP-031, ERP-032, ERP-034; ERP-033 para compensações | Demonstrar origem → trânsito → destino em confirmações separadas, com autorização por unidade e atomicidade/idempotência em cada etapa; trânsito indisponível para consumo; quantidade conservada e rastreável sem duplicação; recebimento excessivo e reenvios concorrentes rejeitados ou deduplicados; demonstrar recebimentos parciais, avaria segregada e recusa total/parcial, sem disponibilização indevida nem encerramento com pendência; procedimentos de destinação/retorno refinados antes de implementar esses caminhos. |
 
 **Saída:** demonstração de entrada → reserva → consumo → estorno, com evidências de concorrência e reenvio. ERP-031 pode iniciar com a estrutura transacional, mas só é concluído após integrar ERP-034.
 

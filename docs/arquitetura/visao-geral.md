@@ -9,6 +9,8 @@ Perfil Foundry vigente: [ADR-001](../adr/ADR-001-stack-e-perfil-foundry.md). Det
 
 ## Visão Geral e Topologia de Execução
 
+ERP-103 (23/11/2026): `Ofir.Compras` usa Infraestrutura para autorização/transação e contratos de Estoque para material/unidade, entrada e líquido de recebimentos. Só escreve no próprio schema `compras`. A entrada vinculada participa da mesma transação pelo serviço proprietário, preservando a entrada avulsa anterior. [Dados e contratos](dados-e-transacoes.md#compras-vinculadas-ao-recebimento--migration-024).
+
 O sistema será construído como um **Monólito Modular** hospedado em um **único processo executável ASP.NET Core (Single Host)**. Essa topologia elimina a latência de rede entre módulos, simplifica a implantação em servidores locais (*on-premise*) ou nuvem e permite que múltiplos módulos compartilhem exatamente a mesma conexão e transação de banco de dados.
 
 ### Canais de Entrada e Autorização

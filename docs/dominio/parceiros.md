@@ -1,5 +1,7 @@
 # Parceiros — fornecedores e fabricantes
 
+ERP-103 (23/11/2026) reutiliza o fornecedor deste cadastro no pedido e no recebimento vinculado, sem duplicar pessoa/documento. Compra não mantém parceiros; manutenção continua sob permissões cadastrais próprias. [Compras](compras.md).
+
 ## Escopo autorizado em 16/11/2026
 
 Usuário aprovou cadastro estruturado de parceiros com papéis Fornecedor e Fabricante, vínculo do fabricante ao lote e fornecedor separado na entrada/recebimento. Uma empresa pode exercer ambos; quem vende/entrega pode ser diferente de quem fabrica. O mesmo lote pode chegar por fornecedores diferentes, portanto fornecedor pertence à entrada, não ao cadastro do lote.

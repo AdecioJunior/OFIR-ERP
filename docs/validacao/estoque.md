@@ -1,8 +1,16 @@
-﻿# Validação humana do estoque — entradas, reservas e estornos
+# Validação humana do estoque — entradas, reservas e estornos
+
+**Aceite dos recebimentos — 24/11/2026:** usuário declarou fechados pedido de compra e recebimento de materiais, incluindo os leiautes aprovados. Substitui as pendências de revisão humana do recebimento descritas abaixo, sem registrar nova execução de cenários. [Fonte e escopo](../planejamento/erp-103-compras.md).
+
+**Aceite funcional — 23/11/2026:** usuário declarou validados os fluxos atuais de cadastros, acessos, estoque e produção por OP direta (item 1 da revisão de evolução). A pendência funcional anterior desses fluxos está substituída por este aceite. O roteiro e as evidências anteriores ficam preservados; esta declaração não registra nova execução de cada cenário nem amplia a decisão de uso industrial. Fonte de estado nas Sprints 02/03/04 e em [planejamento](../planejamento/README.md).
 
 **Estado: pendente.** Desenvolvimento iniciado em 15/11/2026 por autorização do usuário, sem aguardar nem presumir validação humana da Sprint 02. Este roteiro cobre entradas, saídas, saldo, extrato, reservas manuais, estornos e transferências.
 
 ## Preparação e execução
+
+Adequação visual de recebimentos em 24/11/2026: revisar dados/itens e resumo lateral, totais separados por unidade, linhas versus materiais distintos, documento opcional, campos decimais sem setas e retomada com a mesma chave. Repetir **Conferir entrada → Voltar aos itens → Conferir entrada → Confirmar recebimento**, assegurando que conferência/edição não gravam e que confirmação registra uma única entrada. Revisão humana do novo leiaute pendente; aceite funcional de 23/11 acima permanece registrado. [Detalhes do padrão](../arquitetura/interface.md).
+
+Detalhes do recebimento remodelados na mesma data: revisar situação/faixa Confirmado, Parcialmente estornado e Estornado em dados de validação; conferir recebido, estornado e líquido por item e por unidade, mantendo descrições e posições legíveis no computador/celular. Estorno parcial deve aparecer no histórico com executor/UTC e link para o movimento/motivo; estorno integral deve retirar as ações de estorno restantes e atualizar a faixa. Sem permissão de estorno, ações não devem aparecer. Paginação do histórico preserva empresa/unidade/recebimento e não mistura outros registros. Pedido de origem deve mostrar saldo atual com todos os recebimentos e estornos, inclusive cancelamento de saldo, somente para quem pode consultar Compras. Não presumir aceite humano do leiaute pelo teste técnico.
 
 Usar o [ambiente local](../operacao/ambiente-local.md#reservas-e-estornos--erp-033), migrations 005/006 e dados sintéticos. As quantidades são informadas na unidade base do produto, sem conversão nesta fase. Não executar os exemplos em dados reais; estorno preserva histórico e não apaga um teste já registrado.
 

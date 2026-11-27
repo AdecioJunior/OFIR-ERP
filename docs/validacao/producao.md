@@ -1,5 +1,9 @@
 # Produção — manual operacional e revisão da Sprint 04
 
+**Aceite funcional — 23/11/2026:** usuário declarou validados os fluxos atuais de cadastros, acessos, estoque e produção por OP direta (item 1 da revisão de evolução). A pendência funcional anterior desses fluxos está substituída por este aceite. O roteiro e as evidências anteriores ficam preservados; esta declaração não registra nova execução de cada cenário nem amplia a decisão de uso industrial. Fonte de estado nas Sprints 02/03/04 e em [planejamento](../planejamento/README.md).
+
+**Fluxo atual — 23/11/2026:** abrir Produção → Ordens e apontamentos → Nova ordem, selecionar o roteiro e informar referência, quantidade e posição do acabado. Conferir materiais e confirmar liberação, depois acompanhar/apontar as fases. PCP adiado por decisão do usuário: não configurar carteira, calendários ou tempos para usar a OP direta. Necessidades de produção ficam para refinamento com os pedidos. [Decisão](../planejamento/sprints/07-pcp-basico.md#decisão-vigente--23112026).
+
 Estado: primeira entrega interna em validação. Revisão humana autorizada para o final; não representa homologação industrial ou liberação de produção real.
 
 ## Novo fluxo configurado — 17/11/2026

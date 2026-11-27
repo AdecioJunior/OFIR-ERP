@@ -1,5 +1,13 @@
 # Executar o OFIR Localmente
 
+Aprovação de pedidos ERP-103 (24/11/2026): migration **027** aditiva. Validar build/testes em PostgreSQL descartável, verificar backup/restauração isolada e aplicar com host parado. `Initialize-LocalAccess.ps1` concede `compras.aprovar` somente ao OFIR.ADMIN conhecido; demais contas exigem delegação explícita por unidade. Prontidão exige 027. Não criar aprovações retroativas: pedidos anteriores mantêm marcador próprio e processamento aceito. [Contrato e compatibilidade](../dominio/compras.md#contrato-da-implementação--24112026).
+
+Cotações ERP-103 (24/11/2026): migration **026** aditiva. Compilar e testar em PostgreSQL descartável, conferir cópia/restauração isolada da base existente e aplicar com host parado. Menu **Compras → Cotações de compra**, exigindo consulta comercial/de requisições; manutenção exige gestão de compras já existente. Sem concessões novas ou registros operacionais pelo setup. Prontidão passa a exigir migration 026. [Regras](../dominio/compras.md#cotações-autorizadas--24112026).
+
+Continuidade ERP-103 (24/11/2026): migration 025 aditiva acrescenta requisições internas, histórico e geração integral de pedido vinculado. Preservar cópia com restauração isolada verificada antes de aplicar; bootstrap concede `compras.requisicoes.consultar/gerir` somente ao OFIR.ADMIN conhecido. Menu **Compras → Requisições de compra**; setup não cria registros operacionais. Prontidão exige migration 025. [Regras](../dominio/compras.md#continuidade-autorizada--24112026).
+
+ERP-103 (23/11/2026) acrescenta migration 024 aditiva. Antes de aplicar em base existente, manter cópia com restauração isolada verificada (`scripts/Test-Recovery.ps1`). Após migration, `Initialize-LocalAccess.ps1` habilita Compras somente para OFIR.ADMIN local conhecido; demais contas exigem delegação explícita por unidade. Menu **Compras → Pedidos de compra**; nenhum pedido ou recebimento é criado pelo setup. [Escopo](../planejamento/erp-103-compras.md) e [roteiro humano](../validacao/compras.md).
+
 Sprint 06 acrescenta candidato versionado, qualificação descartável, diagnóstico e drenagem: [procedimento de demonstração](demonstracao-e-qualificacao.md). Migration 022 permite ler o journal DbUp para prontidão de versão, mantendo sua escrita proibida ao runtime. Não há nova concessão de permissão de usuário. Ensaio de recuperação passa a reconciliar físico/reservado/bloqueado, sem ajustar saldos.
 
 ## Simulador da Sprint 05
@@ -155,3 +163,7 @@ Migration 012 restringe inclusão/exclusão de empresa pela conta runtime. Rodar
 ## Consumo real e empenho por etapa — migration 015
 
 Com o host parado, aplicar pelo fluxo local de migrations. Ordens e versões anteriores mantêm modelo 1; apenas seus vínculos de insumo recebem a sequência final para preservar o comportamento. Nenhum saldo, movimento ou apontamento existente é reescrito. Novo roteiro salvo usa modelo 2; copiar versões antigas para configurar a etapa de consumo. Empenhar/liberar utiliza gestão de produção já concedida explicitamente; não há promoção de permissões ou criação de materiais na migration. Revisar o [manual de produção](../validacao/producao.md) antes da validação humana.
+
+## PCP básico — migration 023
+
+Com o host parado, aplicar pelo fluxo local após build/testes em banco descartável. A migration acrescenta carteira/histórico, revisões de calendários/tempos e preparações de carga, sem converter OPs antigas ou atribuir jornada/tempos retroativos. Mantém as permissões existentes de produção, sem concessões automáticas. Prontidão passa a exigir schema 023; o candidato de demonstração da Sprint 06 continua como artefato histórico e não é atualizado por esta implementação. Operação e validação humana em [PCP](../validacao/pcp.md).

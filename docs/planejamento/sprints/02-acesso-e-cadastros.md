@@ -1,6 +1,10 @@
 # Sprint 02 — Acesso e Cadastros
 
-**Estado:** Em andamento · **Duração proposta:** 2 semanas · **Execução técnica:** Codex com o usuário · **Início:** 14/11/2026 · **Término:** a definir.
+**Estado:** Fluxos atuais validados funcionalmente pelo usuário em 23/11/2026; integração/fechamento formal em seus marcos próprios · **Duração proposta:** 2 semanas · **Execução técnica:** Codex com o usuário · **Início:** 14/11/2026 · **Término:** a definir.
+
+## Validação funcional recebida — 23/11/2026
+
+O usuário declarou validado o item 1 da revisão de evolução: fluxos atuais de cadastros, acessos, estoque e produção por OP direta, incluindo materiais, apontamentos, perdas, qualidade e estornos implementados. Este é o aceite funcional do usuário para a base existente; não foi gerada uma nova execução de roteiro/testes por essa declaração. Substitui a pendência de validação funcional desses fluxos nos registros anteriores. Integração/revisão de código e a decisão de uso industrial continuam nos seus marcos próprios; funcionalidades futuras não estão incluídas.
 
 **Objetivo:** preparar um ambiente utilizável com identidade e dados mínimos do piloto.
 
@@ -8,7 +12,7 @@
 
 | ID / estado | Entrega | Dependência | Critério de aceite |
 | --- | --- | --- | --- |
-| ERP-021 · Em validação | Login, usuários, vínculos com empresas e permissões | ERP-011 | Login/logout funcionam; política é executada na aplicação para UI e API; tentativa sem permissão ou em empresa alheia é negada e coberta por verificação automatizada. |
+| ERP-021 · Validado pelo usuário em 23/11/2026 | Login, usuários, vínculos com empresas e permissões | ERP-011 | Login/logout funcionam; política é executada na aplicação para UI e API; tentativa sem permissão ou em empresa alheia é negada e coberta por verificação automatizada. |
 | ERP-022 · Concluído | Produtos, unidades, depósitos, endereços e lotes | ERP-013, ERP-021 | Cadastros mínimos disponíveis em tela; unicidade e FKs protegem empresa e dimensões; casos de lote não controlado e endereço padrão representados; consulta e escrita entre empresas são negadas. |
 | ERP-023 · Concluído | Contexto transacional, auditoria e tratamento de erros | ERP-011, ERP-021 | Caso de uso demonstra commit e rollback com auditoria atômica; falha não deixa auditoria de sucesso; logs têm correlação e não expõem credenciais; conexões são descartadas ao encerrar a operação. |
 

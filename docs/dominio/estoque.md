@@ -1,5 +1,9 @@
 # Estoque e Rastreabilidade
 
+Aceite vigente de recebimentos em 24/11/2026: usuário declarou fechados pedido de compra e recebimento de materiais, incluindo os leiautes aprovados. Registro na [entrega ERP-103](../planejamento/erp-103-compras.md). Aceite funcional dos demais fluxos de estoque em 23/11 permanece preservado; trechos anteriores de revisão humana pendente desses recebimentos ficam históricos.
+
+Compras (ERP-103, 23/11/2026) pode iniciar a mesma entrada 1:N a partir de um pedido, com vínculo comercial por linha na transação do Estoque. Entrada avulsa permanece disponível e não é associada automaticamente a pedidos por produto/fornecedor/documento. Compras recebe o líquido através de contrato de consulta; estornar uma entrada vinculada reabre somente o saldo de pedido ativo, sem apagar a origem. [Regras de Compras](compras.md) e [contrato transacional](../arquitetura/dados-e-transacoes.md#compras-vinculadas-ao-recebimento--migration-024).
+
 ## Recebimentos com vários itens — 17/11/2026
 
 O recebimento de materiais tem cabeçalho 1:N com até 100 itens: fornecedor opcional, referência operacional do documento, motivo, depósito padrão, operação, executor e instante; cada item define material, quantidade na unidade base, lote, endereço e eventual depósito próprio da mesma unidade. Repetir material é permitido para dividir posições/lotes. A conferência não grava nem reivindica chave; a confirmação revalida e grava cabeçalho, itens, saldos, movimentos, origem, auditoria e idempotência na mesma transação. Qualquer erro reverte o recebimento inteiro. O mesmo comando/chave devolve o recebimento já confirmado; outra chave identifica outro recebimento, sem presumir unicidade fiscal da referência textual.
@@ -7,6 +11,10 @@ O recebimento de materiais tem cabeçalho 1:N com até 100 itens: fornecedor opc
 Migration 018 adiciona `est.recebimentos` e `est.recebimento_itens`, imutáveis para o runtime. Cada item aponta a seu movimento de entrada; quantidade/posição/unidade não são duplicadas no item. A origem por movimento é projeção imutável do fornecedor/documento do cabeçalho, preservando consultas anteriores por fornecedor. Não agrupar, alterar ou migrar automaticamente entradas antigas. Movimentações avulsas e seus contratos anteriores permanecem disponíveis.
 
 Novas entradas pelo estoque e pelo apoio à OP usam **Nova entrada → Conferir entrada → Confirmar recebimento**. A consulta abre a lista de recebimentos; os detalhes reúnem todos os itens. Correções usam estorno por item e preservam o cabeçalho; situação deriva dos estornos vigentes. Detalhes de um movimento permitem voltar ao recebimento, inclusive a partir de seu estorno. Não implementa importação de XML, apuração/emissão fiscal, pedido de compra ou contas a pagar.
+
+Adequação visual de 24/11/2026: entrada avulsa ou vinculada a Compras conserva o mesmo contrato de recebimento; resumo apresenta linhas, materiais distintos e quantidades agrupadas por unidade base. Saldo pendente de compra é exibido por item e parcelas do mesmo item são somadas na prévia de excesso, sem prometer disponibilidade futura. Documento permanece opcional; conferência quantitativa não representa aprovação de qualidade. Padrão e interação em [Interface](../arquitetura/interface.md); vínculo comercial na evolução de [Compras](compras.md).
+
+Detalhes do recebimento adequados em 24/11: situação deriva das quantidades estornadas, com recebido/estornado/líquido por item e unidade. Histórico consulta a confirmação do cabeçalho e os movimentos compensatórios ligados às entradas deste recebimento, com paginação, na mesma leitura consistente dos itens. Não grava novo histórico nem muda os contratos de recebimento/estorno. Pedido de origem mantém consulta/autorização própria de Compras para mostrar o saldo atual; totais deste recebimento não substituem saldo disponível, qualidade ou situação fiscal.
 
 ## Saldo no extrato — 17/11/2026
 
