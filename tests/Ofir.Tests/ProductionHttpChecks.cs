@@ -140,5 +140,6 @@ internal static class ProductionHttpChecks
         Assert.Contains("Cancelada",WebUtility.HtmlDecode(await Get(admin,orderUrl)));
         Assert.Equal(0m,await owner.QuerySingleAsync<decimal>("SELECT sum(aberta) FROM est.empenhos_producao WHERE empresa_id=@Company AND ordem_id=@Order",new {Company=company,Order=id}));
         await PcpHttpChecks.VerifyAsync(owner,admin,reader,company,branch,other,product,plan,station,depot);
+        await PurchaseHttpChecks.VerifyAsync(owner,admin,reader,company,branch,other,product,depot);
     }
 }

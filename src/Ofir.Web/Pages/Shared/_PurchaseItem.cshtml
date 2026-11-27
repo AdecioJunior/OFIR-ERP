@@ -1,0 +1,23 @@
+@model Ofir.Web.Pages.ComprasModel.Item
+@{var products=(IReadOnlyList<Ofir.Estoque.StockProductOption>)ViewData["Products"]!;var index=(int)ViewData["Index"]!;var preserve=ViewData["PreserveLines"] is true;var requisition=ViewData["Requisition"] is true;var unit=products.SingleOrDefault(x=>x.Id==Model.ProdutoId)?.Unidade;}
+<fieldset class="purchase-item @(requisition?"requisition-item":"")" data-purchase-item>
+    <legend>Item <span data-purchase-number>@(index+1)</span></legend>
+    <input asp-for="Id" type="hidden"/>
+    <div class="purchase-item-fields">
+        <div class="purchase-item-material">
+            <label asp-for="ProdutoId">Material · unidade base</label>
+            @if(preserve){<input asp-for="ProdutoId" type="hidden" data-unit="@unit"/><p>@products.SingleOrDefault(x=>x.Id==Model.ProdutoId)?.Label</p>}
+            else{<select asp-for="ProdutoId" required><option value="">Selecione ou pesquise</option>@foreach(var p in products){<option value="@p.Id" data-unit="@p.Unidade">@p.Label · @p.Unidade</option>}</select>}
+        </div>
+        <div>
+            <label asp-for="Quantidade">Quantidade <span data-purchase-unit>@(unit is null?"":$"({unit})")</span></label>
+            <input asp-for="Quantidade" asp-format="{0:0.######}" type="number" step="0.000001" min="0.000001" readonly="@(ViewData["ReadOnlyQuantity"] is true)" required/>
+        </div>
+        @if(!requisition){<div>
+            <label asp-for="PrecoUnitario">Preço unitário (R$)</label>
+            <input asp-for="PrecoUnitario" asp-format="{0:0.######}" type="number" step="0.000001" min="0" data-decimal-kind="currency" required/>
+        </div>
+        <div class="purchase-line-total"><span>Subtotal (R$)</span><output data-purchase-line-total aria-label="Subtotal do item">—</output></div>}
+        @if(!preserve){<button class="action-link purchase-item-remove" asp-page-handler="Remove" name="item" value="@index" type="submit" formnovalidate data-remove-purchase-item data-index="@index">Remover item</button>}
+    </div>
+</fieldset>

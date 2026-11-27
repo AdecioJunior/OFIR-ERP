@@ -8,7 +8,7 @@ namespace Ofir.Infrastructure;
 public sealed record AccessScope(Guid EmpresaId, Guid EstabelecimentoId, string Empresa, string Estabelecimento, string Tipo,
     bool CanConsultCatalogs, bool CanManageOrganization, bool CanManageAccess,bool CanConsultStock,bool CanMoveStock,
     bool CanReserveStock,bool CanReverseStock,bool CanDispatchStock,bool CanReceiveStock,bool CanResolveStock,
-    bool CanConsultProduction=false,bool CanManageProduction=false,bool CanReportProduction=false,bool CanReverseProduction=false,bool CanManagePrivacy=false,bool CanManageIntegrations=false);
+    bool CanConsultProduction=false,bool CanManageProduction=false,bool CanReportProduction=false,bool CanReverseProduction=false,bool CanManagePrivacy=false,bool CanManageIntegrations=false,bool CanConsultPurchases=false,bool CanManagePurchases=false,bool CanReceivePurchases=false,bool CanConsultRequisitions=false,bool CanManageRequisitions=false,bool CanApprovePurchases=false);
 public sealed record LocalUser(Guid Id, string Login, string Nome, string SenhaHash, bool Ativo, bool Bloqueado, bool TrocarSenha, long VersaoSessao);
 public sealed class AccessDeniedException : Exception;
 
@@ -16,6 +16,8 @@ public sealed class AccessDeniedException : Exception;
 // A UI e os endpoints devem passar a identidade autenticada, nunca um ID livre vindo do comando.
 public sealed class AccessService(NpgsqlDataSource source)
 {
+    public static Task RequireInSessionAsync(DbSession s,ClaimsPrincipal actor,Guid company,Guid branch,string permission,CancellationToken ct)=>ApplicationAuthorization.RequireAsync(s.Connection,s.Transaction,actor,company,branch,[permission],ct);
+
     private static readonly PasswordHasher<string> Hasher = new();
     private static readonly string DummyHash = Hasher.HashPassword("dummy", Guid.NewGuid().ToString());
 
@@ -77,7 +79,13 @@ public sealed class AccessService(NpgsqlDataSource source)
                 'producao.apontar'=ANY(a.permissoes) AS CanReportProduction,
                 'producao.estornar'=ANY(a.permissoes) AS CanReverseProduction,
                 (s.tipo='M' AND 'privacidade.gerir'=ANY(a.permissoes)) AS CanManagePrivacy,
-                'integracoes.gerir'=ANY(a.permissoes) AS CanManageIntegrations
+                'integracoes.gerir'=ANY(a.permissoes) AS CanManageIntegrations,
+                'compras.consultar'=ANY(a.permissoes) AS CanConsultPurchases,
+                'compras.gerir'=ANY(a.permissoes) AS CanManagePurchases,
+                'compras.receber'=ANY(a.permissoes) AS CanReceivePurchases,
+                'compras.requisicoes.consultar'=ANY(a.permissoes) AS CanConsultRequisitions,
+                'compras.requisicoes.gerir'=ANY(a.permissoes) AS CanManageRequisitions,
+                'compras.aprovar'=ANY(a.permissoes) AS CanApprovePurchases
             FROM infra.acessos a JOIN infra.usuarios u ON u.id=a.usuario_id
             JOIN infra.empresas e ON e.id=a.empresa_id
             JOIN infra.estabelecimentos s ON s.empresa_id=a.empresa_id AND s.id=a.estabelecimento_id

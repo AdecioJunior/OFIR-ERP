@@ -56,6 +56,16 @@ internal static class StockReceiptChecks
         Assert.Equal(id,(await reversals.DetailsAsync(reader,company,branch,first.MovimentoId,1,ct))!.RecebimentoId);
         await reversals.ReverseAsync(actor,company,branch,new(Guid.NewGuid(),first.MovimentoId,1,"Correção de item do recebimento"),ct);
         Assert.Equal(1m,(await receipts.DetailsAsync(reader,company,branch,id,ct))!.Items[0].Estornada);
+        var history=(await receipts.DetailsAsync(reader,company,branch,id,ct))!.Activity;
+        Assert.Equal(2,history.Rows.Count);Assert.Single(history.Rows,x=>x.Kind=="Confirmacao");
+        var reversal=Assert.Single(history.Rows,x=>x.Kind=="Estorno");Assert.Equal(1,reversal.Item);Assert.Equal(1m,reversal.Quantity);Assert.NotNull(reversal.MovementId);
+        await Assert.ThrowsAsync<CatalogValidationException>(()=>receipts.DetailsAsync(reader,company,branch,id,ct,0));
+        var pagedMovement=detail.Items[1].MovimentoId;
+        for(var n=0;n<12;n++)await reversals.ReverseAsync(actor,company,branch,new(Guid.NewGuid(),pagedMovement,0.01m,"Parcela sintética para paginação do histórico"),ct);
+        var page1=(await receipts.DetailsAsync(reader,company,branch,id,ct))!.Activity;
+        var page2=(await receipts.DetailsAsync(reader,company,branch,id,ct,2))!.Activity;
+        Assert.Equal(10,page1.Rows.Count);Assert.True(page1.HasMore);Assert.Equal(4,page2.Rows.Count);Assert.False(page2.HasMore);
+        Assert.Equal(14,page1.Rows.Concat(page2.Rows).Select(x=>x.Id).Distinct().Count());
         Assert.Equal(2,(await receipts.ListAsync(reader,company,branch,1,ct)).Rows.Count);
         await using var app=await source.OpenConnectionAsync(ct);
         foreach(var table in new[]{"est.recebimentos","est.recebimento_itens"}){var ex=await Assert.ThrowsAsync<PostgresException>(()=>app.ExecuteAsync($"DELETE FROM {table}"));Assert.Equal(PostgresErrorCodes.InsufficientPrivilege,ex.SqlState);}

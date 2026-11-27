@@ -1,12 +1,13 @@
 (() => {
     const query=new URLSearchParams(location.search),param=name=>[...query].find(([k])=>k.toLowerCase()===name.toLowerCase())?.[1];
     const company=param('empresaId'),branch=param('estabelecimentoId');if(!company||!branch)return;
-    const scope=location.pathname.toLowerCase().startsWith('/producao')?'production':location.pathname.toLowerCase()==='/cadastros'?'catalog':'stock';
-    const titles={plan:'roteiro','pcp-plan':'roteiro do produto',product:'produto',depot:'depósito',lot:'lote',address:'endereço',unit:'unidade de medida',supplier:'fornecedor',manufacturer:'fabricante',phase:'fase',station:'posto',person:'responsável','target-branch':'unidade de destino','target-depot':'depósito de destino','target-address':'endereço de destino'};
+    const scope=document.querySelector('[data-lookup-scope]')?.dataset.lookupScope||(location.pathname.toLowerCase()==='/compras'?'purchases':location.pathname.toLowerCase().startsWith('/producao')?'production':location.pathname.toLowerCase()==='/cadastros'?'catalog':'stock');
+    const titles={'purchase-requisition':'requisição de compra','purchase-line':'item do pedido',plan:'roteiro','pcp-plan':'roteiro do produto',product:'produto',depot:'depósito',lot:'lote',address:'endereço',unit:'unidade de medida',supplier:'fornecedor',manufacturer:'fabricante',phase:'fase',station:'posto',person:'responsável','target-branch':'unidade de destino','target-depot':'depósito de destino','target-address':'endereço de destino'};
     const guid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const bound=new WeakSet(),inflight=new Map();let active;
     function kindOf(el){
         if(el.dataset.lookupSkip==='true')return;
+        if(el.dataset.lookupLocal==='true')return 'purchase-line';
         if(el.dataset.lookupKind)return el.dataset.lookupKind;
         if(el.dataset.lookupChecks)return el.dataset.lookupChecks;
         const n=el.name||'';
@@ -38,6 +39,10 @@
         return '';
     }
     async function fetchRows(el,{text='',page=1,id='',values}={}){
+        if(el.dataset.lookupLocal==='true'){
+            const matches=[...el.options].filter(o=>o.value&&!o.disabled&&(!id||o.value===id)&&(!text||o.textContent.toLowerCase().includes(text.toLowerCase())));
+            return {rows:matches.slice((page-1)*50,page*50).map(o=>({id:o.value,label:o.textContent.trim(),cached:true})),hasMore:matches.length>page*50,page};
+        }
         const kind=kindOf(el),url=new URL('/api/v1/selections/'+kind,location.origin);
         const parent=parentOf(el,values);
         for(const [k,v] of Object.entries({empresaId:company,estabelecimentoId:branch,scope,text,page,active:el.form?.method.toLowerCase()==='post',...(parent?{parent}:{}),...(id?{id}:{})}))url.searchParams.set(k,String(v));

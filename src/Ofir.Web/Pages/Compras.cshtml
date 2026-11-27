@@ -1,0 +1,52 @@
+@page "/compras"
+@model Ofir.Web.Pages.ComprasModel
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]=Model.Title;}
+<div class="page-heading-row"><div><span class="eyebrow">Compras e suprimentos</span><h1>@Model.Title</h1><p>Registre o que foi comprado e acompanhe o que já chegou e o que falta receber.</p></div>@if(Model.Id is null&&Model.Acao is null&&Model.Scope?.CanManagePurchases==true){<a class="primary-action" asp-page="/Compras" asp-all-route-data="Model.Routes" asp-route-acao="Nova">+ Novo pedido</a>}</div>
+@if(Model.Message is {} message){<p role="status">@message</p>}<div asp-validation-summary="All" role="alert"></div>
+@if(Model.Acao is "Enviar" or "Aprovar" or "Reprovar" or "Copiar"){<partial name="_PurchaseDecision" model="Model"/>}else if(Model.Acao is "Nova" or "Editar" or "Cancelar"){
+@if(Model.Uncertain){<section class="operation-pending" data-operation-uncertain><h2>Confirmação pendente</h2><p>Confira o resultado antes de reenviar. Preserve os mesmos dados e a mesma chave.</p></section>}
+<form method="post" asp-all-route-data="@(Model.Route(Model.Acao))" class="purchase-editor" data-purchase-editor>
+<input asp-for="Input.OperationId" type="hidden"/><input asp-for="Input.Version" type="hidden"/>
+@if(Model.Uncertain){<input asp-for="Input.Reference" type="hidden"/><input asp-for="Input.FornecedorId" type="hidden"/><input asp-for="Input.Prevista" type="hidden"/><input asp-for="Input.Reason" type="hidden"/>@for(var i=0;i<Model.Input.Items.Count;i++){<input asp-for="Input.Items[i].Id" type="hidden"/><input asp-for="Input.Items[i].ProdutoId" type="hidden"/><input asp-for="Input.Items[i].Quantidade" type="hidden"/><input asp-for="Input.Items[i].PrecoUnitario" type="hidden"/>}}
+else if(Model.Acao=="Cancelar"){
+<h2>Pedido @Model.Detail?.Pedido.Numero.ToString("000000") · @Model.Detail?.Pedido.Referencia</h2><p>O cancelamento fecha somente o saldo que falta receber. Recebimentos e estoques confirmados são preservados.</p><label asp-for="Input.Reason">Motivo do cancelamento do saldo</label><textarea asp-for="Input.Reason" maxlength="300" required></textarea>
+}else{
+<div class="purchase-workspace">
+<div class="purchase-main">
+<section class="purchase-card" aria-labelledby="purchase-identification-title">
+    <header class="purchase-card-heading"><h2 id="purchase-identification-title"><span class="purchase-step" aria-hidden="true">1</span> Identificação e fornecedor</h2></header>
+    <div class="purchase-identification-fields">
+        <div><div class="field-label"><label asp-for="Input.Reference">Referência operacional</label><partial name="_FieldHelp" model="Ofir.Web.Models.PurchaseFieldHelp.Reference"/></div><input asp-for="Input.Reference" maxlength="80" placeholder="Ex.: COMPRA-2026-001" required/></div>
+        <div><label asp-for="Input.Prevista">Previsão de entrega</label><input asp-for="Input.Prevista" type="date" required/></div>
+        <div class="purchase-supplier-field"><label asp-for="Input.FornecedorId">Fornecedor</label>@if(Model.Detail?.Recebimentos.Count>0){<input asp-for="Input.FornecedorId" type="hidden"/><p>@Model.Detail.Pedido.Fornecedor</p>}else{<select asp-for="Input.FornecedorId" required><option value="">Selecione ou pesquise</option>@foreach(var p in Model.Suppliers){<option value="@p.Id">@p.Label</option>}</select>}</div>
+    </div>
+</section>
+<section class="purchase-card" aria-labelledby="purchase-items-title">
+<header class="purchase-card-heading"><h2 id="purchase-items-title"><span class="purchase-step" aria-hidden="true">2</span> Itens do pedido</h2><span class="purchase-count" data-purchase-count>0 itens</span></header>
+<p class="purchase-section-hint">Quantidades na unidade base do material. Preços comerciais em R$.</p>
+@if(Model.Detail?.Recebimentos.Count>0){<p>Já existem recebimentos. Preserve fornecedor e linhas; ajuste as quantidades/preços, mantendo o recebido líquido.</p>}
+<div data-purchase-items>@for(var i=0;i<Model.Input.Items.Count;i++){var data=new ViewDataDictionary(ViewData);data.TemplateInfo.HtmlFieldPrefix=$"Input.Items[{i}]";data["Products"]=Model.Products;data["Index"]=i;data["PreserveLines"]=Model.Detail?.Recebimentos.Count>0;<partial name="_PurchaseItem" model="Model.Input.Items[i]" view-data="data"/>}</div>
+@if(Model.Detail?.Recebimentos.Count is not >0){<button type="submit" name="command" value="Adicionar" formnovalidate data-add-purchase-item>+ Adicionar material</button>
+<template id="purchase-item-template">@{var templateData=new ViewDataDictionary(ViewData);templateData.TemplateInfo.HtmlFieldPrefix="Input.Items[0]";templateData["Products"]=Model.Products;templateData["Index"]=0;}<partial name="_PurchaseItem" model="new Ofir.Web.Pages.ComprasModel.Item()" view-data="templateData"/></template>}
+</section>
+</div>
+<aside class="purchase-summary purchase-card" aria-labelledby="purchase-summary-title">
+    <header class="purchase-card-heading"><h2 id="purchase-summary-title">Resumo do pedido</h2><span class="purchase-editing">Em preenchimento</span></header>
+    <dl class="purchase-summary-lines"><div><dt>Itens incluídos</dt><dd data-purchase-summary-count>0</dd></div><div><dt>Subtotal dos materiais</dt><dd data-purchase-subtotal>—</dd></div></dl>
+    <div class="purchase-total-block"><span>Total comercial</span><output data-purchase-total aria-label="Total comercial do pedido">—</output><span>Valores em R$ · sem frete e tributos</span></div>
+    <p class="purchase-summary-hint" data-purchase-summary-status role="status">O total é atualizado ao preencher os itens.</p>
+    <div class="purchase-summary-actions"><button name="command" value="Salvar">Salvar rascunho</button><a class="secondary-action" asp-page="/Compras" asp-all-route-data="Model.ListRoute">Cancelar e voltar à consulta</a></div>
+    <p class="purchase-save-hint">Salvar mantém o pedido em rascunho. Envie para aprovação antes de receber materiais.</p>
+    <noscript><p>O total definitivo será exibido após salvar o pedido.</p></noscript>
+</aside>
+</div>
+}
+@if(Model.Uncertain||Model.Acao=="Cancelar"){<div class="movement-actions"><button name="command" value="@(Model.Acao=="Cancelar"?"Cancelar":"Salvar")">@(Model.Uncertain?"Reenviar os mesmos dados e chave":"Confirmar cancelamento do saldo")</button>@if(!Model.Uncertain){<a class="secondary-action" asp-page="/Compras" asp-all-route-data="Model.ListRoute">Cancelar e voltar à consulta</a>}</div>}
+</form>
+@if(!Model.Uncertain){<script src="/js/purchase-items.js" asp-append-version="true"></script>}
+}else if(Model.Detail is not null){<partial name="_PurchaseDetails" model="Model"/>
+}else{
+<form method="get" class="stock-filter"><input name="empresaId" value="@Model.EmpresaId" type="hidden"/><input name="estabelecimentoId" value="@Model.EstabelecimentoId" type="hidden"/><div><label asp-for="Busca">Referência do pedido</label><input asp-for="Busca" maxlength="150"/></div><div><label asp-for="FornecedorId">Fornecedor</label><select asp-for="FornecedorId"><option value="">Todos</option>@foreach(var p in Model.Suppliers){<option value="@p.Id">@p.Label</option>}</select></div><div><label asp-for="Cancelados">Situação</label><select asp-for="Cancelados"><option value="">Todos</option><option value="false">Não cancelados</option><option value="true">Cancelados</option></select></div><button>Consultar</button></form>
+<div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Fornecedor</th><th>Previsão</th><th>Situação</th><th>Total (R$)</th><th>Ações</th></tr></thead><tbody>@foreach(var p in Model.Rows.Rows){<tr><td>@p.Pedido.Numero.ToString("000000") · @p.Pedido.Referencia</td><td>@p.Pedido.Fornecedor</td><td>@p.Pedido.Prevista.ToString("dd/MM/yyyy")</td><td>@p.Situacao</td><td>@p.Total.ToString("N2")</td><td><a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route(id:p.Pedido.Id))">Detalhes</a>@if(Model.Scope?.CanManagePurchases==true&&p.Pedido.PodeEditar){<text> </text><a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Editar",p.Pedido.Id))">Editar</a>}</td></tr>}</tbody></table></div>@if(Model.Rows.Rows.Count==0){<p>Nenhum pedido de compra nesta consulta.</p>}<nav aria-label="Páginas de pedidos">Página @Model.Pagina @if(Model.Pagina>1){<a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route(page:Model.Pagina-1))">Anterior</a>}@if(Model.Rows.HasMore){<a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route(page:Model.Pagina+1))">Próxima</a>}</nav>
+}

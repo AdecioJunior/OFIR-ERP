@@ -5,6 +5,7 @@ using Ofir.Web.Components;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Ofir.Estoque;
 using Ofir.Producao;
+using Ofir.Compras;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Logging.Console;
@@ -71,6 +72,7 @@ builder.Services.AddHostedService<ProductionOutboxWorker>();
 builder.Services.AddSingleton<ProductionCatalogService>();
 builder.Services.AddSingleton<ProductionOrderService>();
 builder.Services.AddSingleton<PcpService>();
+builder.Services.AddSingleton<PurchaseOrderService>();
 builder.Services.AddRazorPages();
 builder.Services.AddAuthentication("Cookies").AddCookie(options =>
 {

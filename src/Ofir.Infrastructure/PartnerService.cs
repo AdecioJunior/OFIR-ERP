@@ -64,7 +64,7 @@ public sealed class PartnerService(NpgsqlDataSource source,AccessService access,
     }
     public async Task<IReadOnlyList<PartnerRow>> OptionsAsync(ClaimsPrincipal actor,Guid company,Guid branch,PartnerRole role,string permission,CancellationToken ct,Guid[]? selected=null)
     {
-        if(permission is not ("cadastros.consultar" or "estoque.consultar")) throw new ArgumentException("Escopo de consulta inválido.",nameof(permission));
+        if(permission is not ("cadastros.consultar" or "estoque.consultar" or "compras.consultar")) throw new ArgumentException("Escopo de consulta inválido.",nameof(permission));
         await access.RequireAsync(actor,company,branch,permission,ct);
         await using var c=await source.OpenConnectionAsync(ct);
         if(selected?.Length>500)throw new CatalogValidationException("Muitos itens selecionados.");
@@ -72,7 +72,7 @@ public sealed class PartnerService(NpgsqlDataSource source,AccessService access,
     }
     public async Task<LookupPage> LookupAsync(ClaimsPrincipal actor,Guid company,Guid branch,PartnerRole role,string permission,LookupSearch search,CancellationToken ct)
     {
-        if(permission is not ("cadastros.consultar" or "estoque.consultar"))throw new AccessDeniedException();
+        if(permission is not ("cadastros.consultar" or "estoque.consultar" or "compras.consultar"))throw new AccessDeniedException();
         await access.RequireAsync(actor,company,branch,permission,ct);LookupRules.Validate(search);
         await using var c=await source.OpenConnectionAsync(ct);
         var rows=(await c.QueryAsync<PartnerRow>(new CommandDefinition(MinimalSql+" AND ((@Supplier AND fornecedor) OR (NOT @Supplier AND fabricante)) AND (NOT @ActiveOnly OR ativo) AND (@Id IS NULL OR id=@Id) AND (@Text IS NULL OR strpos(lower(codigo||' '||nome),lower(@Text))>0) ORDER BY codigo,id OFFSET @Offset LIMIT 51",

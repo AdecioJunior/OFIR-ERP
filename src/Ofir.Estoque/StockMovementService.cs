@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -102,6 +102,13 @@ public sealed partial class StockMovementService(NpgsqlDataSource source,AccessS
     {
         await access.RequireAsync(actor,company,branch,"producao.consultar",ct);
         return await ReadOptionsAsync(company,branch,selected,ct);
+    }
+    public async Task<IReadOnlyList<StockProductOption>> ProductsForPurchasesAsync(ClaimsPrincipal actor,Guid company,Guid branch,Guid[] selected,CancellationToken ct,string permission="compras.consultar")
+    {
+        if(permission is not ("compras.consultar" or "compras.requisicoes.consultar"))throw new AccessDeniedException();
+        await access.RequireAsync(actor,company,branch,permission,ct);if(selected.Length>500)throw new CatalogValidationException("Muitos materiais selecionados.");
+        await using var c=await source.OpenConnectionAsync(ct);
+        return (await c.QueryAsync<StockProductOption>(new CommandDefinition("SELECT p.id,p.codigo||' — '||p.nome AS Label,u.codigo AS Unidade,p.controla_lote AS Controlado FROM est.produtos p JOIN est.unidades u ON u.empresa_id=p.empresa_id AND u.id=p.unidade_id WHERE p.empresa_id=@Company AND p.ativo AND u.ativo ORDER BY (p.id=ANY(@Selected)) DESC,p.codigo,p.id LIMIT @Limit",new{Company=company,Selected=selected,Limit=50+selected.Length},cancellationToken:ct))).AsList();
     }
     private async Task<StockOptions> ReadOptionsAsync(Guid company,Guid branch,Guid[]? selected,CancellationToken ct)
     {

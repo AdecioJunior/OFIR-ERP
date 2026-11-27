@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Npgsql;
@@ -41,6 +41,12 @@ public sealed class UsuariosModel(UserAdministrationService users, AccessService
         "producao.gerir" => "Manter fases, postos, roteiros e liberar ordens",
         "producao.apontar" => "Iniciar e apontar minhas fases de produção",
         "producao.estornar" => "Estornar apontamentos de produção",
+        "compras.consultar" => "Consultar pedidos de compra e recebimentos vinculados",
+        "compras.gerir" => "Criar, editar e cancelar saldo de pedidos de compra",
+        "compras.aprovar" => "Aprovar e reprovar pedidos de compra",
+        "compras.receber" => "Receber materiais de pedidos de compra",
+        "compras.requisicoes.consultar" => "Consultar requisições de compra e seu histórico",
+        "compras.requisicoes.gerir" => "Criar, editar e cancelar requisições de compra",
         _ => "Permissão indisponível"
     };
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)

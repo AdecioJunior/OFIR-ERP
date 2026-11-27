@@ -9,7 +9,10 @@
         related=get('etapaid')||get('apontamentoid');
     }else if(path==='/producao/demandas'&&action==='Liberar')kind='producao.demanda.liberar';
     else if(path==='/estoque')kind='estoque.movimento';
-    else if(path==='/estoque/recebimentos')kind='estoque.recebimento';
+    else if(path==='/estoque/recebimentos'){kind=get('pedidocompraid')?'compras.receber':'estoque.recebimento';if(get('pedidocompraid'))resource=get('pedidocompraid');}
+    else if(path==='/compras/cotacoes'){kind='compras.cotacao.'+({Nova:'criar',Proposta:'proposta.salvar',Escolher:'escolher',Cancelar:'cancelar'})[action];related=get('requisicaoid');}
+    else if(path==='/compras/requisicoes')kind='compras.requisicao.'+(action==='Cancelar'?'cancelar':action==='Converter'?'converter':'salvar');
+    else if(path==='/compras')kind='compras.pedido.'+(({Cancelar:'cancelar',Enviar:'enviar',Aprovar:'aprovar',Reprovar:'reprovar',Copiar:'copiar'})[action]||'salvar');
     else if(path==='/movimento')kind='estoque.estornar';
     else if(path==='/reservas')kind=action==='reservar'?'estoque.reservar':action==='consumir'?'estoque.reserva.consumir':action==='liberar'?'estoque.reserva.liberar':null;
     else if(path==='/transferencias'&&action)kind='estoque.transferir.'+(action==='Expedir'?'expedir':action);

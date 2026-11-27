@@ -1,0 +1,40 @@
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@model Ofir.Web.Pages.RecebimentosModel
+@if(Model.Uncertain){<div role="alert" data-operation-uncertain><h2>Confirmação pendente</h2><p>A operação pode ter sido confirmada. Use Conferir resultado antes de reenviar. Preserve os mesmos dados e a mesma chave; não inicie outra operação equivalente.</p></div>}
+<form method="post" asp-page="/Recebimentos" asp-page-handler="@(Model.Reviewing || Model.Uncertain?"Confirm":"Review")" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-pedidoCompraId="@Model.PedidoCompraId" asp-route-novo="true" asp-route-produto="@Model.Produto" asp-route-deposito="@Model.Deposito" asp-route-returnUrl="@Model.ReturnUrl" class="receipt-editor" id="stock-receipt">
+<input type="hidden" asp-for="Input.OperationId"/><input type="hidden" asp-for="PedidoCompraId"/>
+<input type="hidden" asp-for="EmpresaId"/><input type="hidden" asp-for="EstabelecimentoId"/><input type="hidden" asp-for="ReturnUrl"/><input type="hidden" asp-for="Produto"/><input type="hidden" asp-for="Deposito"/><input type="hidden" name="Novo" value="true"/>
+@if(Model.Uncertain){
+    <partial name="_ReceiptHidden" model="Model"/>
+    <div class="movement-actions"><button type="submit">Reenviar a mesma operação</button></div>
+}else{
+    @if(Model.Reviewing){<partial name="_ReceiptHidden" model="Model"/>}
+    <div class="purchase-workspace receipt-workspace">
+    <div class="purchase-main">
+    @if(Model.Reviewing){<partial name="_ReceiptReview" model="Model"/>}
+    else{
+        <section class="purchase-card receipt-header" aria-labelledby="receipt-header-title">
+            <header class="purchase-card-heading"><h2 id="receipt-header-title"><span class="purchase-step" aria-hidden="true">1</span> Dados do recebimento</h2></header>
+            <div class="receipt-header-fields">
+                <div><label asp-for="Input.FornecedorId">@(Model.PurchaseOrder is not null?"Fornecedor vinculado":"Fornecedor (opcional)")</label>@if(Model.PurchaseOrder is {} sourceOrder){<input asp-for="Input.FornecedorId" type="hidden"/><p class="receipt-linked-supplier">@sourceOrder.Pedido.Fornecedor</p>}else{<select asp-for="Input.FornecedorId"><option value="">Não informado / entrada interna</option>@foreach(var p in Model.Suppliers.Where(p=>p.Ativo)){<option value="@p.Id">@p.Label</option>}</select>}</div>
+                <div><label asp-for="Input.Documento">Documento de origem (opcional)</label><input asp-for="Input.Documento" maxlength="120" placeholder="Ex.: NF 123, série 1"/></div>
+                <div class="receipt-full-field"><label asp-for="Input.DepositoId">Depósito padrão dos itens</label><select asp-for="Input.DepositoId" data-receipt-default-depot required><option value="">Selecione o depósito</option>@foreach(var d in Model.Options.Depots){<option value="@d.Id" data-controlled="@(d.Controlado?"true":"false")">@d.Label</option>}</select><p class="receipt-field-hint">Os itens usam este depósito. Altere o depósito de um item somente quando necessário.</p></div>
+                <div class="receipt-full-field"><label asp-for="Input.Reason">Motivo da entrada</label><input asp-for="Input.Reason" maxlength="300" required/><p class="receipt-field-hint">Informe a razão operacional, sem dados pessoais desnecessários.</p></div>
+            </div>
+        </section>
+        <section class="purchase-card" aria-labelledby="receipt-items-title">
+            <header class="purchase-card-heading"><h2 id="receipt-items-title"><span class="purchase-step" aria-hidden="true">2</span> Materiais recebidos</h2><span class="purchase-count" data-receipt-count>@Model.Input.Items.Count item(ns)</span></header>
+            <p class="purchase-section-hint">Informe somente o que chegou, na unidade base do material. Separe linhas para lotes ou endereços diferentes.</p>
+            <div data-receipt-items>
+            @for(var i=0;i<Model.Input.Items.Count;i++){var data=new ViewDataDictionary(ViewData);data.TemplateInfo.HtmlFieldPrefix=$"Input.Items[{i}]";data["ReceiptOptions"]=Model.Options;data["ReceiptIndex"]=i;data["PurchaseItems"]=Model.PurchaseOrder?.Itens;<partial name="_ReceiptItem" model="Model.Input.Items[i]" view-data="data"/>}
+            </div>
+            <button class="secondary-action" type="submit" asp-page-handler="Add" formnovalidate data-add-receipt-item>@(Model.PurchaseOrder is not null?"+ Dividir item entre lotes/endereços":"+ Adicionar material")</button>
+            <template id="receipt-item-template">@{var templateData=new ViewDataDictionary(ViewData);templateData.TemplateInfo.HtmlFieldPrefix="Input.Items[0]";templateData["ReceiptOptions"]=Model.Options;templateData["PurchaseItems"]=Model.PurchaseOrder?.Itens;}<partial name="_ReceiptItem" model="new Ofir.Web.Pages.RecebimentosModel.ReceiptItemEntry()" view-data="templateData"/></template>
+        </section>
+    }
+    </div>
+    <partial name="_ReceiptSummary" model="Model"/>
+    </div>
+}
+</form>
+@if(!Model.Reviewing && !Model.Uncertain){<script src="/js/stock-receipt.js" asp-append-version="true"></script>}

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
@@ -8,6 +8,7 @@
     <ProjectReference Include="../../src/Ofir.Infrastructure/Ofir.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Ofir.Estoque/Ofir.Estoque.csproj" />
     <ProjectReference Include="../../src/Ofir.Producao/Ofir.Producao.csproj" />
+    <ProjectReference Include="../../src/Ofir.Compras/Ofir.Compras.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

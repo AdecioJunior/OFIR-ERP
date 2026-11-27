@@ -1,0 +1,42 @@
+@model Ofir.Web.Pages.RequisicoesModel
+@if(Model.Detail is {} detail){
+<div class="purchase-workspace purchase-detail requisition-detail">
+    <div class="purchase-main">
+        <section class="purchase-card" aria-labelledby="requisition-document-title">
+            <header class="purchase-card-heading"><h2 id="requisition-document-title">Requisição @detail.Requisicao.Numero.ToString("000000") · @detail.Requisicao.Referencia</h2><span class="purchase-count">@detail.Requisicao.Situacao</span></header>
+            <dl class="purchase-document-fields"><div><dt>Materiais necessários até</dt><dd>@detail.Requisicao.Necessaria.ToString("dd/MM/yyyy")</dd></div><div><dt>Versão</dt><dd>@detail.Requisicao.Versao</dd></div></dl>
+            <div class="requisition-purpose"><h3>Justificativa operacional</h3><p class="operational-reason">@detail.Requisicao.Justificativa</p></div>
+        </section>
+        <section class="purchase-card" aria-labelledby="requisition-detail-items-title">
+            <header class="purchase-card-heading"><h2 id="requisition-detail-items-title">Materiais solicitados</h2><span class="purchase-count">@detail.Itens.Count @(detail.Itens.Count==1?"item":"itens")</span></header>
+            <div class="table-wrap"><table class="purchase-detail-table requisition-detail-table"><thead><tr><th>Item / material</th><th>Unidade</th><th>Quantidade solicitada</th></tr></thead><tbody>
+            @foreach(var line in detail.Itens){<tr><td class="purchase-detail-material"><span>Item @line.Sequencia</span><strong>@line.Produto</strong></td><td data-label="Unidade">@line.Unidade</td><td data-label="Quantidade solicitada">@line.Quantidade.ToString("0.######")</td></tr>}
+            </tbody></table></div>
+            @if(detail.Requisicao.PedidoId.HasValue){<p class="purchase-summary-hint">A requisição conserva a necessidade original. Revisões, cancelamento e recebimentos são acompanhados no pedido; não reabrem esta requisição.</p>}
+        </section>
+    </div>
+    <aside class="purchase-summary purchase-card requisition-detail-summary" aria-labelledby="requisition-detail-summary-title">
+        <header class="purchase-card-heading"><h2 id="requisition-detail-summary-title">Resumo da requisição</h2></header>
+        <dl class="purchase-summary-lines"><div><dt>Situação</dt><dd>@detail.Requisicao.Situacao</dd></div><div><dt>Itens solicitados</dt><dd>@detail.Itens.Count</dd></div></dl>
+        <div class="purchase-summary-actions">
+            @if(detail.Requisicao.Aberta){
+                @if(Model.CanConvert){<a class="primary-action" asp-page="/Requisicoes" asp-all-route-data="@(Model.Route("Converter"))">Gerar pedido de compra</a>}
+                @if(Model.Scope?.CanManageRequisitions==true){<a class="secondary-action" asp-page="/Requisicoes" asp-all-route-data="@(Model.Route("Editar"))">Editar requisição</a><a class="secondary-action purchase-cancel-action" asp-page="/Requisicoes" asp-all-route-data="@(Model.Route("Cancelar"))">Cancelar requisição</a>}
+            }
+            @if(detail.Requisicao.PedidoId is {} order){
+                @if(Model.Scope?.CanConsultPurchases==true){<a class="primary-action" asp-page="/Compras" asp-all-route-data="Model.Routes" asp-route-id="@order">Abrir pedido gerado</a>}
+                else{<p class="purchase-summary-hint">Pedido gerado. A consulta comercial exige permissão de pedidos.</p>}
+            }
+            <a class="secondary-action" asp-page="/Requisicoes" asp-all-route-data="Model.ListRoute">Voltar às requisições</a>
+        </div>
+        @if(Model.Scope?.CanConsultPurchases==true){<section class="purchase-origin-actions" aria-labelledby="requisition-quotations-title"><h3 id="requisition-quotations-title">Cotações de compra</h3><a class="secondary-action" asp-page="/Cotacoes" asp-all-route-data="Model.Routes" asp-route-requisicaoId="@detail.Requisicao.Id">Consultar cotações desta requisição</a>@if(detail.Requisicao.Aberta&&Model.Scope.CanManagePurchases){<a class="secondary-action" asp-page="/Cotacoes" asp-all-route-data="Model.Routes" asp-route-requisicaoId="@detail.Requisicao.Id" asp-route-acao="Nova">Abrir cotação de compra</a>}</section>}
+        <p class="purchase-save-hint">A requisição registra a necessidade de materiais. Não reserva nem movimenta estoque.</p>
+    </aside>
+</div>
+<section class="purchase-card purchase-detail-history" aria-labelledby="requisition-detail-history-title">
+    <header class="purchase-card-heading"><h2 id="requisition-detail-history-title">Histórico da requisição</h2></header>
+    <ol class="receipt-history-list">@foreach(var entry in detail.Historico){<li><div><strong>@entry.Evento · Versão @entry.Versao</strong><time datetime="@entry.InstanteUtc.ToString("O")">@entry.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC</time></div><p>Por @entry.Executor</p>@if(!string.IsNullOrWhiteSpace(entry.Motivo)){<p class="operational-reason">@entry.Motivo</p>}</li>}</ol>
+    @if(detail.Historico.Count==0){<p class="purchase-empty-note">Nenhum evento nesta página.</p>}
+    <nav class="stock-pagination" aria-label="Páginas do histórico">@if(detail.HistoryPage>1){<a class="secondary-action" asp-page="/Requisicoes" asp-all-route-data="@(Model.Route(historyPage:detail.HistoryPage-1))" asp-fragment="requisition-detail-history-title">Anterior</a>}<span>Página @detail.HistoryPage</span>@if(detail.HasMoreHistory){<a class="secondary-action" asp-page="/Requisicoes" asp-all-route-data="@(Model.Route(historyPage:detail.HistoryPage+1))" asp-fragment="requisition-detail-history-title">Próxima</a>}</nav>
+</section>
+}

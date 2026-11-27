@@ -8,7 +8,8 @@ public sealed partial class StockMovementService
 {
     public async Task<LookupPage> LookupAsync(ClaimsPrincipal actor,Guid company,Guid branch,string kind,string permission,LookupSearch search,CancellationToken ct)
     {
-        if(permission is not ("estoque.consultar" or "producao.consultar" or "cadastros.consultar"))throw new AccessDeniedException();
+        if(permission is not ("estoque.consultar" or "producao.consultar" or "cadastros.consultar" or "compras.consultar" or "compras.requisicoes.consultar"))throw new AccessDeniedException();
+        if(permission is "compras.consultar" or "compras.requisicoes.consultar" && kind!="product")throw new AccessDeniedException();
         await access.RequireAsync(actor,company,branch,permission,ct);
         LookupRules.Validate(search);
         var (sql,parentRequired)=kind switch

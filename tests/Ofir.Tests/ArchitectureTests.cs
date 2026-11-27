@@ -1,4 +1,4 @@
-﻿using System.Xml.Linq;
+using System.Xml.Linq;
 
 namespace Ofir.Tests;
 
@@ -12,7 +12,8 @@ public class ArchitectureTests
         foreach (var module in modules)
         {
             var project = XDocument.Load(Path.Combine(root, "src", $"Ofir.{module}", $"Ofir.{module}.csproj"));
-            if(module=="Estoque") Assert.Equal(["../Ofir.Infrastructure/Ofir.Infrastructure.csproj"],project.Descendants("ProjectReference").Select(r=>r.Attribute("Include")!.Value).ToArray());
+            if(module=="Compras") Assert.Equal(["../Ofir.Infrastructure/Ofir.Infrastructure.csproj","../Ofir.Estoque/Ofir.Estoque.csproj"],project.Descendants("ProjectReference").Select(r=>r.Attribute("Include")!.Value).ToArray());
+            else if(module=="Estoque") Assert.Equal(["../Ofir.Infrastructure/Ofir.Infrastructure.csproj"],project.Descendants("ProjectReference").Select(r=>r.Attribute("Include")!.Value).ToArray());
             else if(module=="Producao") Assert.Equal(["../Ofir.Domain/Ofir.Domain.csproj","../Ofir.Infrastructure/Ofir.Infrastructure.csproj","../Ofir.Estoque/Ofir.Estoque.csproj"],project.Descendants("ProjectReference").Select(r=>r.Attribute("Include")!.Value).ToArray());
             else Assert.Empty(project.Descendants("ProjectReference"));
         }

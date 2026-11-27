@@ -1,0 +1,42 @@
+@model Ofir.Web.Pages.RecebimentosModel
+@{var d=Model.Detail!;}
+<section class="receipt-state-banner @Model.DetailStatusClass" aria-label="Situação do recebimento">
+    <div><strong>@(Model.DetailStatus=="Confirmado"?"Recebimento confirmado":Model.DetailStatus=="Estornado"?"Recebimento estornado":"Recebimento parcialmente estornado")</strong>
+    <p>@(Model.DetailStatus=="Confirmado"?"A entrada está registrada no estoque. Confira os materiais e as posições abaixo.":Model.DetailStatus=="Estornado"?"Todas as quantidades deste recebimento foram estornadas. O histórico permanece preservado.":"Parte das quantidades foi estornada. Consulte o recebido, estornado e líquido por item.")</p></div>
+    @if(Model.PurchaseOrigin is {} origin){<a asp-page="/Compras" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@origin">Pedido de compra vinculado</a>}else{<span>Registro de entrada de materiais</span>}
+</section>
+<div class="purchase-workspace receipt-detail-workspace">
+<div class="purchase-main">
+    <section class="purchase-card" aria-labelledby="receipt-data-title">
+        <header class="purchase-card-heading"><h2 id="receipt-data-title">Dados do recebimento @d.Receipt.Numero.ToString("000000")</h2><span class="purchase-count">Entrada de materiais</span></header>
+        <dl class="detail-grid"><div><dt>Fornecedor</dt><dd>@(d.Receipt.Fornecedor??"Entrada interna / não informado")</dd></div><div><dt>Documento de origem</dt><dd>@(d.Receipt.Documento??"Não informado")</dd></div><div><dt>Depósito padrão</dt><dd>@d.DepositoPadrao</dd></div><div><dt>Confirmado por</dt><dd>@d.Executor</dd></div><div><dt>Data/hora do registro (UTC)</dt><dd>@d.Receipt.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss")</dd></div><div><dt>Situação</dt><dd>@Model.DetailStatus</dd></div></dl>
+        <p class="receipt-detail-reason"><strong>Motivo:</strong> @d.Reason</p>
+    </section>
+    <section class="purchase-card" aria-labelledby="receipt-lines-title">
+        <header class="purchase-card-heading"><h2 id="receipt-lines-title">Itens do recebimento</h2><span class="purchase-count">@d.Items.Count @(d.Items.Count==1?"linha":"linhas")</span></header>
+        <div class="table-wrap"><table class="receipt-detail-table"><thead><tr><th>Material</th><th class="stock-numeric">Recebido</th><th class="stock-numeric">Estornado</th><th class="stock-numeric">Líquido</th></tr></thead>
+        @foreach(var line in d.Items){<tbody data-receipt-detail-item>
+            <tr class="receipt-detail-values"><td class="receipt-detail-material"><span class="receipt-detail-item-number">Item @line.Sequencia</span><strong>@line.Produto</strong></td><td class="stock-numeric" data-label="Recebido">@line.Quantity.ToString("0.######")<span class="receipt-detail-unit">@line.Unidade</span></td><td class="stock-numeric" data-label="Estornado">@line.Estornada.ToString("0.######")<span class="receipt-detail-unit">@line.Unidade</span></td><td class="stock-numeric receipt-detail-net" data-label="Líquido">@((line.Quantity-line.Estornada).ToString("0.######"))<span class="receipt-detail-unit">@line.Unidade</span></td></tr>
+            <tr class="receipt-detail-position"><td colspan="4"><dl><div><dt>Depósito</dt><dd>@line.Deposito</dd></div><div><dt>Lote</dt><dd>@line.Lote</dd></div><div><dt>Endereço</dt><dd>@line.Endereco</dd></div></dl><div class="row-actions"><a asp-page="/Movimento" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@line.MovimentoId">Detalhes do movimento</a>@if(Model.Scope.CanReverseStock&&line.Estornada<line.Quantity){<a asp-page="/Movimento" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@line.MovimentoId" asp-route-estornar="true">Estornar item</a>}</div></td></tr>
+        </tbody>}
+        </table></div>
+        <p class="hint">Líquido é o recebido menos os estornos desta entrada. Não representa o saldo disponível atual do material. Correções usam estorno por item, com motivo e conferência de saldo.</p>
+    </section>
+    <section class="purchase-card receipt-history" aria-labelledby="receipt-history-title">
+        <header class="purchase-card-heading"><h2 id="receipt-history-title">Histórico do recebimento</h2><span class="purchase-count">Eventos registrados</span></header>
+        <ol class="receipt-history-list">@foreach(var entry in d.Activity.Rows){<li><div><strong>@(entry.Kind=="Confirmacao"?"Recebimento confirmado":$"Estorno do item {entry.Item}")</strong><time datetime="@entry.AtUtc.ToString("O")">@entry.AtUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC</time></div><p>Por @entry.Actor@if(entry.Quantity is {} q){<span> · @q.ToString("0.######") @entry.Unit</span>}</p>@if(entry.MovementId is {} movement){<a asp-page="/Movimento" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@movement">Consultar estorno e motivo</a>}</li>}</ol>
+        @if(d.Activity.Rows.Count==0){<p>Nenhum evento nesta página.</p>}
+        <nav class="stock-pagination" aria-label="Páginas do histórico do recebimento">@if(d.Activity.Page>1){<a asp-page="/Recebimentos" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@d.Receipt.Id" asp-route-historicoPagina="@(d.Activity.Page-1)" asp-route-returnUrl="@Model.ReturnUrl" asp-fragment="receipt-history-title">Anterior</a>}<span>Página @d.Activity.Page</span>@if(d.Activity.HasMore){<a asp-page="/Recebimentos" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@d.Receipt.Id" asp-route-historicoPagina="@(d.Activity.Page+1)" asp-route-returnUrl="@Model.ReturnUrl" asp-fragment="receipt-history-title">Próxima</a>}</nav>
+    </section>
+</div>
+<aside class="receipt-detail-sidebar" aria-label="Resumo e origem do recebimento">
+    <section class="purchase-card receipt-detail-summary">
+        <header class="purchase-card-heading"><h2>Resumo da movimentação</h2></header>
+        <dl class="purchase-summary-lines"><div><dt>Situação</dt><dd>@Model.DetailStatus</dd></div><div><dt>Linhas de recebimento</dt><dd>@d.Items.Count</dd></div><div><dt>Materiais distintos</dt><dd>@d.Items.Select(i=>i.Produto).Distinct().Count()</dd></div><div><dt>Depósitos usados</dt><dd>@d.Items.Select(i=>i.Deposito).Distinct().Count()</dd></div></dl>
+        @foreach(var total in Model.DetailTotals){<div class="receipt-unit-balance"><h3>@total.Unit</h3><dl><div><dt>Recebido</dt><dd>@total.Received.ToString("0.######")</dd></div><div><dt>Estornado</dt><dd>@total.Reversed.ToString("0.######")</dd></div><div class="receipt-unit-net"><dt>Líquido</dt><dd>@total.Net.ToString("0.######")</dd></div></dl></div>}
+        <p class="purchase-summary-hint">Quantidades deste recebimento, separadas por unidade. A situação não indica aprovação de qualidade ou escrituração fiscal.</p>
+    </section>
+    @if(Model.OriginOrder is {} order){<section class="purchase-card receipt-origin-order"><header class="purchase-card-heading"><h2>Pedido de origem</h2><span class="purchase-count">@order.Situacao</span></header><a asp-page="/Compras" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-id="@order.Pedido.Id">Pedido @order.Pedido.Numero.ToString("000000") · @order.Pedido.Referencia</a><h3>Saldo atual do pedido</h3><dl>@foreach(var total in Model.OriginTotals){<div><dt>Pendente · @total.Unit</dt><dd>@total.Pending.ToString("0.######")</dd></div>@if(total.Canceled>0){<div><dt>Cancelado · @total.Unit</dt><dd>@total.Canceled.ToString("0.######")</dd></div>}}</dl><p class="purchase-summary-hint">Considera todos os recebimentos e estornos do pedido.</p></section>}
+</aside>
+</div>
+<a class="receipt-detail-back" asp-page="/Recebimentos" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">Voltar aos recebimentos</a>

@@ -108,6 +108,13 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "ofir.compras": {
+        "type": "Project",
+        "dependencies": {
+          "Ofir.Estoque": "[1.0.0, )",
+          "Ofir.Infrastructure": "[1.0.0, )"
+        }
+      },
       "ofir.domain": {
         "type": "Project"
       },

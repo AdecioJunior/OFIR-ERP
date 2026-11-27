@@ -3,8 +3,9 @@
         const input = event.target;
         if (!(input instanceof HTMLInputElement) || input.disabled || input.readOnly) return;
         const numeric = input.type === 'number';
+        const decimal = input.hasAttribute('data-decimal-display');
         const mudNumeric = input.matches('.mud-input-slot[inputmode="numeric"], .mud-input-slot[inputmode="decimal"]');
-        if (!numeric && !mudNumeric) return;
+        if (!numeric && !decimal && !mudNumeric) return;
         const zero = numeric ? input.value !== '' && input.valueAsNumber === 0 : /^[+-]?0+(?:[.,]0+)?$/.test(input.value.trim());
         if (zero) input.select();
     }

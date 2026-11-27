@@ -1,5 +1,5 @@
 @model Ofir.Web.Pages.RecebimentosModel
 <input type="hidden" asp-for="Input.DepositoId"/><input type="hidden" asp-for="Input.FornecedorId"/><input type="hidden" asp-for="Input.Documento"/><input type="hidden" asp-for="Input.Reason"/>
 @for(var i=0;i<Model.Input.Items.Count;i++){
-<input type="hidden" asp-for="Input.Items[i].ProdutoId"/><input type="hidden" asp-for="Input.Items[i].Quantity"/><input type="hidden" asp-for="Input.Items[i].DepositoId"/><input type="hidden" asp-for="Input.Items[i].LoteId"/><input type="hidden" asp-for="Input.Items[i].EnderecoId"/>
+<input type="hidden" asp-for="Input.Items[i].PedidoItemId"/><input type="hidden" asp-for="Input.Items[i].ProdutoId"/><input type="hidden" asp-for="Input.Items[i].Quantity"/><input type="hidden" asp-for="Input.Items[i].DepositoId"/><input type="hidden" asp-for="Input.Items[i].LoteId"/><input type="hidden" asp-for="Input.Items[i].EnderecoId"/>
 }

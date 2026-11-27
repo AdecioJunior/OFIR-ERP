@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Dapper;
 using Microsoft.AspNetCore.Identity;
 using Npgsql;
@@ -18,7 +18,7 @@ public sealed class UserAdministrationService(NpgsqlDataSource source, AccessSer
 {
     public static readonly IReadOnlyList<string> Permissions = Array.AsReadOnly(new[] {
         "cadastros.consultar", "cadastros.gerir", "organizacao.gerir", "acessos.gerir", "privacidade.gerir", "integracoes.gerir", "estoque.consultar", "estoque.movimentar", "estoque.reservar", "estoque.estornar",
-        "estoque.expedir", "estoque.receber", "estoque.destinar", "estoque.qualidade", "producao.consultar", "producao.gerir", "producao.apontar", "producao.estornar"
+        "estoque.expedir", "estoque.receber", "estoque.destinar", "estoque.qualidade", "producao.consultar", "producao.gerir", "producao.apontar", "producao.estornar", "compras.aprovar", "compras.consultar", "compras.gerir", "compras.receber", "compras.requisicoes.consultar", "compras.requisicoes.gerir"
     });
 
     public async Task<IReadOnlyList<ManagedUser>> ListAsync(ClaimsPrincipal actor, Guid company, Guid branch, CancellationToken ct)

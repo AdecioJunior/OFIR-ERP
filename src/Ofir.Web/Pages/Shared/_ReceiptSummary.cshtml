@@ -1,0 +1,18 @@
+@model Ofir.Web.Pages.RecebimentosModel
+<aside class="purchase-card purchase-summary receipt-summary" aria-labelledby="receipt-summary-title">
+    <header class="purchase-card-heading"><h2 id="receipt-summary-title">Resumo da entrada</h2><span class="purchase-editing">@(Model.Reviewing?"A confirmar":"Em preenchimento")</span></header>
+    <dl class="purchase-summary-lines">
+        <div><dt>Linhas de recebimento</dt><dd data-receipt-summary-lines>@Model.Input.Items.Count</dd></div>
+        <div><dt>Materiais distintos</dt><dd data-receipt-summary-materials>@Model.MaterialCount</dd></div>
+    </dl>
+    <div class="receipt-unit-summary"><h3>@(Model.Reviewing?"Quantidades conferidas":"Quantidades informadas")</h3><dl data-receipt-unit-totals>@foreach(var total in Model.UnitTotals){<div><dt>@total.Unit</dt><dd>@total.Quantity.ToString("0.######")</dd></div>}</dl><p data-receipt-unit-empty hidden="@(Model.UnitTotals.Count>0)">Preencha os materiais e suas quantidades.</p></div>
+    <div class="receipt-document-summary"><span>Documento de origem</span><strong data-receipt-summary-document>@(string.IsNullOrWhiteSpace(Model.Input.Documento)?"Não informado (opcional)":Model.Input.Documento)</strong></div>
+    @if(!Model.Reviewing){<p class="receipt-quantity-warning" data-receipt-purchase-warning role="alert" hidden></p>}
+    <p class="purchase-summary-hint" data-receipt-summary-status role="status">@(Model.Reviewing?"Dados conferidos. Confirme para registrar a entrada no estoque.":"Confira os itens antes de confirmar o recebimento.")</p>
+    <div class="purchase-summary-actions">
+        <button type="submit">@(Model.Reviewing?"Confirmar recebimento":"Conferir entrada")</button>
+        @if(Model.Reviewing){<button type="submit" asp-page-handler="Edit" formnovalidate class="secondary-action">Voltar aos itens</button>}
+        <a asp-page="/Recebimentos" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId" asp-route-returnUrl="@Model.ReturnUrl">Cancelar e voltar à consulta</a>
+    </div>
+    <p class="purchase-save-hint">@(Model.Reviewing?"Todos os itens serão registrados juntos. Quantidade recebida não representa aprovação de qualidade.":"Conferir não movimenta o estoque. A entrada acontece somente ao confirmar o recebimento.")</p>
+</aside>

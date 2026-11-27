@@ -15,6 +15,7 @@
 </section>}
 <div data-dashboard-panel="shortcuts"><h2>Áreas do sistema</h2><div class="area-grid">
 @if(Model.Scope.CanConsultProduction){<a class="area-card" asp-page="/Producao" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId"><span class="area-symbol" aria-hidden="true">P</span><h2>Produção</h2><p>Crie ordens de produção e acompanhe fases, responsáveis, consumo e produto produzido.</p><span class="area-action">Abrir produção <span aria-hidden="true">→</span></span></a>}
+@if(Model.Scope.CanConsultPurchases){<a class="area-card" asp-page="/Compras" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId"><span class="area-symbol" aria-hidden="true">C</span><h2>Compras</h2><p>Registre pedidos e acompanhe recebimentos e saldos a receber.</p><span class="area-action">Abrir compras →</span></a>}
 @if(Model.Scope.CanConsultStock){
 <a class="area-card" asp-page="/Estoque" asp-route-empresaId="@Model.EmpresaId" asp-route-estabelecimentoId="@Model.EstabelecimentoId">
 <span class="area-symbol" aria-hidden="true">E</span><h2>Estoque</h2><p>Consulte saldos e extrato e registre entradas e saídas.</p><span class="area-action">Abrir estoque <span aria-hidden="true">→</span></span></a>

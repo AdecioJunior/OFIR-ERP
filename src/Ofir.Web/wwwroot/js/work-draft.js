@@ -1,8 +1,8 @@
 (async () => {
     const prefix='ofir.work.draft.v2:',legacy='ofir.stock.pending.v1',lifetime=30*60*1000;
     const actor=document.body.dataset.stockActor;
-    const fields=new Set(['Desejada','Priority','Version','ScheduleVersion','ScheduleId','OperationId','RoteiroId','Type','DepositoId','ProdutoId','LoteId','EnderecoId','Quantity','Reason','FornecedorId','Documento','Reference','DestinationBranch','DestinationDepot','DestinationAddress','ReceivingDepot','ReceivingAddress','Location','Custody','LiberarRestante','Perdas','MotivoPerda'].map(n=>'Input.'+n));
-    const allowed=n=>fields.has(n)||/^Input\.Stages\[\d{1,3}\]\.(Sequence|Day)$/.test(n)||/^Input\.Materials\[\d{1,3}\]\.(ProdutoId|DepositoId|LoteId|EnderecoId|Quantidade)$/.test(n)||/^Input\.Items\[\d{1,3}\]\.(ProdutoId|DepositoId|LoteId|EnderecoId|Quantity)$/.test(n);
+    const fields=new Set(['RequestVersion','Validade','Condicoes','Necessaria','Prevista','Desejada','Priority','Version','ScheduleVersion','ScheduleId','OperationId','RoteiroId','Type','DepositoId','ProdutoId','LoteId','EnderecoId','Quantity','Reason','FornecedorId','Documento','Reference','DestinationBranch','DestinationDepot','DestinationAddress','ReceivingDepot','ReceivingAddress','Location','Custody','LiberarRestante','Perdas','MotivoPerda'].map(n=>'Input.'+n));
+    const allowed=n=>fields.has(n)||/^Input\.Stages\[\d{1,3}\]\.(Sequence|Day)$/.test(n)||/^Input\.Materials\[\d{1,3}\]\.(ProdutoId|DepositoId|LoteId|EnderecoId|Quantidade)$/.test(n)||/^Input\.Items\[\d{1,3}\]\.(Id|PedidoItemId|ProdutoId|DepositoId|LoteId|EnderecoId|Quantity|Quantidade|PrecoUnitario)$/.test(n);
     const canonical=value=>{
         const u=new URL(value,location.href);u.hash='';
         if(u.pathname.toLowerCase()==='/estoque'&&u.searchParams.get('handler')?.toLowerCase()==='move')u.searchParams.set('nova','true');
@@ -10,7 +10,7 @@
         u.search=new URLSearchParams(entries.sort(([a],[b])=>a.localeCompare(b))).toString();return u.pathname.toLowerCase()+u.search;
     };
     const form=[...document.forms].find(f=>f.method.toLowerCase()==='post'&&f.querySelector('[name="Input.OperationId"]'));
-    const page=/^\/(estoque(?:\/recebimentos)?|reservas|transferencias|movimento|producao(?:\/demandas)?)$/i.test(location.pathname);
+    const page=/^\/(estoque(?:\/recebimentos)?|compras(?:\/(?:requisicoes|cotacoes))?|reservas|transferencias|movimento|producao(?:\/demandas)?)$/i.test(location.pathname);
     const url=canonical(location.href),key=prefix+actor+':'+url;
     let timer,discarded=false,restoring=false,status;
     const show=text=>{

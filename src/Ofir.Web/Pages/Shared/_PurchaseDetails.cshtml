@@ -1,0 +1,54 @@
+@model Ofir.Web.Pages.ComprasModel
+@if(Model.Detail is {} detail){
+<div class="purchase-workspace purchase-detail">
+    <div class="purchase-main">
+        <section class="purchase-card" aria-labelledby="purchase-document-title">
+            <header class="purchase-card-heading"><h2 id="purchase-document-title">Pedido @detail.Pedido.Numero.ToString("000000") · @detail.Pedido.Referencia</h2><span class="purchase-count">@detail.Situacao</span></header>
+            <dl class="purchase-document-fields"><div><dt>Fornecedor</dt><dd>@detail.Pedido.Fornecedor</dd></div><div><dt>Previsão de entrega</dt><dd>@detail.Pedido.Prevista.ToString("dd/MM/yyyy")</dd></div></dl>
+            <div class="purchase-approval-note"><strong>Aprovação: @detail.Pedido.EstadoAprovacao</strong>
+            @if(detail.Pedido.Aprovacao=="L"){<p>Pedido anterior ao fluxo de aprovação. Mantém o processamento anterior, sem aprovação retroativa.</p>}
+            @if(detail.Aprovacao is {} approval){<p>Aprovado por @approval.Executor em <time datetime="@approval.InstanteUtc.ToString("O")">@approval.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC</time>.</p><p>Pedido aprovado é imutável. Para corrigir, cancele o saldo e copie o pedido.</p>}
+            </div>
+        </section>
+        <section class="purchase-card" aria-labelledby="purchase-detail-items-title">
+            <header class="purchase-card-heading"><h2 id="purchase-detail-items-title">Itens do pedido</h2><span class="purchase-count">@detail.Itens.Count @(detail.Itens.Count==1?"item":"itens")</span></header>
+            <div class="table-wrap"><table class="purchase-detail-table"><thead><tr><th>Item / material</th><th>Pedido</th><th>Recebido líquido</th><th>Pendente</th><th>Cancelado</th><th>Preço unitário (R$)</th><th>Total (R$)</th></tr></thead><tbody>
+            @foreach(var i in detail.Itens){<tr><td class="purchase-detail-material"><span>Item @i.Sequencia</span><strong>@i.Produto</strong><span>Unidade: @i.Unidade</span></td><td data-label="Pedido">@i.Quantidade.ToString("0.######")</td><td data-label="Recebido líquido">@i.Recebida.ToString("0.######")</td><td data-label="Pendente">@i.Pendente.ToString("0.######")</td><td data-label="Cancelado">@i.Cancelada.ToString("0.######")</td><td data-label="Preço unitário (R$)">@i.PrecoUnitario.ToString("0.######")</td><td data-label="Total (R$)">@i.Total.ToString("N2")</td></tr>}
+            </tbody></table></div>
+            <p class="purchase-summary-hint">Recebido líquido desconta os estornos do estoque. Somente o recebimento confirmado registra a entrada.</p>
+        </section>
+        <section class="purchase-card" aria-labelledby="purchase-receipts-title">
+            <header class="purchase-card-heading"><h2 id="purchase-receipts-title">Recebimentos vinculados</h2><span class="purchase-count">@detail.Recebimentos.Count</span></header>
+            @if(detail.Recebimentos.Count==0){<p class="purchase-empty-note">Nenhum recebimento registrado neste pedido.</p>}
+            else{<ul class="purchase-receipt-list">@foreach(var receipt in detail.Recebimentos){<li>@if(Model.Scope?.CanConsultStock==true){<a class="secondary-action" asp-page="/Recebimentos" asp-all-route-data="Model.Routes" asp-route-id="@receipt.Id">Recebimento @receipt.Numero.ToString("000000")</a>}else{<strong>Recebimento @receipt.Numero.ToString("000000")</strong>}<time datetime="@receipt.InstanteUtc.ToString("O")">@receipt.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC</time></li>}</ul>}
+        </section>
+    </div>
+    <aside class="purchase-summary purchase-card purchase-detail-summary" aria-labelledby="purchase-detail-summary-title">
+        <header class="purchase-card-heading"><h2 id="purchase-detail-summary-title">Resumo do pedido</h2></header>
+        <dl class="purchase-summary-lines"><div><dt>Situação</dt><dd>@detail.Situacao</dd></div><div><dt>Aprovação</dt><dd>@detail.Pedido.EstadoAprovacao</dd></div></dl>
+        <div class="purchase-total-block"><span>Total comercial</span><output>R$ @detail.Total.ToString("N2")</output><span>Sem frete e tributos</span></div>
+        <div class="purchase-summary-actions">
+            @if(detail.Pedido.PodeReceber&&detail.Itens.Any(x=>x.Pendente>0)&&Model.Scope?.CanReceivePurchases==true&&Model.Scope?.CanMoveStock==true&&Model.Scope?.CanConsultStock==true){<a class="primary-action" asp-page="/Recebimentos" asp-all-route-data="Model.Routes" asp-route-novo="true" asp-route-pedidoCompraId="@detail.Pedido.Id">Receber materiais deste pedido</a>}
+            @if(!detail.Pedido.Cancelado&&detail.Pedido.Aprovacao is "R" or "N"&&Model.Scope?.CanManagePurchases==true){<a class="primary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Enviar"))">Enviar para aprovação</a>}
+            @if(!detail.Pedido.Cancelado&&detail.Pedido.Aprovacao=="P"&&Model.Scope?.CanApprovePurchases==true){<a class="primary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Aprovar"))">Aprovar pedido</a><a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Reprovar"))">Reprovar pedido</a>}
+            @if(Model.Scope?.CanManagePurchases==true){
+                @if(detail.Pedido.PodeEditar){<a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Editar"))">Editar pedido</a>}
+                <a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Copiar"))">Copiar pedido</a>
+                @if(!detail.Pedido.Cancelado&&detail.Itens.Any(x=>x.Pendente>0)){<a class="secondary-action purchase-cancel-action" asp-page="/Compras" asp-all-route-data="@(Model.Route("Cancelar"))">Cancelar saldo restante</a>}
+            }
+            <a class="secondary-action" asp-page="/Compras" asp-all-route-data="Model.ListRoute">Voltar aos pedidos</a>
+        </div>
+        @if(Model.RequisitionId.HasValue||Model.QuotationId.HasValue||detail.Copia is not null){<section class="purchase-origin-actions" aria-labelledby="purchase-origins-title"><h3 id="purchase-origins-title">Documentos de origem</h3>
+            @if(Model.RequisitionId is {} request){<a class="secondary-action" asp-page="/Requisicoes" asp-all-route-data="Model.Routes" asp-route-id="@request">Abrir requisição de origem</a>}
+            @if(Model.QuotationId is {} quote){<a class="secondary-action" asp-page="/Cotacoes" asp-all-route-data="Model.Routes" asp-route-id="@quote">Abrir cotação e proposta de origem</a>}
+            @if(detail.Copia is {} copy){<a class="secondary-action" asp-page="/Compras" asp-all-route-data="Model.Routes" asp-route-id="@copy.OrigemId">Consultar pedido usado como fonte</a><p class="purchase-summary-hint">Versão da fonte @copy.OrigemVersao</p>}
+        </section>}
+    </aside>
+</div>
+<section class="purchase-card purchase-detail-history" aria-labelledby="purchase-history-title">
+    <header class="purchase-card-heading"><h2 id="purchase-history-title">Histórico do pedido</h2></header>
+    <ol class="receipt-history-list">@foreach(var entry in detail.Historico){<li><div><strong>@entry.Evento · Versão @entry.Versao</strong><time datetime="@entry.InstanteUtc.ToString("O")">@entry.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC</time></div><p>Por @entry.Executor</p>@if(entry.Motivo is {} reason){<p class="operational-reason">@reason</p>}</li>}</ol>
+    @if(detail.Historico.Count==0){<p>Os registros anteriores permanecem preservados no histórico original do pedido.</p>}
+    <nav class="stock-pagination" aria-label="Páginas do histórico">@if(detail.HistoryPage>1){<a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route(history:detail.HistoryPage-1))" asp-fragment="purchase-history-title">Anterior</a>}<span>Página @detail.HistoryPage</span>@if(detail.HasMoreHistory){<a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route(history:detail.HistoryPage+1))" asp-fragment="purchase-history-title">Próxima</a>}</nav>
+</section>
+}

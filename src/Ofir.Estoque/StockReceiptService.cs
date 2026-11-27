@@ -10,7 +10,11 @@ public sealed record ReceiptItemInput(Guid ProdutoId,decimal Quantity,Guid? Depo
 public sealed record ReceiptInput(Guid OperationId,Guid DepositoId,Guid? FornecedorId,string? Documento,string Reason,IReadOnlyList<ReceiptItemInput> Items);
 public sealed record ReceiptRow(Guid Id,long Numero,string? Fornecedor,string? Documento,DateTime InstanteUtc,int Itens);
 public sealed record ReceiptLine(int Sequencia,Guid MovimentoId,string Produto,string Unidade,string Deposito,string Lote,string Endereco,decimal Quantity,decimal Estornada);
-public sealed record ReceiptDetail(ReceiptRow Receipt,string DepositoPadrao,string Reason,string Executor,IReadOnlyList<ReceiptLine> Items);
+public sealed record ReceiptActivity(Guid Id,string Kind,int? Item,Guid? MovementId,decimal? Quantity,string? Unit,string Actor,DateTime AtUtc);
+public sealed record ReceiptDetail(ReceiptRow Receipt,string DepositoPadrao,string Reason,string Executor,IReadOnlyList<ReceiptLine> Items)
+{
+    public StockPage<ReceiptActivity> Activity{get;init;}=new([],false,1);
+}
 
 public sealed class StockReceiptService(NpgsqlDataSource source,AccessService access,ApplicationTransaction transactions)
 {
@@ -68,11 +72,30 @@ public sealed class StockReceiptService(NpgsqlDataSource source,AccessService ac
         return transactions.ExecuteIdempotentAsync(actor,company,branch,"estoque.movimentar","estoque.recebimento",input.OperationId,hash,
             async(s,t)=>{resources=await ResolveAsync(s,company,branch,normalized,t);},async(s,id,token)=>{
                 RequireActive(resources!);
+                await CreateReceiptAsync(s,actor,company,branch,input,normalized,resources!,id,token);
+            },ct);
+    }
+    // O proprietário externo controla commit/rollback; nenhuma transação independente.
+    public async Task ReceiveInSessionAsync(DbSession s,ClaimsPrincipal actor,Guid company,Guid branch,ReceiptInput input,Guid id,IReadOnlyDictionary<Guid,Guid> expectedUnits,CancellationToken ct)
+    {
+        await AccessService.RequireInSessionAsync(s,actor,company,branch,"estoque.movimentar",ct);
+        var normalized=Normalize(input);var resources=await ResolveAsync(s,company,branch,normalized,ct);RequireActive(resources);
+        foreach(var line in resources.Items)if(!expectedUnits.TryGetValue(line.Item.ProdutoId,out var unit)||line.Position.UnidadeId!=unit)throw new CatalogValidationException("Unidade base do material alterada. Confira o pedido antes de receber.");
+        await CreateReceiptAsync(s,actor,company,branch,input,normalized,resources,id,ct);
+    }
+    public async Task ReviewInSessionAsync(DbSession s,ClaimsPrincipal actor,Guid company,Guid branch,ReceiptInput input,IReadOnlyDictionary<Guid,Guid> expectedUnits,CancellationToken ct)
+    {
+        await AccessService.RequireInSessionAsync(s,actor,company,branch,"estoque.movimentar",ct);
+        var normalized=Normalize(input);var resources=await ResolveAsync(s,company,branch,normalized,ct);RequireActive(resources);
+        foreach(var line in resources.Items)if(!expectedUnits.TryGetValue(line.Item.ProdutoId,out var unit)||line.Position.UnidadeId!=unit)throw new CatalogValidationException("Unidade base do material alterada. Confira o pedido antes de receber.");
+    }
+    private static async Task CreateReceiptAsync(DbSession s,ClaimsPrincipal actor,Guid company,Guid branch,ReceiptInput input,Normalized normalized,Resources resources,Guid id,CancellationToken token)
+    {
                 await s.Connection.ExecuteAsync(new CommandDefinition("""
                     INSERT INTO est.recebimentos(id,empresa_id,estabelecimento_id,deposito_padrao_id,fornecedor_id,documento_referencia,motivo,operacao_id,usuario_id)
                     VALUES(@Id,@Company,@Branch,@Depot,@Supplier,@Document,@Reason,@Key,@Actor)
                     """,new {Id=id,Company=company,Branch=branch,Depot=input.DepositoId,Supplier=input.FornecedorId,Document=normalized.Document,Reason=normalized.Reason,Key=input.OperationId,Actor=AccessService.ActorId(actor)},s.Transaction,cancellationToken:token));
-                foreach(var line in resources!.Items.OrderBy(x=>x.Position.DepositoId).ThenBy(x=>x.Position.ProdutoId).ThenBy(x=>x.Position.LoteId).ThenBy(x=>x.Position.EnderecoId).ThenBy(x=>x.Sequence)){
+                foreach(var line in resources.Items.OrderBy(x=>x.Position.DepositoId).ThenBy(x=>x.Position.ProdutoId).ThenBy(x=>x.Position.LoteId).ThenBy(x=>x.Position.EnderecoId).ThenBy(x=>x.Sequence)){
                     var p=line.Position;var movement=Guid.NewGuid();
                     var changed=await s.Connection.ExecuteAsync(new CommandDefinition("""
                         INSERT INTO est.saldos_estoque(empresa_id,estabelecimento_id,deposito_id,produto_id,lote_id,endereco_id,saldo_atual)
@@ -87,7 +110,6 @@ public sealed class StockReceiptService(NpgsqlDataSource source,AccessService ac
                     await s.Connection.ExecuteAsync(new CommandDefinition("INSERT INTO est.recebimento_itens(empresa_id,estabelecimento_id,recebimento_id,sequencia,movimento_id) VALUES(@Company,@Branch,@Receipt,@Sequence,@Movement)",new {Company=company,Branch=branch,Receipt=id,line.Sequence,Movement=movement},s.Transaction,cancellationToken:token));
                     if(input.FornecedorId.HasValue || normalized.Document is not null)await s.Connection.ExecuteAsync(new CommandDefinition("INSERT INTO est.entrada_origens(empresa_id,estabelecimento_id,movimento_id,fornecedor_id,documento_referencia) VALUES(@Company,@Branch,@Movement,@Supplier,@Document)",new {Company=company,Branch=branch,Movement=movement,Supplier=input.FornecedorId,Document=normalized.Document},s.Transaction,cancellationToken:token));
                 }
-            },ct);
     }
     private const string ReadHeader="""
         SELECT r.id,r.numero,p.codigo||' — '||p.nome AS Fornecedor,r.documento_referencia AS Documento,r.instante_utc AS InstanteUtc,
@@ -95,6 +117,8 @@ public sealed class StockReceiptService(NpgsqlDataSource source,AccessService ac
         FROM est.recebimentos r LEFT JOIN infra.parceiros p ON p.empresa_id=r.empresa_id AND p.id=r.fornecedor_id
         WHERE r.empresa_id=@Company AND r.estabelecimento_id=@Branch
         """;
+    public async Task<IReadOnlyList<ReceiptRow>> HeadersInSessionAsync(DbSession s,Guid company,Guid branch,Guid[] ids,CancellationToken ct)=>
+        (await s.Connection.QueryAsync<ReceiptRow>(new CommandDefinition(ReadHeader+" AND r.id=ANY(@Ids) ORDER BY r.numero",new{Company=company,Branch=branch,Ids=ids},s.Transaction,cancellationToken:ct))).AsList();
     public async Task<StockPage<ReceiptRow>> ListAsync(ClaimsPrincipal actor,Guid company,Guid branch,int page,CancellationToken ct)
     {
         await access.RequireAsync(actor,company,branch,"estoque.consultar",ct);if(page is <1 or >100000)throw new CatalogValidationException("Página inválida.");
@@ -102,9 +126,10 @@ public sealed class StockReceiptService(NpgsqlDataSource source,AccessService ac
         var rows=(await connection.QueryAsync<ReceiptRow>(new CommandDefinition(ReadHeader+" ORDER BY r.numero DESC OFFSET @Offset LIMIT 51",new {Company=company,Branch=branch,Offset=(page-1)*50},cancellationToken:ct))).AsList();
         return new(rows.Take(50).ToArray(),rows.Count>50,page);
     }
-    public async Task<ReceiptDetail?> DetailsAsync(ClaimsPrincipal actor,Guid company,Guid branch,Guid id,CancellationToken ct)
+    public async Task<ReceiptDetail?> DetailsAsync(ClaimsPrincipal actor,Guid company,Guid branch,Guid id,CancellationToken ct,int historyPage=1)
     {
         await access.RequireAsync(actor,company,branch,"estoque.consultar",ct);
+        if(historyPage is <1 or >100000)throw new CatalogValidationException("Página de histórico inválida.");
         await using var connection=await source.OpenConnectionAsync(ct);await using var tx=await connection.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead,ct);
         var args=new {Company=company,Branch=branch,Id=id};
         var header=await connection.QuerySingleOrDefaultAsync<ReceiptRow>(new CommandDefinition(ReadHeader+" AND r.id=@Id",args,tx,cancellationToken:ct));if(header is null)return null;
@@ -118,7 +143,21 @@ public sealed class StockReceiptService(NpgsqlDataSource source,AccessService ac
             JOIN est.enderecos e ON e.empresa_id=m.empresa_id AND e.id=m.endereco_id LEFT JOIN est.controles_estorno c ON c.empresa_id=m.empresa_id AND c.movimento_id=m.id
             WHERE i.empresa_id=@Company AND i.estabelecimento_id=@Branch AND i.recebimento_id=@Id ORDER BY i.sequencia
             """,args,tx,cancellationToken:ct))).AsList();
-        return new(header,info.Depot,info.Reason,info.Executor,lines);
+        var events=(await connection.QueryAsync<ReceiptActivity>(new CommandDefinition("""
+            SELECT * FROM (
+                SELECT r.id,'Confirmacao' AS Kind,CAST(NULL AS integer) AS Item,CAST(NULL AS uuid) AS MovementId,
+                    CAST(NULL AS numeric) AS Quantity,CAST(NULL AS text) AS Unit,u.nome AS Actor,r.instante_utc AS AtUtc
+                FROM est.recebimentos r JOIN infra.usuarios u ON u.id=r.usuario_id
+                WHERE r.empresa_id=@Company AND r.estabelecimento_id=@Branch AND r.id=@Id
+                UNION ALL
+                SELECT m.id,'Estorno',i.sequencia,m.id,m.quantidade,un.codigo,u.nome,m.instante_utc
+                FROM est.recebimento_itens i JOIN est.movimentos m ON m.empresa_id=i.empresa_id
+                    AND m.estabelecimento_id=i.estabelecimento_id AND m.movimento_origem_id=i.movimento_id
+                JOIN infra.usuarios u ON u.id=m.usuario_id JOIN est.unidades un ON un.empresa_id=m.empresa_id AND un.id=m.unidade_id
+                WHERE i.empresa_id=@Company AND i.estabelecimento_id=@Branch AND i.recebimento_id=@Id
+            ) events ORDER BY AtUtc DESC,id DESC OFFSET @Offset LIMIT 11
+            """,new{Company=company,Branch=branch,Id=id,Offset=(historyPage-1)*10},tx,cancellationToken:ct))).AsList();
+        return new(header,info.Depot,info.Reason,info.Executor,lines){Activity=new(events.Take(10).ToArray(),events.Count>10,historyPage)};
     }
     private sealed record ReceiptInfo(string Depot,string Reason,string Executor);
 }

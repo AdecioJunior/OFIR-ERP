@@ -129,6 +129,7 @@ internal static class ProductionChecks
         await ProductionConsumptionChecks.VerifyAsync(owner,production,catalog,stock,a,b,company,branch,phase1,station,product,raw1,lot1,outputLot,depot,address);
         await ProductionFlowChecks.VerifyAsync(owner,production,catalog,stock,a,b,company,branch,product,raw1,lot1,outputLot,depot,address);
         await PcpChecks.VerifyAsync(owner,source,production,catalog,stock,a,b,company,branch,product,raw1,lot1,outputLot,depot,address);
+        await PurchaseChecks.VerifyAsync(owner,source,a,b,company,branch,other,raw1,lot1,depot,address);
         await ResilienceChecks.VerifyAsync(owner,source,production,a,company,branch,failure,confirmed);
         await owner.ExecuteAsync("UPDATE infra.acessos SET permissoes=array_remove(permissoes,'producao.apontar') WHERE usuario_id=@User",new {User=admin});
         await Assert.ThrowsAsync<AccessDeniedException>(()=>production.ReportAsync(a,company,branch,failure,ct));

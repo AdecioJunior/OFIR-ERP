@@ -85,7 +85,11 @@
         }
       },
       "ofir.compras": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Ofir.Estoque": "[1.0.0, )",
+          "Ofir.Infrastructure": "[1.0.0, )"
+        }
       },
       "ofir.domain": {
         "type": "Project"

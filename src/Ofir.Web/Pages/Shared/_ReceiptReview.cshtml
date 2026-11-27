@@ -1,0 +1,13 @@
+@model Ofir.Web.Pages.RecebimentosModel
+<section class="purchase-card" aria-labelledby="receipt-review-title">
+    <header class="purchase-card-heading"><h2 id="receipt-review-title">Confira antes de registrar</h2></header>
+    <dl class="detail-grid"><div><dt>Fornecedor</dt><dd>@(Model.Suppliers.SingleOrDefault(p=>p.Id==Model.Input.FornecedorId)?.Label??"Entrada interna / não informado")</dd></div><div><dt>Documento de origem</dt><dd>@(Model.Input.Documento??"Não informado")</dd></div><div><dt>Depósito padrão</dt><dd>@Model.Options.Depots.SingleOrDefault(d=>d.Id==Model.Input.DepositoId)?.Label</dd></div></dl>
+    <p><strong>Motivo:</strong> @Model.Input.Reason</p>
+</section>
+<section class="purchase-card" aria-labelledby="receipt-review-items-title">
+    <header class="purchase-card-heading"><h2 id="receipt-review-items-title">Materiais conferidos</h2><span class="purchase-count">@Model.Input.Items.Count @(Model.Input.Items.Count==1?"linha":"linhas")</span></header>
+    <div class="table-wrap"><table class="receipt-review"><thead><tr><th>Item</th><th>Material</th><th class="stock-numeric">Quantidade</th><th>Unidade</th><th>Depósito</th><th>Lote</th><th>Endereço</th></tr></thead><tbody>
+    @for(var i=0;i<Model.Input.Items.Count;i++){var item=Model.Input.Items[i];var p=Model.Options.Products.SingleOrDefault(p=>p.Id==item.ProdutoId);<tr><td>@(i+1)</td><td>@p?.Label</td><td class="stock-numeric">@item.Quantity.ToString("0.######")</td><td>@p?.Unidade</td><td>@Model.Options.Depots.SingleOrDefault(d=>d.Id==(item.DepositoId??Model.Input.DepositoId))?.Label</td><td>@(Model.Options.Lots.SingleOrDefault(l=>l.Id==item.LoteId)?.Label??"Padrão automático")</td><td>@(Model.Options.Addresses.SingleOrDefault(a=>a.Id==item.EnderecoId)?.Label??"Padrão automático")</td></tr>}
+    </tbody></table></div>
+    <p class="hint">A referência do documento serve à conferência. Não emite documento fiscal nem gera obrigação financeira.</p>
+</section>

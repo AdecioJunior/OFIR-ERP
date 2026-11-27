@@ -1,4 +1,4 @@
-﻿using Dapper;
+using Dapper;
 using Microsoft.AspNetCore.Identity;
 using Npgsql;
 
@@ -50,6 +50,12 @@ public static class LocalBootstrap
             UPDATE infra.acessos SET permissoes=array_append(permissoes,'estoque.qualidade'),versao=versao+1
                 WHERE usuario_id=@User AND empresa_id=@Company AND estabelecimento_id=@Branch
                     AND NOT 'estoque.qualidade'=ANY(permissoes);
+            UPDATE infra.acessos SET permissoes=ARRAY(SELECT DISTINCT unnest(permissoes||ARRAY['compras.consultar','compras.gerir','compras.receber','compras.aprovar'])),versao=versao+1
+                WHERE usuario_id=@User AND empresa_id=@Company AND estabelecimento_id=@Branch
+                AND NOT ARRAY['compras.consultar','compras.gerir','compras.receber','compras.aprovar'] <@ permissoes;
+            UPDATE infra.acessos SET permissoes=ARRAY(SELECT DISTINCT unnest(permissoes||ARRAY['compras.requisicoes.consultar','compras.requisicoes.gerir'])),versao=versao+1
+                WHERE usuario_id=@User AND empresa_id=@Company AND estabelecimento_id=@Branch
+                AND NOT ARRAY['compras.requisicoes.consultar','compras.requisicoes.gerir'] <@ permissoes;
             UPDATE infra.acessos SET permissoes=ARRAY(SELECT DISTINCT unnest(permissoes||ARRAY['producao.consultar','producao.gerir','producao.apontar','producao.estornar'])),versao=versao+1
                 WHERE usuario_id=@User AND empresa_id=@Company AND estabelecimento_id=@Branch
                 AND NOT ARRAY['producao.consultar','producao.gerir','producao.apontar','producao.estornar'] <@ permissoes;

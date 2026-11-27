@@ -9,7 +9,7 @@
     "/api/v1/selections/{kind}": {
       "get": {
         "operationId": "pesquisarSelecao",
-        "description": "Consulta interna, 50 itens por página. Autorização pelo serviço proprietário e empresa/unidade; resposta sem cache e sem documento fiscal. Destinos exigem estoque.expedir na origem.",
+        "description": "Consulta interna, 50 itens por página. purchase-requisition aceita apenas scope=purchases e exige consultas comercial/de requisições; retorna requisições abertas da unidade. Autorização pelo serviço proprietário e empresa/unidade; resposta sem cache e sem documento fiscal. Destinos exigem estoque.expedir na origem. plan/pcp-plan exigem scope=production e retornam versões liberadas; pcp-plan exige parent com produto da demanda e filtra modelo 3 antes da paginação.",
         "security": [
           {
             "session": []
@@ -24,6 +24,7 @@
               "type": "string",
               "enum": [
                 "product",
+                "purchase-requisition",
                 "depot",
                 "lot",
                 "address",
@@ -33,6 +34,8 @@
                 "phase",
                 "station",
                 "person",
+                "plan",
+                "pcp-plan",
                 "target-branch",
                 "target-depot",
                 "target-address"
@@ -66,7 +69,9 @@
               "enum": [
                 "stock",
                 "catalog",
-                "production"
+                "production",
+                "purchases",
+                "requisitions"
               ]
             }
           },
@@ -345,7 +350,7 @@
           },
           {
             "required": true,
-            "description": "Família fechada do comando; permissões e recursos são verificados no módulo proprietário.",
+            "description": "Família fechada do comando; permissões e recursos são verificados no módulo proprietário. Cotações: compras.cotacao.criar/proposta.salvar/cancelar/escolher exigem compras.consultar, compras.gerir e compras.requisicoes.consultar; resource é a cotação e related é a requisição, opcionais. Escolher aponta ao pedido, demais à cotação. Compras: compras.pedido.enviar/copiar exigem compras.consultar/gerir; compras.pedido.aprovar/reprovar exigem compras.consultar e compras.aprovar; resource é o pedido original, e copiar retorna o novo pedido. compras.pedido.salvar/cancelar exigem compras.gerir; compras.receber exige compras.receber e estoque.movimentar, com resource do pedido; resultado aponta ao recebimento. Requisições: compras.requisicao.salvar/cancelar exigem compras.requisicoes.consultar/gerir; compras.requisicao.converter exige consulta da requisição e compras.consultar/gerir. resource opcional é a requisição; resultado de converter aponta ao pedido. PCP: producao.demanda.liberar exige producao.gerir e resource com UUID da demanda; resultado aponta à OP vinculada.",
             "name": "kind",
             "in": "query",
             "schema": {

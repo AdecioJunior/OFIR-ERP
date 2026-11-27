@@ -1,0 +1,15 @@
+@model Ofir.Web.Pages.ComprasModel
+@if(Model.Uncertain){<section class="operation-pending" data-operation-uncertain><h2>Confirmação pendente</h2><p>Confira o resultado antes de reenviar. Preserve os mesmos dados e a mesma chave.</p></section>}
+<form method="post" asp-page="/Compras" asp-all-route-data="@(Model.Route(Model.Acao))" class="purchase-editor">
+<input asp-for="Input.OperationId" type="hidden"/><input asp-for="Input.Version" type="hidden"/>
+@if(Model.Uncertain){<input asp-for="Input.Reason" type="hidden"/><button name="command" value="@Model.Acao">Reenviar os mesmos dados e chave</button>}
+else if(Model.Detail is {} detail){
+<div class="purchase-workspace"><div class="purchase-main"><section class="purchase-card"><header class="purchase-card-heading"><h2>Pedido @detail.Pedido.Numero.ToString("000000") · @detail.Pedido.Referencia</h2><span class="purchase-count">@detail.Pedido.EstadoAprovacao</span></header><p>@detail.Pedido.Fornecedor</p><p>Previsão: @detail.Pedido.Prevista.ToString("dd/MM/yyyy")</p>
+@if(Model.Acao=="Copiar"){<p>A cópia cria um novo rascunho editável com os dados comerciais da fonte. Confira preços, prazo e cadastros antes de enviar o novo pedido para aprovação.</p>}
+else if(Model.Acao=="Enviar"){<p>Confira o documento antes de enviá-lo para aprovação. Alterar o pedido durante a análise o devolverá a rascunho.</p>}
+else if(Model.Acao=="Aprovar"){<p>A confirmação registra sua aprovação deste conteúdo. O pedido aprovado fica imutável; correções posteriores exigem cancelamento e um novo pedido.</p>}
+else{<label asp-for="Input.Reason">Motivo da reprovação</label><textarea asp-for="Input.Reason" maxlength="300" required></textarea>}
+</section><section class="purchase-card"><h2>Itens e valores do pedido</h2><div class="table-wrap"><table><thead><tr><th>Material</th><th>Quantidade / unidade</th><th>Preço (R$)</th><th>Subtotal (R$)</th></tr></thead><tbody>@foreach(var line in detail.Itens){<tr><td>@line.Produto</td><td>@line.Quantidade.ToString("0.######") @line.Unidade</td><td>@line.PrecoUnitario.ToString("0.######")</td><td>@line.Total.ToString("N2")</td></tr>}</tbody></table></div></section></div>
+<aside class="purchase-summary purchase-card"><h2>@(Model.Acao=="Copiar"?"Resumo da cópia":"Resumo da decisão")</h2><div class="purchase-total-block"><span>Total comercial</span><output>R$ @detail.Total.ToString("N2")</output><span>Sem frete e tributos</span></div><div class="purchase-summary-actions"><button name="command" value="@Model.Acao">@(Model.Acao switch{"Copiar"=>"Criar cópia em rascunho","Enviar"=>"Enviar para aprovação","Aprovar"=>"Confirmar aprovação",_=>"Confirmar reprovação"})</button><a class="secondary-action" asp-page="/Compras" asp-all-route-data="@(Model.Route())">Cancelar e voltar ao pedido</a></div><p class="purchase-save-hint">@(Model.Acao=="Copiar"?"O novo pedido terá identificação e aprovação próprias. A fonte e seus recebimentos são preservados.":"Esta confirmação não movimenta estoque.")</p></aside></div>
+}
+</form>

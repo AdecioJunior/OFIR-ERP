@@ -1,0 +1,59 @@
+@model Ofir.Web.Pages.CotacoesModel
+@if(Model.Detail is {} q){
+<div class="purchase-workspace purchase-detail quotation-detail">
+    <div class="purchase-main">
+        <section class="purchase-card" aria-labelledby="quotation-document-title">
+            <header class="purchase-card-heading"><h2 id="quotation-document-title">Cotação @q.Cotacao.Numero.ToString("000000") · @q.Cotacao.Referencia</h2><span class="purchase-count">@q.Cotacao.Situacao</span></header>
+            <dl class="purchase-document-fields"><div><dt>Requisição de origem</dt><dd>@q.Cotacao.RequisicaoReferencia · Versão cotada @q.Cotacao.RequisicaoVersao</dd></div><div><dt>Versão da cotação</dt><dd>@q.Cotacao.Versao</dd></div></dl>
+            @if(!q.Cotacao.Disponivel&&!q.Cotacao.Cancelada&&!q.Cotacao.PedidoId.HasValue){<p class="quotation-state-note" role="status">A requisição foi alterada ou encerrada. As propostas foram preservadas; cancele esta cotação para preparar outra da versão atual, se necessário.</p>}
+            @if(q.Cotacao.PedidoId.HasValue){<p class="purchase-summary-hint">A escolha e suas condições originais foram preservadas. Alterações e recebimentos posteriores são acompanhados no pedido.</p>}
+        </section>
+        @if(q.Propostas.Count==0){
+            <section class="purchase-card" aria-labelledby="quotation-materials-title">
+                <header class="purchase-card-heading"><h2 id="quotation-materials-title">Materiais da cotação</h2><span class="purchase-count">@q.Itens.Count @(q.Itens.Count==1?"item":"itens")</span></header>
+                <p class="purchase-section-hint">Nenhuma proposta registrada. Os materiais da requisição estão preservados nesta cotação.</p>
+                <div class="table-wrap"><table class="purchase-detail-table requisition-detail-table"><thead><tr><th>Material</th><th>Quantidade / unidade</th></tr></thead><tbody>@foreach(var line in q.Itens){<tr><td class="purchase-detail-material"><strong>@line.Produto</strong></td><td data-label="Quantidade / unidade">@line.Quantidade.ToString("0.######") @line.Unidade</td></tr>}</tbody></table></div>
+            </section>
+        }else{
+            <section aria-labelledby="quotation-comparison-title">
+                <header class="quotation-comparison-heading"><h2 id="quotation-comparison-title">Propostas dos fornecedores</h2><p>Compare o total comercial, a entrega e as condições. A escolha é manual e exige motivo.</p></header>
+                <div class="quotation-comparison">@foreach(var p in q.Propostas.OrderBy(x=>q.Total(x.Id)).ThenBy(x=>x.Fornecedor)){
+                    <section class="purchase-card quotation-proposal" data-quotation-proposal>
+                        <header class="purchase-card-heading"><h2>@p.Fornecedor</h2>@if(q.Cotacao.PropostaEscolhidaId==p.Id){<strong class="purchase-count">Proposta escolhida</strong>}</header>
+                        <div class="quotation-offer-layout"><div class="quotation-offer-content">
+                            <div class="quotation-proposal-total">R$ @q.Total(p.Id).ToString("N2")</div>
+                            <dl class="quotation-offer-fields"><div><dt>Entrega prevista</dt><dd>@p.Prevista.ToString("dd/MM/yyyy")</dd></div><div><dt>Validade</dt><dd>@(p.Validade?.ToString("dd/MM/yyyy")??"Não informada")</dd></div><div><dt>Revisão</dt><dd>@p.Versao</dd></div><div><dt>Referência</dt><dd>@(p.Referencia??"Não informada")</dd></div></dl>
+                            @if(p.Vencida){<p class="quotation-state-note" role="status">Proposta vencida. Revise a validade antes de escolher.</p>}
+                            @if(!p.FornecedorAtivo){<p class="quotation-state-note">Fornecedor inativo. Regularize o cadastro antes de escolher.</p>}
+                            <p class="operational-reason">@(p.Condicoes??"Condições não informadas.")</p>
+                        </div>
+                        @if(q.Cotacao.Disponivel&&Model.Scope?.CanManagePurchases==true){<nav class="quotation-offer-actions" aria-label="Ações da proposta de @p.Fornecedor">@if(!p.Vencida&&p.FornecedorAtivo){<a class="primary-action" asp-page="/Cotacoes" asp-all-route-data="@(Model.Route("Escolher",proposal:p.Id))">Escolher proposta</a>}<a class="secondary-action" asp-page="/Cotacoes" asp-all-route-data="@(Model.Route("Proposta",proposal:p.Id))">Revisar proposta</a></nav>}
+                        </div>
+                        <details><summary class="disclosure-action">Ver preços por item</summary><div class="table-wrap"><table><thead><tr><th>Material</th><th>Quantidade / unidade</th><th>Preço (R$)</th><th>Subtotal (R$)</th></tr></thead><tbody>@foreach(var line in q.Itens){var price=q.Precos.Single(x=>x.PropostaId==p.Id&&x.ItemId==line.Id).PrecoUnitario;<tr><td>@line.Produto</td><td>@line.Quantidade.ToString("0.######") @line.Unidade</td><td>@price.ToString("0.######")</td><td>@Ofir.Compras.PurchaseRules.Total(line.Quantidade,price).ToString("N2")</td></tr>}</tbody></table></div></details>
+                    </section>
+                }</div>
+            </section>
+        }
+    </div>
+    <aside class="purchase-summary purchase-card quotation-detail-summary" aria-labelledby="quotation-detail-summary-title">
+        <header class="purchase-card-heading"><h2 id="quotation-detail-summary-title">Resumo da cotação</h2></header>
+        <dl class="purchase-summary-lines"><div><dt>Situação</dt><dd>@q.Cotacao.Situacao</dd></div><div><dt>Materiais cotados</dt><dd>@q.Itens.Count</dd></div><div><dt>Propostas registradas</dt><dd>@q.Propostas.Count</dd></div></dl>
+        <div class="purchase-summary-actions">
+            @if(Model.Scope?.CanManagePurchases==true){
+                @if(q.Cotacao.Disponivel&&q.Propostas.Count<20){<a class="primary-action" asp-page="/Cotacoes" asp-all-route-data="@(Model.Route("Proposta"))">+ Registrar proposta</a>}
+                @if(!q.Cotacao.Cancelada&&!q.Cotacao.PedidoId.HasValue){<a class="secondary-action purchase-cancel-action" asp-page="/Cotacoes" asp-all-route-data="@(Model.Route("Cancelar"))">Cancelar cotação</a>}
+            }
+            @if(q.Cotacao.PedidoId is {} order){<a class="primary-action" asp-page="/Compras" asp-all-route-data="Model.Routes" asp-route-id="@order">Abrir pedido da proposta escolhida</a>}
+            <a class="secondary-action" asp-page="/Requisicoes" asp-all-route-data="Model.Routes" asp-route-id="@q.Cotacao.RequisicaoId">Requisição @q.Cotacao.RequisicaoReferencia</a>
+            <a class="secondary-action" asp-page="/Cotacoes" asp-all-route-data="Model.ListRoute">Voltar às cotações</a>
+        </div>
+        <p class="purchase-save-hint">Os valores são comerciais, sem frete e tributos. Registrar propostas não movimenta estoque.</p>
+    </aside>
+</div>
+<section class="purchase-card purchase-detail-history" aria-labelledby="quotation-history-title">
+    <header class="purchase-card-heading"><h2 id="quotation-history-title">Histórico da cotação</h2></header>
+    <ol class="receipt-history-list">@foreach(var entry in q.Historico){<li><div><strong>@entry.Evento · Versão @entry.Versao</strong><time datetime="@entry.InstanteUtc.ToString("O")">@entry.InstanteUtc.ToString("dd/MM/yyyy HH:mm:ss") UTC</time></div><p>Por @entry.Executor</p>@if(entry.Motivo is {} reason){<p class="operational-reason">@reason</p>}@if(Model.Revision(entry) is {} revision){<details><summary class="disclosure-action">Conferir proposta desta revisão</summary><p>@q.Propostas.Single(x=>x.Id==revision.Id).Fornecedor · @(revision.Referencia??"Sem referência")</p><p>Entrega: @revision.Prevista.ToString("dd/MM/yyyy") · Validade: @(revision.Validade?.ToString("dd/MM/yyyy")??"Não informada")</p><p class="operational-reason">@revision.Condicoes</p><div class="table-wrap"><table><thead><tr><th>Material</th><th>Quantidade / unidade</th><th>Preço (R$)</th></tr></thead><tbody>@foreach(var line in q.Itens){<tr><td>@line.Produto</td><td>@line.Quantidade.ToString("0.######") @line.Unidade</td><td>@revision.Precos.Single(x=>x.ItemId==line.Id).PrecoUnitario.ToString("0.######")</td></tr>}</tbody></table></div></details>}</li>}</ol>
+    @if(q.Historico.Count==0){<p class="purchase-empty-note">Nenhum evento nesta página.</p>}
+    <nav class="stock-pagination" aria-label="Páginas do histórico">@if(q.HistoryPage>1){<a class="secondary-action" asp-page="/Cotacoes" asp-all-route-data="@(Model.Route(history:q.HistoryPage-1))" asp-fragment="quotation-history-title">Anterior</a>}<span>Página @q.HistoryPage</span>@if(q.HasMoreHistory){<a class="secondary-action" asp-page="/Cotacoes" asp-all-route-data="@(Model.Route(history:q.HistoryPage+1))" asp-fragment="quotation-history-title">Próxima</a>}</nav>
+</section>
+}
