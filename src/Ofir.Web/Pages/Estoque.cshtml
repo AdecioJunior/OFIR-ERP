@@ -3,6 +3,9 @@
 @using Ofir.Web.Models
 @model Ofir.Web.Pages.EstoqueModel
 @{Layout="/Pages/Shared/_CatalogLayout.cshtml";ViewData["Title"]=Model.Nova?"Nova movimentação":"Estoque";}
+@if(!Model.Nova && !Model.Uncertain && Model.Scope is {CanConsultProduction:true,CanManageProduction:true,CanConsultStock:true}){
+<partial name="_MaterialAssistant" />
+}
 @if(Model.ReturnUrl is not null){<aside class="context-return"><strong>Operação de apoio à ordem de produção</strong><p>A OP permanece preenchida na aba de origem.</p><a href="@Model.ReturnUrl" data-return-to-op>Voltar à OP</a></aside><script src="/js/support-work.js" asp-append-version="true"></script>}
 <div class="page-heading-row"><div class="page-intro"><span class="eyebrow">Estoque</span><h1>@(Model.Nova?"Nova movimentação":"Saldos e movimentações")</h1>
 @if(!Model.Nova){<p>Consulte as posições de estoque e acompanhe o histórico de entradas e saídas.</p>}

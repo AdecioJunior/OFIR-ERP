@@ -5,11 +5,13 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Npgsql;
 using Ofir.Estoque;
 using Ofir.Infrastructure;
+using Ofir.Web.Assistant;
+using Ofir.Web.Operations;
 
 namespace Ofir.Web.Pages;
 
 [Authorize]
-public sealed class EstoqueModel(StockMovementService stock,AccessService access,PartnerService partners) : PageModel
+public sealed class EstoqueModel(StockMovementService stock,AccessService access,PartnerService partners,MaterialAssistantService assistant) : PageModel
 {
     [BindProperty(SupportsGet=true)] public Guid EmpresaId { get; set; }
     [BindProperty(SupportsGet=true)] public Guid EstabelecimentoId { get; set; }
@@ -28,6 +30,30 @@ public sealed class EstoqueModel(StockMovementService stock,AccessService access
     public StockPage<StockPositionRow> Positions { get; private set; }=new([],false,1);
     public StockPage<StockMovementRow> Movements { get; private set; }=new([],false,1);
     public bool Uncertain { get; private set; }
+
+    public async Task<IActionResult> OnPostAssistantAsync([FromBody] MaterialChatRequest? request,CancellationToken ct)
+    {
+        Response.Headers.CacheControl="no-store, private";
+        await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.consultar",ct);
+        await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"producao.consultar",ct);
+        await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"producao.gerir",ct);
+        // O formulário de movimentação da mesma página não participa desta consulta JSON.
+        if(request is null)return HttpProblems.InvalidInput(HttpContext,"Confira a mensagem enviada ao assistente.");
+        try
+        {
+            var result=await assistant.ChatAsync(new(User,EmpresaId,EstabelecimentoId),request,ct);
+            static string Number(decimal value)=>value.ToString("0.######",System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+            var report=result.Relatorio;
+            return new JsonResult(new {result.Resposta,result.Fichas,result.Consultas,Relatorio=report is null?null:new {
+                report.Ficha,Quantidade=Number(report.Conferencia.Quantidade),QuantidadeValor=report.Conferencia.Quantidade.ToString("0.######",System.Globalization.CultureInfo.InvariantCulture),report.Conferencia.ConsultadaUtc,report.Conferencia.Suficiente,
+                Materiais=report.Conferencia.Materials.Select(m=>new {m.Produto,m.Unidade,PorUnidade=Number(m.PorUnidade),Necessario=Number(m.Necessario),
+                    Fisico=Number(m.Saldo.Fisico),Reservado=Number(m.Saldo.Reservado),Bloqueado=Number(m.Saldo.Bloqueado),NaoUtilizavel=Number(m.Saldo.NaoUtilizavel),Disponivel=Number(m.Saldo.Disponivel),Falta=Number(m.Falta),Insuficiente=m.Falta>0})
+            }});
+        }
+        catch(AssistantBusyException){return new JsonResult(HttpProblems.Create(HttpContext,429,"ASSISTANT_BUSY","O assistente está atendendo outra consulta. Aguarde e tente novamente.")){StatusCode=429};}
+        catch(Exception e) when(e is AssistantUnavailableException || e is OperationCanceledException && !ct.IsCancellationRequested)
+        {return new JsonResult(HttpProblems.Create(HttpContext,503,"ASSISTANT_UNAVAILABLE","Não foi possível obter a resposta do Ollama local. Confira se ele está aberto e se o modelo llama3.2 está instalado; depois tente novamente.")){StatusCode=503};}
+    }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {

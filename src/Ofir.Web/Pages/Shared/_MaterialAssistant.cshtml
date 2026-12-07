@@ -1,0 +1,42 @@
+@model Ofir.Web.Pages.EstoqueModel
+<link rel="stylesheet" href="/material-assistant.css" asp-append-version="true" />
+<button type="button" class="material-assistant-launch" data-assistant-open aria-label="Abrir assistente de materiais" aria-haspopup="dialog" aria-controls="material-assistant" aria-expanded="false">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/><path d="M8 8h8M8 12h5"/></svg>
+    <span class="material-assistant-launch-label" aria-hidden="true">Assistente de materiais</span>
+</button>
+<dialog id="material-assistant" class="material-assistant" aria-labelledby="material-assistant-title"
+    data-endpoint="@Url.Page("/Estoque","Assistant",new {empresaId=Model.EmpresaId,estabelecimentoId=Model.EstabelecimentoId})">
+    <header class="assistant-header">
+        <span class="assistant-avatar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2Zm7 14 1 2.5 2.5 1L20 20.5 19 23l-1-2.5-2.5-1 2.5-1L19 16Z"/></svg></span>
+        <div class="assistant-heading"><h2 id="material-assistant-title" tabindex="-1">Assistente de materiais</h2><p>@Model.Scope!.Estabelecimento · Saldos totais da unidade</p></div>
+        <button type="button" class="assistant-close" data-assistant-close aria-label="Fechar assistente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div class="assistant-body" data-assistant-body>
+        <div class="assistant-welcome" data-assistant-welcome><span class="assistant-welcome-eyebrow">Planeje com os dados do OFIR</span><h3>O que você precisa produzir?</h3><p>Informe o produto e a quantidade. Eu confiro a ficha técnica e o que está disponível na sua unidade.</p><div class="assistant-example">“Preciso produzir 2 mil unidades do produto PRD-001.”</div></div>
+        <div class="assistant-transcript" data-assistant-messages aria-label="Conversa com o assistente"></div>
+        <div data-assistant-choices class="assistant-choices"></div>
+        <section data-assistant-report hidden aria-label="Conferência calculada pelo OFIR"></section>
+        <div class="assistant-result-actions">
+        @if(Model.Scope is {CanConsultRequisitions:true,CanManageRequisitions:true}){
+            <form method="post" action="@Url.Page("/Requisicoes","FromAssistant",new {empresaId=Model.EmpresaId,estabelecimentoId=Model.EstabelecimentoId,acao="Nova"})" data-assistant-requisition hidden>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="roteiroId" value=""/><input type="hidden" name="quantidade" value=""/>
+                <button type="submit" class="assistant-purchase"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 12h10l3-8H6M9 20h.01M18 20h.01M12 2v6M9 5h6"/></svg>Preparar requisição de compra</button>
+            </form>
+        }
+            <button type="button" class="assistant-reset" data-assistant-reset hidden>Nova conversa</button>
+        </div>
+        <div data-assistant-trace class="assistant-trace" hidden></div>
+    </div>
+    <footer class="assistant-composer">
+        <div class="assistant-status-row"><p data-assistant-status role="status" aria-live="polite"></p><button type="button" class="assistant-cancel" data-assistant-cancel hidden>Interromper</button></div>
+        <form data-assistant-form>
+            @Html.AntiForgeryToken()
+            <label for="assistant-message" class="assistant-sr-only">Sua mensagem</label>
+            <textarea id="assistant-message" name="mensagem" maxlength="1500" rows="2" required placeholder="Digite o produto e a quantidade…"></textarea>
+            <button type="submit" class="assistant-send" aria-label="Enviar mensagem"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+        </form>
+        <p class="assistant-disclaimer">Consulta do momento · sem reserva ou movimentação de estoque.</p>
+    </footer>
+</dialog>
+<script src="/js/material-assistant.js" asp-append-version="true"></script>

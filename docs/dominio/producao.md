@@ -1,5 +1,18 @@
 # Produção — Fases, Roteiros e Postos
 
+## Assistente de materiais com Ollama — 07/12/2026
+
+Experiência autorizada pelo usuário: em Estoque → Saldos e movimentações, **Assistente de materiais** abre conversa em painel lateral. A pessoa informa produto e quantidade, por exemplo “Preciso produzir 100 unidades do produto ABC”. Usa o Ollama local (`llama3.2`) com MEAI; nomes, descrições e parâmetros de duas funções fechadas são oferecidos ao modelo. SQL e regras permanecem nos módulos.
+
+* `PesquisarFichasTecnicas`: pesquisa código/nome entre roteiros liberados da unidade, até dez opções, indicando quando refinar. Várias versões/produtos exigem escolha explícita pelos botões; não selecionar a versão mais recente por inferência.
+* `ConferirMateriais`: aceita somente ID pesquisado na conversa, escolhido explicitamente quando ambíguo. Reutiliza `ProductionOrderService.ReviewMaterialsAsync`: composição direta, soma por material entre etapas, multiplicação decimal e disponibilidade de Estoque em toda a unidade. Unidades base preservadas; sem conversão automática, explosão multinível ou fabricação dos componentes.
+
+O modelo deve perguntar pelo produto/quantidade ausentes. O servidor extrai a quantidade numérica da mensagem, preserva decimais e rejeita argumento diferente do solicitado; informar em algarismos. Aceita escalas explícitas (2 mil = 2000, 2,5 mil = 2500), agrupamento brasileiro (2.000 = 2000) e decimais. Expressões compostas/ambíguas ou escalas não suportadas pedem esclarecimento e invalidam a quantidade anterior. A quantidade normalizada é informada ao modelo e argumentos diferentes são recusados. Seleção de versão por botão não é declaração de quantidade. Se o modelo parar após a pesquisa, a aplicação conclui a conferência somente com ficha única/escolhida e quantidade conhecida. O resumo numérico e a tabela são formatados diretamente do resultado do domínio, sem aceitar números/unidades do texto livre do modelo. Sem conferência, não reutiliza texto que afirma saldo. Tabela mostra ficha/versão, quantidade, instante UTC, necessário/disponível/falta e detalhes físico/reservado/bloqueado/livre sem condição de uso. Reservas, bloqueios, cadastros inativos, validade e qualidade seguem o contrato existente. Se o modelo falhar depois de uma conferência concluída, o resultado permanece disponível.
+
+Consulta pontual, sem criar/reservar OP, movimentar estoque, gerar compras, planejar capacidade/prazos ou retomar PCP. Saldo pode mudar; comandos operacionais mantêm validação transacional. Exige `estoque.consultar`, `producao.consultar` e `producao.gerir` na unidade, revalidadas nas consultas e antes da resposta. Não concede permissões.
+
+Conversa fica em memória do processo, separada por conta, versão da sessão, empresa, unidade e ID de conversa: até seis pares de mensagens, expiração por inatividade de vinte minutos e absoluta de uma hora, cem conversas e uma geração local por vez. Nova conversa inicia contexto vazio; reinício elimina contextos. Prompts/respostas não persistem em banco, arquivo ou navegador. Esses limites técnicos não definem política legal de retenção. [Operação](../operacao/ambiente-local.md#assistente-de-materiais-com-ollama--07122026). Aceite funcional depende do usuário.
+
 ## Operação atual — decisão de 23/11/2026
 
 Produção é comandada por OP criada diretamente: selecionar roteiro liberado, informar referência, quantidade e destino, conferir materiais/liberar e acompanhar as fases. A escolha do que produzir é manual neste momento. Carteira, calendários, tempos e simulação do PCP não são pré-requisitos desse fluxo. Empenho de materiais, consumo, perdas, qualidade, sequência e estornos continuam nas regras abaixo.
@@ -129,3 +142,7 @@ Migration 015 preserva versões e ordens anteriores no modelo 1 (consumo proporc
 Iniciar e apontar fase admitem observações opcionais, com até 300 caracteres. Uma fase sem insumos exibe apenas os campos de andamento/observações, sem seção ou instruções de consumo e sem confirmação de liberação de empenhos. Com insumos, divergência entre consumo real e previsto da parcela exige explicação nas observações, também validada pelo servidor. Motivos de estorno e de empenho/liberação gerencial continuam obrigatórios. Usuário/instante e vínculos operacionais preservam a rastreabilidade mesmo sem observação.
 
 Migration 016 permite observação vazia em apontamentos e início de fase, preservando textos históricos. Campos físicos legados `motivo` são mantidos para compatibilidade; vazio significa nenhuma observação informada. Movimentos/eventos de estoque exigem descrição operacional e recebem descrição automática de apontamento quando não há observação, sem inventar texto atribuído ao operador. Assinaturas idempotentes anteriores permanecem válidas para os mesmos textos normalizados.
+
+## Preparação manual de compra a partir da conferência — 07/12/2026
+
+O usuário forneceu referência visual com ação de compra. O painel oferece preparar uma requisição com as faltas para revisão, sem ferramenta de escrita para o modelo. A nova ação reconsulta o roteiro liberado e a disponibilidade atual, exige permissões próprias de requisição e abre o formulário existente sem persistir. Somente Salvar requisição registra a necessidade; não cria pedido, OP ou reserva. [Contrato de Compras](compras.md#preparação-pelo-assistente-de-materiais--07122026).

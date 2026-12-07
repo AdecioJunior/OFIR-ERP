@@ -1,0 +1,83 @@
+.erp-content button.material-assistant-launch{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:90;display:grid;place-items:center;box-sizing:border-box;width:60px;min-width:60px;max-width:60px;height:60px;min-height:60px;max-height:60px;aspect-ratio:1;margin:0;padding:0;border:1px solid #8e7135;border-radius:50%;background:#796024;color:#fff;font:inherit;box-shadow:0 5px 18px #2b241833;cursor:pointer;transition:background .15s ease,box-shadow .15s ease,transform .15s ease}
+.erp-content button.material-assistant-launch:hover{background:#5c4719;box-shadow:0 7px 22px #2b241847;transform:translateY(-2px)}
+.material-assistant-launch svg{display:block;pointer-events:none}
+.material-assistant-launch-label{position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);padding:9px 12px;border-radius:8px;background:#242930;color:#fff;font-size:13px;font-weight:500;line-height:1.3;white-space:nowrap;box-shadow:0 3px 12px #0002;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease,visibility .15s ease}
+.material-assistant-launch:hover .material-assistant-launch-label,.material-assistant-launch:focus-visible .material-assistant-launch-label{opacity:1;visibility:visible}
+#material-assistant{position:fixed;inset:0 0 0 auto;box-sizing:border-box;width:min(480px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-left:1px solid #dde5e8;background:#fff;color:#142b3b;box-shadow:-8px 0 30px #1126331c;z-index:100;overflow:hidden;font-size:13px;line-height:1.5}
+#material-assistant[open]{display:flex;flex-direction:column}
+#material-assistant::backdrop{background:#122b3b55}
+#material-assistant *,#material-assistant *::before,#material-assistant *::after{box-sizing:border-box}
+#material-assistant button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:48px;margin:0;padding:10px 14px;border:1px solid transparent;border-radius:7px;font:inherit;font-weight:600;line-height:1.3;cursor:pointer;white-space:normal}
+#material-assistant button:disabled{opacity:.55;cursor:wait}
+#material-assistant button svg{flex-shrink:0}
+#material-assistant p{margin:0;line-height:1.5}
+#material-assistant .assistant-header{display:flex;align-items:center;gap:12px;flex-shrink:0;padding:16px 14px 16px 20px;border-bottom:1px solid #dde5e8;background:#fff}
+#material-assistant .assistant-avatar{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#94f5cd;color:#075c49}
+#material-assistant .assistant-heading{flex:1;min-width:0}
+#material-assistant h2{margin:0;font-size:15px;line-height:1.35;letter-spacing:-.2px;font-weight:700}
+#material-assistant .assistant-heading p{margin-top:2px;font-size:11px;color:#647b87}
+#material-assistant button.assistant-close{flex:0 0 48px;width:48px;height:48px;padding:0;background:transparent;color:#244656;border-radius:50%}
+#material-assistant button.assistant-close:hover{background:#f0f5f5}
+#material-assistant .assistant-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px;scrollbar-width:thin;scrollbar-color:#cbd5d8 transparent}
+#material-assistant .assistant-welcome{padding:24px 2px 8px}
+#material-assistant .assistant-welcome-eyebrow{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#08745c}
+#material-assistant .assistant-welcome h3{margin:10px 0 8px;font-size:23px;line-height:1.25;letter-spacing:-.6px}
+#material-assistant .assistant-welcome p{color:#617582;font-size:13px}
+#material-assistant .assistant-example{margin-top:20px;padding:14px;border:1px solid #dce8e3;border-radius:10px;background:#f3faf7;color:#285f50;font-size:12px;line-height:1.55}
+#material-assistant .assistant-transcript{display:grid;gap:16px}
+#material-assistant .assistant-message{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+#material-assistant .assistant-message.assistant-user{justify-self:end;max-width:90%;padding:12px 14px;border:1px solid #dce5ef;border-radius:12px 12px 3px 12px;background:#eef4ff;color:#173959;font-size:12px}
+#material-assistant .assistant-message.assistant-agent{padding:0 0 2px;font-size:13px}
+#material-assistant .assistant-message strong{font-weight:700}
+#material-assistant .assistant-choices{display:grid;gap:8px;margin-top:12px}
+#material-assistant .assistant-choices:empty{display:none}
+#material-assistant .assistant-choices button{justify-content:flex-start;width:100%;text-align:left;border-color:#cdded7;background:#f6fbf8;color:#185b48;font-size:12px}
+#material-assistant [data-assistant-report]{margin-top:14px;padding:14px;border:1px solid #d5dfe1;border-radius:9px;background:#f6f9fc}
+#material-assistant .assistant-report-title{margin:0 0 7px;font-size:10px;line-height:1.5;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:#355b73}
+#material-assistant .assistant-product{font-size:12px;line-height:1.5;font-weight:600}
+#material-assistant .assistant-result-badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:10px 0;font-size:10px;font-weight:600;line-height:1.4;padding:5px 9px;border-radius:20px}
+#material-assistant .assistant-result-badge.is-short{background:#ffdddd;color:#a12727}
+#material-assistant .assistant-result-badge.is-ready{background:#cbf7e6;color:#096348}
+#material-assistant .assistant-result-badge svg{flex:0 0 13px}
+#material-assistant .assistant-table-wrap{overflow-x:auto;border:1px solid #dfe6ea;border-radius:6px;background:#fff}
+#material-assistant table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:11px}
+#material-assistant th,#material-assistant td{padding:10px 7px;vertical-align:middle;text-align:right;border:0;border-bottom:1px solid #e1e8ed;font-variant-numeric:tabular-nums;white-space:nowrap}
+#material-assistant th{background:#f4f7fb;font-size:10px;color:#38566c;font-weight:700}
+#material-assistant th:first-child,#material-assistant td:first-child{width:39%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#material-assistant th:last-child,#material-assistant td:last-child{width:28%}
+#material-assistant tbody tr:last-child td{border-bottom:0}
+#material-assistant .assistant-unit{display:block;margin-top:3px;font-size:9px;line-height:1.3;color:#718392}
+#material-assistant .assistant-quantity-badge{display:inline-flex;justify-content:center;align-items:center;gap:3px;flex-wrap:wrap;max-width:100%;padding:3px 7px;border-radius:16px;font-size:10px;font-weight:600;line-height:1.4;white-space:normal}
+#material-assistant .assistant-quantity-badge.is-short{background:#ffdddd;color:#a12727}
+#material-assistant .assistant-quantity-badge.is-ready{background:#9cf2d0;color:#064c37}
+#material-assistant .assistant-quantity-badge span{white-space:nowrap}
+#material-assistant .assistant-result-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+#material-assistant .assistant-result-actions:empty{display:none}
+#material-assistant .assistant-result-actions form{margin:0;min-width:0;flex:1}
+#material-assistant button.assistant-purchase{width:100%;background:#08745c;color:#fff;font-size:11px}
+#material-assistant button.assistant-purchase:hover{background:#075d4a}
+#material-assistant button.assistant-reset{border-color:#cbd8df;background:#fff;color:#24485d;font-size:12px}
+#material-assistant button.assistant-reset:hover{background:#f1f6f8}
+#material-assistant .assistant-trace{margin-top:14px;font-size:11px;color:#657c89}
+#material-assistant .assistant-trace summary{display:flex;align-items:center;min-height:48px;cursor:pointer;color:#405f72}
+#material-assistant .assistant-trace summary::before{content:'›';margin-right:8px;font-size:18px}
+#material-assistant .assistant-trace details[open] summary::before{transform:rotate(90deg)}
+#material-assistant .assistant-trace p{margin:6px 0;overflow-wrap:anywhere}
+#material-assistant .assistant-composer{flex-shrink:0;padding:10px 16px 12px;border-top:1px solid #e2e9ed;background:#fff}
+#material-assistant .assistant-composer form{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:end;gap:8px;margin:0}
+#material-assistant textarea{display:block;width:100%;min-height:54px;max-height:130px;margin:0;padding:11px 12px;border:1px solid #d4e0e5;border-radius:10px;background:#f8fafb;color:#183b4d;font:inherit;font-size:12px;line-height:1.45;resize:vertical}
+#material-assistant textarea::placeholder{color:#7b8e99}
+#material-assistant button.assistant-send{width:48px;height:48px;min-height:48px;padding:0;border-radius:12px;background:#08745c;color:#fff;margin-bottom:3px}
+#material-assistant button.assistant-send:hover{background:#075d4a}
+#material-assistant .assistant-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#material-assistant [data-assistant-status]{color:#647e8d;font-size:11px;margin:0 0 6px}
+#material-assistant [data-assistant-status]:empty{display:none}
+#material-assistant [data-assistant-status].is-error{color:#a12727}
+#material-assistant button.assistant-cancel{min-height:48px;margin-bottom:6px;padding:6px 9px;border-color:#d2dce0;background:#fff;color:#5a6e7a;font-size:11px}
+#material-assistant .assistant-disclaimer{margin-top:9px;font-size:10px;color:#85949d;text-align:center}
+#material-assistant .assistant-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#material-assistant :focus-visible,.material-assistant-launch:focus-visible{outline:3px solid #1b8b70;outline-offset:3px}
+#material-assistant [hidden]{display:none!important}
+@media(max-width:700px){#material-assistant{width:100vw}#material-assistant .assistant-header{padding:12px 10px 12px 16px}#material-assistant .assistant-body{padding:16px}.erp-content button.material-assistant-launch{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:56px;min-width:56px;max-width:56px;height:56px;min-height:56px;max-height:56px}#material-assistant .assistant-composer{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(hover:none){.material-assistant-launch-label{display:none}}
+@media(prefers-reduced-motion:reduce){.erp-content button.material-assistant-launch,.material-assistant-launch-label{transition:none}.erp-content button.material-assistant-launch:hover{transform:none}}

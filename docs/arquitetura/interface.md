@@ -1,5 +1,9 @@
 # Interface Web e Terminais
 
+## Assistente de materiais — 07/12/2026
+
+Consulta de Estoque oferece botão circular flutuante no canto inferior direito (60 px no desktop, 56 px no celular), com ícone de conversa, nome acessível e dica ao passar o mouse ou focar pelo teclado para quem consulta estoque/produção e gere produção. Painel lateral não modal no desktop, modal em telas estreitas; Fechar/Escape devolve foco ao botão. Mensagens são texto escapado. Fichas ambíguas têm botões de escolha. Resumo numérico e tabela de necessário/disponível/falta vêm do servidor, com unidades e instante. Envio indica espera, impede duplicação e permite interrompê-la; falha preserva mensagem. Nova conversa limpa a apresentação e inicia novo contexto. [Contrato](../dominio/producao.md#assistente-de-materiais-com-ollama--07122026).
+
 ## Documento de compra e identificação do emitente — 27/11/2026
 
 Detalhes de pedido com aprovação registrada oferecem **Documento do pedido**. Prévia dedicada na mesma aba, com Imprimir, Baixar PDF e Voltar ao pedido como botões de pelo menos 48 px. Prévia em A4 limpa, sem menu na impressão; tabela repete cabeçalho ao paginar. Em celular, ações quebram em linhas e somente a tabela possui rolagem horizontal. PDF possui cabeçalho do pedido, cabeçalho dos itens repetido e rodapé com página/total. Cancelado tem destaque no cabeçalho e explicação de documento histórico; pedidos sem aprovação não oferecem a ação.
@@ -225,3 +229,9 @@ Produção → Carteira e planejamento abre demandas em consulta paginada, com f
 O planejamento mostra uma tabela de fase/posto, situação do calendário e presença de tempo previsto antes da tentativa de salvar. Calendário e tempo possuem ações diretas para configuração/revisão no painel lateral direito, já com posto ou roteiro/ocorrência selecionados. A validação de gravação usa aviso curto referenciando a tabela, sem concatenar uma mensagem repetida por etapa. Fase/posto inativo fica identificado, sem indicar prontidão. Ausência de etapas elegíveis não indica configuração pronta.
 
 Ao fechar o apoio, uma consulta autorizada sem cache atualiza somente a tabela de configurações; dias, versão de edição, chave e demais campos do formulário principal não são substituídos. Falha de rede/sessão preserva o formulário e orienta conferir novamente. Essa atualização não simula carga, não salva plano nem libera OP; essas ações continuam explícitas.
+
+## Evolução visual do assistente — 07/12/2026
+
+Referência de tela fornecida pelo usuário: painel de até 480 px, avatar verde, título/subtítulo compactos e botão X. Mensagem do usuário em balão azul; resposta com quantidade e produto destacados. Cartão de conferência com Material/Nec./Disp./Falta e marcadores vermelhos/verdes, preservando unidades. Origem e detalhes técnicos ficam recolhidos. Compositor permanece no rodapé; Enter envia, Shift+Enter quebra linha. Alvos de interação com pelo menos 48 px; tabela adapta as colunas em telas estreitas.
+
+Quando há falta e a pessoa tem consulta/gestão de requisições, **Preparar requisição de compra** abre o formulário existente preenchido após nova conferência do servidor. Não confirma uma compra. Nova conversa limpa resultado e histórico visual. [Regras da preparação](../dominio/compras.md#preparação-pelo-assistente-de-materiais--07122026).

@@ -9,6 +9,7 @@
     <ProjectReference Include="../../src/Ofir.Estoque/Ofir.Estoque.csproj" />
     <ProjectReference Include="../../src/Ofir.Producao/Ofir.Producao.csproj" />
     <ProjectReference Include="../../src/Ofir.Compras/Ofir.Compras.csproj" />
+    <ProjectReference Include="../../src/Ofir.Web/Ofir.Web.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

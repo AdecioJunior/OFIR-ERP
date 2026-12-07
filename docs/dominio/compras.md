@@ -77,3 +77,11 @@ Permissões próprias por unidade: compras.consultar, compras.gerir e compras.re
 Campos comerciais e seus históricos pertencem a Compras. Referência/motivos devem ser operacionais, sem contatos ou dados pessoais. Executor por UUID na auditoria/histórico. Sem destinatário externo/exportação novos. Correção por revisão; retenção/destinação futura depende das políticas acordadas com o cliente, preservando integridade e idempotência. Não criar pessoas, documentos fiscais ou dados bancários adicionais.
 
 Estado: primeira fatia implementada localmente e validada funcionalmente pelo usuário em 24/11/2026, que declarou fechados pedido de compra e recebimento. Critérios e evidências técnicas em [entrega ERP-103](../planejamento/erp-103-compras.md); uso em [manual de Compras](../validacao/compras.md). Evoluções fora dessa fatia permanecem posteriores.
+
+## Preparação pelo assistente de materiais — 07/12/2026
+
+O painel de Estoque oferece **Preparar requisição de compra** quando a conferência aponta falta, para quem consulta e gere requisições. O POST `FromAssistant` exige antiforgery e as permissões de consulta de estoque/produção, gestão de produção e consulta/gestão de requisições na mesma empresa/unidade. Não exige nem concede acesso comercial de pedidos.
+
+Recebe somente ficha e quantidade canônica em decimal invariante, sem agrupamento. Consulta novamente a ficha liberada e `ReviewMaterialsAsync`; materiais e quantidades enviados pelo navegador são descartados. Preenche uma nova entrada apenas com faltas positivas, até cem materiais, na unidade base. Ausência de faltas retorna ao Estoque com aviso. Ficha inexistente/de outra unidade é recusada.
+
+A preparação não chama nenhum comando de persistência, não cria requisição, pedido, OP, reserva ou movimento. Abre o formulário Nova com referência, justificativa e itens sugeridos para revisão. A pessoa deve conferir o prazo e salvar explicitamente. O salvamento usa as regras, permissões, idempotência e validações já existentes; não há vínculo persistido de planejamento ou nova política de aprovação. Disponibilidade pode mudar depois da preparação.

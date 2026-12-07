@@ -5,11 +5,12 @@ using Npgsql;
 using Ofir.Compras;
 using Ofir.Estoque;
 using Ofir.Infrastructure;
+using Ofir.Producao;
 
 namespace Ofir.Web.Pages;
 
 [Authorize]
-public sealed class RequisicoesModel(PurchaseOrderService orders,StockMovementService stock,PartnerService partners,AccessService access):PageModel
+public sealed class RequisicoesModel(PurchaseOrderService orders,StockMovementService stock,PartnerService partners,AccessService access,ProductionCatalogService catalog,ProductionOrderService production):PageModel
 {
     [BindProperty(SupportsGet=true)]public Guid EmpresaId{get;set;}
     [BindProperty(SupportsGet=true)]public Guid EstabelecimentoId{get;set;}
@@ -50,6 +51,48 @@ public sealed class RequisicoesModel(PurchaseOrderService orders,StockMovementSe
             await ChoicesAsync(ct);return Page();
         }catch(AccessDeniedException){return Forbid();}catch(CatalogValidationException e){return BadRequest(e.Message);}
     }
+    public async Task<IActionResult> OnPostFromAssistantAsync(Guid roteiroId,string? quantidade,CancellationToken ct)
+    {
+        Response.Headers.CacheControl="no-store, private";
+        try
+        {
+            await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"compras.requisicoes.consultar",ct);
+            await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"compras.requisicoes.gerir",ct);
+            await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"estoque.consultar",ct);
+            await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"producao.consultar",ct);
+            await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"producao.gerir",ct);
+            if(!ModelState.IsValid||!ValidRoute||Acao!="Nova"||Id.HasValue||roteiroId==Guid.Empty
+                ||!decimal.TryParse(quantidade,System.Globalization.NumberStyles.AllowDecimalPoint,System.Globalization.CultureInfo.InvariantCulture,out var requested))return BadRequest();
+            await LoadAsync(ct);
+            var detail=await catalog.PlanAsync(User,EmpresaId,EstabelecimentoId,roteiroId,ct);
+            if(detail is null)throw new AccessDeniedException();
+            // Recalcular no servidor: números e materiais do navegador não compõem a requisição.
+            var review=await production.ReviewMaterialsAsync(User,EmpresaId,EstabelecimentoId,roteiroId,requested,ct);
+            var missing=review.Materials.Where(m=>m.Falta>0).ToArray();
+            if(missing.Length==0)
+            {
+                Message="A disponibilidade foi atualizada e não há materiais em falta para essa quantidade. Nenhuma requisição foi criada.";
+                return RedirectToPage("/Estoque",new {EmpresaId,EstabelecimentoId});
+            }
+            if(missing.Length>100)throw new CatalogValidationException("Prepare requisições com até cem materiais por vez.");
+            var code=detail.Plan.Produto.Split(" — ",2,StringSplitOptions.None)[0];
+            var number=review.Quantidade.ToString("0.######",System.Globalization.CultureInfo.GetCultureInfo("pt-BR"));
+            var reference=$"Materiais {code} · {number} {detail.Plan.Unidade}";
+            Input=new Entry
+            {
+                OperationId=Guid.NewGuid(),Reference=reference.Length>80?reference[..80]:reference,
+                Reason=$"Materiais para produzir {number} {detail.Plan.Unidade} de {code}, conforme ficha v{detail.Plan.Numero}.",
+                Items=missing.Select(m=>new ComprasModel.Item{ProdutoId=m.ProdutoId,Quantidade=m.Falta}).ToList()
+            };
+            ModelState.Clear();
+            await ChoicesAsync(ct);
+            Message="Conferência atualizada. Revise os materiais e o prazo; a requisição será registrada somente ao salvar.";
+            return Page();
+        }
+        catch(AccessDeniedException){return Forbid();}
+        catch(CatalogValidationException e){return BadRequest(e.Message);}
+    }
+
     private async Task LoadAsync(CancellationToken ct)
     {
         await access.RequireAsync(User,EmpresaId,EstabelecimentoId,"compras.requisicoes.consultar",ct);
